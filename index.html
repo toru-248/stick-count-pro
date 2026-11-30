@@ -107,6 +107,16 @@
       background: radial-gradient(circle, #1e3a5f 0%, #0f2744 100%);
     }
 
+    /* Multi-line clamp for large stage titles (v4.1) */
+    .dock-title-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+      line-height: 1.18;
+    }
+
     /* Custom Scrollbar */
     ::-webkit-scrollbar {
       width: 5px;
@@ -169,7 +179,7 @@
         <div>
           <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5">
             Stick Count Pro
-            <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v4.0</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v4.1</span>
           </h1>
           <p class="text-[11px] text-slate-400 font-medium">Precision Drum Tempo &amp; Live System</p>
         </div>
@@ -190,7 +200,7 @@
       </div>
     </header>
 
-    <!-- ================= 5-TAB NAVIGATION BAR (v4.0) ================= -->
+    <!-- ================= 5-TAB NAVIGATION BAR (v4.1) ================= -->
     <nav class="grid grid-cols-5 gap-1 p-1 rounded-xl navy-card mb-3">
       <button id="tabBtn1" onclick="switchTab(1)" class="py-2 px-0.5 text-[11px] font-bold rounded-lg transition text-slate-400 hover:text-white whitespace-nowrap">🎯 通常</button>
       <button id="tabBtn2" onclick="switchTab(2)" class="py-2 px-0.5 text-[11px] font-bold rounded-lg transition text-slate-400 hover:text-white whitespace-nowrap">🔥 集中</button>
@@ -511,17 +521,17 @@
 
       <!-- LIVE STAGE TEMPO BLINKER DOCK (Sticky at top of LIVE mode) -->
       <section id="liveBlinkerDock" class="navy-card rounded-2xl p-3 space-y-2.5 sticky top-2 z-30 border-2 border-cyan-500/40 bg-navy-900/95 backdrop-blur-md shadow-2xl transition-all">
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center justify-between gap-2.5">
           <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1.5">
-              <span id="liveDockNum" class="text-[11px] font-mono font-black px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">#01</span>
-              <span id="liveDockTitle" class="text-sm font-extrabold text-white truncate">A Hard Day's Night</span>
+            <div class="flex items-start gap-1.5">
+              <span id="liveDockNum" class="text-[11px] font-mono font-black px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shrink-0 mt-0.5">#01</span>
+              <span id="liveDockTitle" class="text-sm font-extrabold text-white truncate min-w-0 flex-1">A Hard Day's Night</span>
             </div>
-            <div class="text-[10px] text-slate-400 truncate mt-0.5" id="liveDockSub">📝 ジャーン！の1発後、安定した8ビート</div>
+            <div class="text-[10px] text-slate-400 truncate mt-1" id="liveDockSub">📝 ジャーン！の1発後、安定した8ビート</div>
           </div>
-          <div class="text-right shrink-0">
-            <span id="liveDockBpm" class="text-2xl font-black font-mono text-cyan-400 leading-none">139</span>
-            <span class="text-[10px] font-bold text-slate-400 block">BPM</span>
+          <div class="text-right shrink-0 pl-1">
+            <span id="liveDockBpm" class="text-2xl font-black font-mono text-cyan-400 leading-none block">139</span>
+            <span id="liveDockBpmUnit" class="text-[10px] font-bold text-slate-400 block mt-0.5">BPM</span>
           </div>
         </div>
 
@@ -544,15 +554,48 @@
           </button>
         </div>
 
-        <div class="flex items-center justify-between pt-0.5 text-[11px]">
-          <button id="liveVisualOnlyBtn" onclick="toggleLiveVisualOnly()" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">💡 ステージ無音（光のみ点滅）: ON</button>
-          <div class="flex items-center gap-1">
+        <div class="flex items-center justify-between gap-1.5 pt-0.5 text-[11px]">
+          <button id="liveVisualOnlyBtn" onclick="toggleLiveVisualOnly()" class="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold truncate min-w-0">💡 ステージ無音（光のみ点滅）: ON</button>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="liveQuickSizeBtn" onclick="cycleDockTextSize()" class="live-only-el px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-extrabold active:scale-95 transition" title="曲名とBPMの文字サイズを切り替え">
+              🔎 標準
+            </button>
             <button onclick="openCurrentSongKarteViewer()" class="px-2 py-1 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 border border-indigo-400/40 font-bold">
               📂 譜面・動画
             </button>
             <button onclick="openCurrentLiveSongInPractice()" class="edit-only-el hidden px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 font-bold">
               🎯 練習 ➔
             </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- EDIT MODE PANEL: Stage Dock Song Title & BPM Size Customizer (v4.1) -->
+      <section class="edit-only-el hidden navy-card rounded-2xl p-3 space-y-2.5 border border-cyan-500/30">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-cyan-300 flex items-center gap-1">🔎 上パネルの「曲名・BPM」サイズ変更</span>
+          <span id="editDockSizeSummary" class="text-[10px] font-mono font-bold text-slate-400">曲名14px / BPM24px</span>
+        </div>
+
+        <div class="grid grid-cols-4 gap-1.5 text-[11px] font-extrabold">
+          <button type="button" id="editDockPreset-normal" onclick="setDockSizePreset('normal')" class="py-1.5 rounded-xl bg-cyan-600 text-white border border-cyan-400 shadow-sm">標準</button>
+          <button type="button" id="editDockPreset-large" onclick="setDockSizePreset('large')" class="py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">大</button>
+          <button type="button" id="editDockPreset-xlarge" onclick="setDockSizePreset('xlarge')" class="py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">特大</button>
+          <button type="button" id="editDockPreset-max" onclick="setDockSizePreset('max')" class="py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">最大</button>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2 pt-1 border-t border-slate-800/80 text-[11px]">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-slate-300 shrink-0 w-24">🎵 曲名サイズ</span>
+            <button type="button" onclick="adjustDockTitleSize(-2)" class="w-7 h-7 rounded-lg bg-slate-800 text-cyan-400 font-black border border-slate-700 shrink-0">−</button>
+            <input type="range" id="editDockTitleSlider" min="14" max="36" value="14" oninput="setCustomDockSizes(this.value, null)" class="flex-1 accent-cyan-500">
+            <button type="button" onclick="adjustDockTitleSize(2)" class="w-7 h-7 rounded-lg bg-slate-800 text-cyan-400 font-black border border-slate-700 shrink-0">＋</button>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-slate-300 shrink-0 w-24">🥁 BPMサイズ</span>
+            <button type="button" onclick="adjustDockBpmSize(-4)" class="w-7 h-7 rounded-lg bg-slate-800 text-cyan-400 font-black border border-slate-700 shrink-0">−</button>
+            <input type="range" id="editDockBpmSlider" min="24" max="68" value="24" oninput="setCustomDockSizes(null, this.value)" class="flex-1 accent-cyan-500">
+            <button type="button" onclick="adjustDockBpmSize(4)" class="w-7 h-7 rounded-lg bg-slate-800 text-cyan-400 font-black border border-slate-700 shrink-0">＋</button>
           </div>
         </div>
       </section>
@@ -1328,6 +1371,30 @@
               <div id="micThreshMarker" class="absolute top-0 bottom-0 w-0.5 bg-amber-400" style="left: 15%;"></div>
             </div>
             <input type="range" id="micThreshSlider" min="4" max="75" value="15" oninput="setMicThreshold(this.value)" class="w-full accent-cyan-500">
+          </div>
+        </div>
+
+        <!-- Card 5A: Stage Panel Song Title & BPM Size (v4.1) -->
+        <div class="navy-card-alt p-3 rounded-2xl space-y-2.5 border border-cyan-500/30">
+          <div class="flex items-center justify-between">
+            <label class="font-extrabold text-cyan-300">🎸 LIVEパネル「曲名・BPM」文字サイズ</label>
+            <span id="settingsDockSizeSummary" class="text-[10px] font-mono font-bold text-slate-400">14px / 24px</span>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5 text-[11px] font-extrabold">
+            <button type="button" id="setDockPreset-normal" onclick="setDockSizePreset('normal')" class="py-1.5 rounded-xl bg-cyan-600 text-white border border-cyan-400 shadow-sm">標準</button>
+            <button type="button" id="setDockPreset-large" onclick="setDockSizePreset('large')" class="py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">大</button>
+            <button type="button" id="setDockPreset-xlarge" onclick="setDockSizePreset('xlarge')" class="py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">特大</button>
+            <button type="button" id="setDockPreset-max" onclick="setDockSizePreset('max')" class="py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">最大</button>
+          </div>
+          <div class="space-y-1.5 pt-1 border-t border-slate-800 text-[11px]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-slate-300 shrink-0 w-24">🎵 曲名サイズ</span>
+              <input type="range" id="setDockTitleSlider" min="14" max="36" value="14" oninput="setCustomDockSizes(this.value, null)" class="flex-1 accent-cyan-500">
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-slate-300 shrink-0 w-24">🥁 BPMサイズ</span>
+              <input type="range" id="setDockBpmSlider" min="24" max="68" value="24" oninput="setCustomDockSizes(null, this.value)" class="flex-1 accent-cyan-500">
+            </div>
           </div>
         </div>
 
@@ -2283,6 +2350,9 @@
       autoMetroMode: 'always', // 'always', 'passOnly', 'off'
       language: 'ja',
       uiScale: 'normal',
+      dockSizePreset: 'normal',
+      dockTitleSize: 14,
+      dockBpmSize: 24,
       stageLocked: false,
       liveVisualOnly: true, // LIVEタブでは初期値「光のみ無音点滅」(ワンタップで音あり切替可)
       focusTarget: 5,
@@ -3091,6 +3161,7 @@
         startTestDrill();
       } else if (isStageOrEdit) {
         syncEditVsLiveModeUI();
+        applyDockSizesUI();
         updateBannerSong();
         syncLiveVisualOnlyUI();
         syncLiveBlinkButtonUI();
@@ -4227,7 +4298,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v4.0.html';
+      const fileName = customFilename || 'StickCountPro_v4.1.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -4469,6 +4540,7 @@
       setBeatType(appState.beatType || '4拍');
       setTolerance(appState.tolerance || 3);
       setUiScale(appState.uiScale || 'normal');
+      applyDockSizesUI();
       setMicThreshold(appState.micThreshold || 15, false);
       syncMicUI();
       syncCountTapSoundBtn();
@@ -4785,6 +4857,131 @@
         }
       });
       saveState();
+    }
+
+    /* v4.1 Stage Panel Song Title & BPM Size Controls */
+    const DOCK_SIZE_PRESETS = {
+      normal: { label: '標準', titlePx: 14, bpmPx: 24 },
+      large:  { label: '大',   titlePx: 19, bpmPx: 34 },
+      xlarge: { label: '特大', titlePx: 24, bpmPx: 46 },
+      max:    { label: '最大', titlePx: 30, bpmPx: 58 }
+    };
+
+    function setDockSizePreset(presetKey) {
+      const p = DOCK_SIZE_PRESETS[presetKey] || DOCK_SIZE_PRESETS.normal;
+      appState.dockSizePreset = presetKey in DOCK_SIZE_PRESETS ? presetKey : 'normal';
+      appState.dockTitleSize = p.titlePx;
+      appState.dockBpmSize = p.bpmPx;
+      applyDockSizesUI();
+      saveState();
+    }
+
+    function cycleDockTextSize() {
+      const order = ['normal', 'large', 'xlarge', 'max'];
+      const curIdx = order.indexOf(appState.dockSizePreset);
+      const nextKey = order[(curIdx + 1) % order.length];
+      setDockSizePreset(nextKey);
+      const p = DOCK_SIZE_PRESETS[nextKey];
+      showFloatingToast(`🔎 パネル文字サイズ：${p.label}（曲名 ${p.titlePx}px / BPM ${p.bpmPx}px）`);
+    }
+
+    function setCustomDockSizes(titleVal, bpmVal) {
+      if (titleVal !== null && titleVal !== undefined) {
+        appState.dockTitleSize = Math.max(14, Math.min(36, parseInt(titleVal, 10) || 14));
+      }
+      if (bpmVal !== null && bpmVal !== undefined) {
+        appState.dockBpmSize = Math.max(24, Math.min(68, parseInt(bpmVal, 10) || 24));
+      }
+      // Match preset if exact, else mark custom
+      let matched = 'custom';
+      for (const [k, p] of Object.entries(DOCK_SIZE_PRESETS)) {
+        if (p.titlePx === appState.dockTitleSize && p.bpmPx === appState.dockBpmSize) {
+          matched = k;
+          break;
+        }
+      }
+      appState.dockSizePreset = matched;
+      applyDockSizesUI();
+      saveState();
+    }
+
+    function adjustDockTitleSize(delta) {
+      const cur = Number(appState.dockTitleSize) || 14;
+      setCustomDockSizes(cur + delta, null);
+    }
+
+    function adjustDockBpmSize(delta) {
+      const cur = Number(appState.dockBpmSize) || 24;
+      setCustomDockSizes(null, cur + delta);
+    }
+
+    function applyDockSizesUI() {
+      const titlePx = Math.max(14, Math.min(36, Number(appState.dockTitleSize) || 14));
+      const bpmPx = Math.max(24, Math.min(68, Number(appState.dockBpmSize) || 24));
+      appState.dockTitleSize = titlePx;
+      appState.dockBpmSize = bpmPx;
+
+      const titleEl = document.getElementById('liveDockTitle');
+      const bpmEl = document.getElementById('liveDockBpm');
+      const numEl = document.getElementById('liveDockNum');
+      const subEl = document.getElementById('liveDockSub');
+      const unitEl = document.getElementById('liveDockBpmUnit');
+
+      if (titleEl) {
+        titleEl.style.fontSize = `${titlePx}px`;
+        if (titlePx > 15) {
+          titleEl.classList.remove('truncate');
+          titleEl.classList.add('dock-title-clamp-2');
+        } else {
+          titleEl.classList.remove('dock-title-clamp-2');
+          titleEl.classList.add('truncate');
+        }
+      }
+      if (bpmEl) {
+        bpmEl.style.fontSize = `${bpmPx}px`;
+      }
+      if (numEl) {
+        const numPx = titlePx >= 24 ? 13 : (titlePx >= 18 ? 12 : 11);
+        numEl.style.fontSize = `${numPx}px`;
+      }
+      if (subEl) {
+        const subPx = titlePx >= 24 ? 12 : (titlePx >= 18 ? 11 : 10);
+        subEl.style.fontSize = `${subPx}px`;
+      }
+      if (unitEl) {
+        const unitPx = bpmPx >= 44 ? 12 : (bpmPx >= 32 ? 11 : 10);
+        unitEl.style.fontSize = `${unitPx}px`;
+      }
+
+      const presetKey = appState.dockSizePreset || 'normal';
+      const quickBtn = document.getElementById('liveQuickSizeBtn');
+      if (quickBtn) {
+        const lbl = DOCK_SIZE_PRESETS[presetKey] ? DOCK_SIZE_PRESETS[presetKey].label : 'カスタム';
+        quickBtn.textContent = `🔎 ${lbl}`;
+      }
+
+      ['normal', 'large', 'xlarge', 'max'].forEach(k => {
+        const activeCls = 'py-1.5 rounded-xl bg-cyan-600 text-white border border-cyan-400 shadow-sm';
+        const idleCls = 'py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700';
+        const eb = document.getElementById(`editDockPreset-${k}`);
+        const sb = document.getElementById(`setDockPreset-${k}`);
+        if (eb) eb.className = (k === presetKey) ? activeCls : idleCls;
+        if (sb) sb.className = (k === presetKey) ? activeCls : idleCls;
+      });
+
+      const s1 = document.getElementById('editDockSizeSummary');
+      const s2 = document.getElementById('settingsDockSizeSummary');
+      if (s1) s1.textContent = `曲名 ${titlePx}px / BPM ${bpmPx}px`;
+      if (s2) s2.textContent = `${titlePx}px / ${bpmPx}px`;
+
+      const ts1 = document.getElementById('editDockTitleSlider');
+      const ts2 = document.getElementById('setDockTitleSlider');
+      const bs1 = document.getElementById('editDockBpmSlider');
+      const bs2 = document.getElementById('setDockBpmSlider');
+      if (ts1) ts1.value = titlePx;
+      if (ts2) ts2.value = titlePx;
+      if (bs1) bs1.value = bpmPx;
+      if (bs2) bs2.value = bpmPx;
     }
 
     function openModal(id) {
@@ -5846,7 +6043,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${setlistName}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v4.0 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v4.1 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -5927,7 +6124,7 @@
       _origExecuteImportV2(mode);
     };
 
-    // Boot v4.0 Master Catalog & Start in Simple LIVE Mode (Tab 5)
+    // Boot v4.1 Master Catalog & Start in Simple LIVE Mode (Tab 5)
     window.addEventListener('DOMContentLoaded', () => {
       closeModal('vaultModal');
       initMasterCatalogV3();
