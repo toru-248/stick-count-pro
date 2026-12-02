@@ -199,6 +199,15 @@
     .safe-toast-pos {
       top: calc(env(safe-area-inset-top, 0px) + 16px);
     }
+    .hold-sound-btn {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .hold-sound-pressing {
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.75), 0 0 18px rgba(56, 189, 248, 0.45) !important;
+    }
   </style>
   <script>
     if (window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)) {
@@ -222,7 +231,7 @@
         <div>
           <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5">
             Stick Count Pro
-            <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v4.4</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v4.5</span>
           </h1>
           <p class="text-[11px] text-slate-400 font-medium">Precision Drum Tempo &amp; Live System</p>
         </div>
@@ -243,7 +252,7 @@
       </div>
     </header>
 
-    <!-- ================= 2-ROW MAIN CONTROL PANEL (v4.4) ================= -->
+    <!-- ================= 2-ROW MAIN CONTROL PANEL (v4.5) ================= -->
     <nav id="mainControlPanel" class="p-1.5 rounded-2xl navy-card space-y-1.5 border border-cyan-500/25">
       <!-- Row 1: Count & Training Modes (4 slots) -->
       <div class="grid grid-cols-4 gap-1">
@@ -506,20 +515,51 @@
           </div>
         </div>
 
-        <!-- Live Session Counters + 3-Sound Audition Buttons -->
-        <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
-          <button type="button" onclick="initAudioOnInteraction(); playTrainingJudgeSound('pass');" class="bg-emerald-950/50 hover:bg-emerald-900/60 border border-emerald-500/40 rounded-xl py-1.5 px-1 transition active:bg-emerald-900">
-            <div class="font-extrabold text-emerald-300">⭕ 適正 (ピンポン)</div>
-            <div class="font-mono font-black text-base text-white leading-tight mt-0.5"><span id="tokkunPassCount">0</span><span class="text-[9px] text-slate-400 font-normal ml-1">🔊試聴</span></div>
-          </button>
-          <button type="button" onclick="initAudioOnInteraction(); playTrainingJudgeSound('slow');" class="bg-rose-950/50 hover:bg-rose-900/60 border border-rose-500/40 rounded-xl py-1.5 px-1 transition active:bg-rose-900">
-            <div class="font-extrabold text-rose-300">🐢 遅い (低ブザー)</div>
-            <div class="font-mono font-black text-base text-white leading-tight mt-0.5"><span id="tokkunSlowCount">0</span><span class="text-[9px] text-slate-400 font-normal ml-1">🔊試聴</span></div>
-          </button>
-          <button type="button" onclick="initAudioOnInteraction(); playTrainingJudgeSound('fast');" class="bg-amber-950/50 hover:bg-amber-900/60 border border-amber-500/40 rounded-xl py-1.5 px-1 transition active:bg-amber-900">
-            <div class="font-extrabold text-amber-300">⚡ 早い (高ブザー)</div>
-            <div class="font-mono font-black text-base text-white leading-tight mt-0.5"><span id="tokkunFastCount">0</span><span class="text-[9px] text-slate-400 font-normal ml-1">🔊試聴</span></div>
-          </button>
+        <!-- Live Session Counters + Hold-to-Cycle 5-Sound Selector (Left: Slow / Center: Proper / Right: Fast) -->
+        <div class="space-y-1.5">
+          <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
+            <!-- LEFT: 🐢 遅い (Slow) -->
+            <button type="button" id="tokkunSlowBtn"
+              onpointerdown="startTokkunSoundHold(event, 'slow')"
+              onpointerup="endTokkunSoundHold(event, 'slow')"
+              onpointerleave="cancelTokkunSoundHold('slow')"
+              onpointercancel="cancelTokkunSoundHold('slow')"
+              oncontextmenu="event.preventDefault(); return false;"
+              class="hold-sound-btn bg-rose-950/55 hover:bg-rose-900/60 border border-rose-500/45 rounded-xl py-1.5 px-1 transition">
+              <div class="font-extrabold text-rose-300 leading-tight truncate">🐢 遅い</div>
+              <div id="tokkunSlowSoundLabel" class="text-[10px] font-bold text-rose-200/90 truncate mt-0.5">① 低ブザー</div>
+              <div class="font-mono font-black text-base text-white leading-tight mt-0.5"><span id="tokkunSlowCount">0</span><span class="text-[9px] text-slate-400 font-normal ml-1">🔊試聴</span></div>
+            </button>
+
+            <!-- CENTER: ⭕ 適正 (Proper / Bullseye Center) -->
+            <button type="button" id="tokkunPassBtn"
+              onpointerdown="startTokkunSoundHold(event, 'pass')"
+              onpointerup="endTokkunSoundHold(event, 'pass')"
+              onpointerleave="cancelTokkunSoundHold('pass')"
+              onpointercancel="cancelTokkunSoundHold('pass')"
+              oncontextmenu="event.preventDefault(); return false;"
+              class="hold-sound-btn bg-emerald-950/65 hover:bg-emerald-900/70 border-2 border-emerald-400/65 rounded-xl py-1.5 px-1 transition shadow-md shadow-emerald-500/10">
+              <div class="font-extrabold text-emerald-300 leading-tight truncate">⭕ 適正</div>
+              <div id="tokkunPassSoundLabel" class="text-[10px] font-bold text-emerald-200/95 truncate mt-0.5">① ピンポン</div>
+              <div class="font-mono font-black text-base text-white leading-tight mt-0.5"><span id="tokkunPassCount">0</span><span class="text-[9px] text-slate-300 font-normal ml-1">🔊試聴</span></div>
+            </button>
+
+            <!-- RIGHT: ⚡ 早い (Fast) -->
+            <button type="button" id="tokkunFastBtn"
+              onpointerdown="startTokkunSoundHold(event, 'fast')"
+              onpointerup="endTokkunSoundHold(event, 'fast')"
+              onpointerleave="cancelTokkunSoundHold('fast')"
+              onpointercancel="cancelTokkunSoundHold('fast')"
+              oncontextmenu="event.preventDefault(); return false;"
+              class="hold-sound-btn bg-amber-950/55 hover:bg-amber-900/60 border border-amber-500/45 rounded-xl py-1.5 px-1 transition">
+              <div class="font-extrabold text-amber-300 leading-tight truncate">⚡ 早い</div>
+              <div id="tokkunFastSoundLabel" class="text-[10px] font-bold text-amber-200/90 truncate mt-0.5">① 高ブザー</div>
+              <div class="font-mono font-black text-base text-white leading-tight mt-0.5"><span id="tokkunFastCount">0</span><span class="text-[9px] text-slate-400 font-normal ml-1">🔊試聴</span></div>
+            </button>
+          </div>
+          <div class="text-[10px] text-slate-400 text-center font-bold leading-none pt-0.5">
+            💡 タップで試聴 ／ <span class="text-cyan-300">上から押し続けると音切替（各5種・自動保存）</span>
+          </div>
         </div>
       </div>
     </section>
@@ -2555,6 +2595,7 @@
       clickSound: 'stick',
       clickVolume: 1.2,
       tolerance: 3,
+      tokkunSoundIdx: { slow: 0, pass: 0, fast: 0 },
       voiceAnnounce: true,
       subdivision: false,
       outOfRangeMode: 'standard',
@@ -2844,17 +2885,17 @@
       let announceWord = "";
       if (isPassed) {
         padResultBadge.className = "inline-block px-3 py-0.5 rounded-lg text-xs font-black uppercase tracking-wider text-white bg-emerald-500 glow-emerald";
-        padResultBadge.textContent = appState.activeTab === 7 ? "⭕ 適正！ ピンポーン♪" : "✅ PASS! 合格";
+        padResultBadge.textContent = appState.activeTab === 7 ? `⭕ 適正！ (${getTokkunSoundShortName('pass')})` : "✅ PASS! 合格";
         padResultDiff.className = "text-xs font-bold text-emerald-400 leading-snug";
         announceWord = "合格";
       } else if (diff > 0) {
         padResultBadge.className = "inline-block px-3 py-0.5 rounded-lg text-xs font-black uppercase tracking-wider text-white bg-amber-500 glow-amber";
-        padResultBadge.textContent = appState.activeTab === 7 ? "⚡ 早い！（高音ブザー）" : "⚡ FAST! 早い";
+        padResultBadge.textContent = appState.activeTab === 7 ? `⚡ 早い！ (${getTokkunSoundShortName('fast')})` : "⚡ FAST! 早い";
         padResultDiff.className = "text-xs font-bold text-amber-400 leading-snug";
         announceWord = "早い";
       } else {
         padResultBadge.className = "inline-block px-3 py-0.5 rounded-lg text-xs font-black uppercase tracking-wider text-white bg-rose-500";
-        padResultBadge.textContent = appState.activeTab === 7 ? "🐢 遅い！（低音ブザー）" : "🐢 SLOW! 遅い";
+        padResultBadge.textContent = appState.activeTab === 7 ? `🐢 遅い！ (${getTokkunSoundShortName('slow')})` : "🐢 SLOW! 遅い";
         padResultDiff.className = "text-xs font-bold text-rose-400 leading-snug";
         announceWord = "遅い";
       }
@@ -3402,8 +3443,8 @@
         window.scrollTo(0, 0);
       } else if (tabNum === 7) {
         if (typeof refreshTokkunUI === 'function') refreshTokkunUI();
-        document.getElementById('padSubHint').textContent = "4カウントで判定：⭕適正＝ピンポン ／ 🐢遅い＝低ブザー ／ ⚡早い＝高ブザー";
-        setStatus("🥁 カウント特訓：4回叩いてテンポ判定！（音で即座にわかります）", "text-emerald-400");
+        if (typeof updateTokkunPadHint === 'function') updateTokkunPadHint();
+        setStatus("🥁 カウント特訓：🐢遅い ◀ ⭕適正 ▶ ⚡早い を音で即判定！", "text-emerald-400");
         window.scrollTo(0, 0);
       } else if (isStageOrEdit) {
         syncEditVsLiveModeUI();
@@ -4555,7 +4596,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v4.4.html';
+      const fileName = customFilename || 'StickCountPro_v4.5.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -6307,7 +6348,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${setlistName}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v4.4 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v4.5 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -6394,14 +6435,157 @@
        ========================================================================== */
     let tokkunStats = { pass: 0, slow: 0, fast: 0 };
 
-    function playTrainingJudgeSound(resultType) {
+    const TOKKUN_SOUND_PRESETS = {
+      slow: [
+        { num: '①', name: '低ブザー',   desc: '標準・2連低音ブザー',        muteMs: 680 },
+        { num: '②', name: '短ブッ',     desc: '短い音・キレのある低ダメ出し', muteMs: 360 },
+        { num: '③', name: '長ブーー',   desc: '長い音・重く響くロング低音',  muteMs: 920 },
+        { num: '④', name: 'へなちょこ', desc: '変わった音・脱力スライド下降', muteMs: 820 },
+        { num: '⑤', name: '残念ダウン', desc: '間違い実感・3音ガックリ下降', muteMs: 880 }
+      ],
+      pass: [
+        { num: '①', name: 'ピンポン',   desc: '標準・王道チャイム',          muteMs: 780 },
+        { num: '②', name: '短ピコン♪', desc: '短い音・クリスタル短音',      muteMs: 360 },
+        { num: '③', name: '長チャイム', desc: '長い音・ご褒美和音ベル',      muteMs: 920 },
+        { num: '④', name: 'コイン音',   desc: '変わった音・チャリーン♪',     muteMs: 650 },
+        { num: '⑤', name: '大正解ベル', desc: '華やか2連ピンポン♪',          muteMs: 920 }
+      ],
+      fast: [
+        { num: '①', name: '高ブザー',   desc: '標準・2連高音ブザー',        muteMs: 640 },
+        { num: '②', name: '短ビッ！',   desc: '短い音・鋭い制止ホイッスル',  muteMs: 340 },
+        { num: '③', name: '長ピーー',   desc: '長い音・ロング警告ホイッスル', muteMs: 880 },
+        { num: '④', name: 'バネ跳ね',   desc: '変わった音・ビヨヨ〜ン↑上昇', muteMs: 780 },
+        { num: '⑤', name: '警告アラーム', desc: '間違い実感・ピポピポ緊急音', muteMs: 820 }
+      ]
+    };
+
+    function ensureTokkunSoundState() {
+      if (!appState.tokkunSoundIdx || typeof appState.tokkunSoundIdx !== 'object') {
+        appState.tokkunSoundIdx = { slow: 0, pass: 0, fast: 0 };
+      }
+      ['slow', 'pass', 'fast'].forEach(k => {
+        const v = Number(appState.tokkunSoundIdx[k]);
+        appState.tokkunSoundIdx[k] = (Number.isInteger(v) && v >= 0 && v < 5) ? v : 0;
+      });
+      return appState.tokkunSoundIdx;
+    }
+
+    function getTokkunPreset(type) {
+      const st = ensureTokkunSoundState();
+      const list = TOKKUN_SOUND_PRESETS[type] || TOKKUN_SOUND_PRESETS.pass;
+      return list[st[type] || 0] || list[0];
+    }
+
+    function getTokkunSoundShortName(type) {
+      const p = getTokkunPreset(type);
+      return `${p.num}${p.name}`;
+    }
+
+    function updateTokkunPadHint() {
+      const el = document.getElementById('padSubHint');
+      if (!el || appState.activeTab !== 7) return;
+      el.textContent = `4打判定：🐢遅い(${getTokkunPreset('slow').name}) ◀ ⭕適正(${getTokkunPreset('pass').name}) ▶ ⚡早い(${getTokkunPreset('fast').name})`;
+    }
+
+    // Press-and-Hold ("上から押し続けると音が切り替わる") State & Handlers
+    let tokkunHoldState = {
+      type: null,
+      delayTimer: null,
+      cycleInterval: null,
+      cycled: false,
+      active: false
+    };
+
+    function setTokkunBtnVisualHold(type, isHolding) {
+      const map = { slow: 'tokkunSlowBtn', pass: 'tokkunPassBtn', fast: 'tokkunFastBtn' };
+      const btn = document.getElementById(map[type]);
+      if (btn) btn.classList.toggle('hold-sound-pressing', !!isHolding);
+    }
+
+    function cycleTokkunSoundOnce(type) {
+      const st = ensureTokkunSoundState();
+      st[type] = ((st[type] || 0) + 1) % 5;
+      saveState();
+      refreshTokkunUI();
+      updateTokkunPadHint();
+
+      const p = getTokkunPreset(type);
+      const catLabel = type === 'slow' ? '🐢 遅い音' : (type === 'pass' ? '⭕ 適正音' : '⚡ 早い音');
+      playTrainingJudgeSound(type);
+      showFloatingToast(`🔄 ${catLabel} 切替 [${st[type] + 1}/5]：${p.num} ${p.name}（${p.desc}）`);
+    }
+
+    function startTokkunSoundHold(e, type) {
+      if (e && e.button !== undefined && e.button !== 0) return;
+      initAudioOnInteraction();
+      cancelTokkunSoundHold();
+
+      tokkunHoldState.type = type;
+      tokkunHoldState.cycled = false;
+      tokkunHoldState.active = true;
+      setTokkunBtnVisualHold(type, true);
+
+      // Switch to next sound when held for 0.38s, then keep cycling every 0.95s while held!
+      tokkunHoldState.delayTimer = setTimeout(() => {
+        if (!tokkunHoldState.active || tokkunHoldState.type !== type) return;
+        tokkunHoldState.cycled = true;
+        cycleTokkunSoundOnce(type);
+
+        tokkunHoldState.cycleInterval = setInterval(() => {
+          if (!tokkunHoldState.active || tokkunHoldState.type !== type) return;
+          cycleTokkunSoundOnce(type);
+        }, 950);
+      }, 380);
+    }
+
+    function endTokkunSoundHold(e, type) {
+      if (e) e.preventDefault();
+      if (!tokkunHoldState.active || tokkunHoldState.type !== type) return;
+      const wasCycled = tokkunHoldState.cycled;
+      cancelTokkunSoundHold(type);
+
+      // Short tap (<0.38s) plays the current selected sound as audition without changing it
+      if (!wasCycled) {
+        const st = ensureTokkunSoundState();
+        const p = getTokkunPreset(type);
+        const catLabel = type === 'slow' ? '🐢 遅い' : (type === 'pass' ? '⭕ 適正' : '⚡ 早い');
+        playTrainingJudgeSound(type);
+        showFloatingToast(`🔊 試聴 ${catLabel} [${st[type] + 1}/5]：${p.num} ${p.name}（押し続けると音切替）`);
+      }
+    }
+
+    function cancelTokkunSoundHold(type) {
+      if (tokkunHoldState.delayTimer) {
+        clearTimeout(tokkunHoldState.delayTimer);
+        tokkunHoldState.delayTimer = null;
+      }
+      if (tokkunHoldState.cycleInterval) {
+        clearInterval(tokkunHoldState.cycleInterval);
+        tokkunHoldState.cycleInterval = null;
+      }
+      if (tokkunHoldState.type) {
+        setTokkunBtnVisualHold(tokkunHoldState.type, false);
+      }
+      if (type) setTokkunBtnVisualHold(type, false);
+      tokkunHoldState.active = false;
+      tokkunHoldState.type = null;
+      tokkunHoldState.cycled = false;
+    }
+
+    function playTrainingJudgeSound(resultType, forcePresetIdx = null) {
       if (!appState.masterAudio) return;
       initAudioOnInteraction();
       if (!audioCtx) return;
       if (audioCtx.state !== 'running') audioCtx.resume();
 
+      const st = ensureTokkunSoundState();
+      const idx = (forcePresetIdx !== null && forcePresetIdx !== undefined)
+        ? forcePresetIdx
+        : (st[resultType] || 0);
+      const presetInfo = (TOKKUN_SOUND_PRESETS[resultType] || TOKKUN_SOUND_PRESETS.pass)[idx] || { muteMs: 760 };
+
       // Prevent speaker sound from re-triggering microphone stick detection
-      micMuteUntilPerf = performance.now() + 760;
+      micMuteUntilPerf = performance.now() + (presetInfo.muteMs || 760);
 
       const now = audioCtx.currentTime;
       const master = audioCtx.createGain();
@@ -6409,126 +6593,262 @@
       master.gain.setValueAtTime(vol, now);
       master.connect(audioCtx.destination);
 
+      // Helper: Bell / Chime Note
+      const playBellNote = (freq, startT, dur, peakGain = 0.85) => {
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        const g2 = audioCtx.createGain();
+        osc1.type = 'sine';
+        osc2.type = 'triangle';
+        osc1.frequency.setValueAtTime(freq, startT);
+        osc2.frequency.setValueAtTime(freq * 2, startT);
+        g2.gain.setValueAtTime(0.22, startT);
+
+        g.gain.setValueAtTime(0.001, startT);
+        g.gain.linearRampToValueAtTime(peakGain, startT + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0008, startT + dur);
+
+        osc1.connect(g);
+        osc2.connect(g2);
+        g2.connect(g);
+        g.connect(master);
+        osc1.start(startT);
+        osc2.start(startT);
+        osc1.stop(startT + dur + 0.02);
+        osc2.stop(startT + dur + 0.02);
+      };
+
+      // Helper: Low Heavy Mistake Buzz
+      const playLowBuzz = (startT, dur, fStart, fEnd, peak = 0.85) => {
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const subGain = audioCtx.createGain();
+        const g = audioCtx.createGain();
+
+        osc1.type = 'sawtooth';
+        osc2.type = 'square';
+        osc1.frequency.setValueAtTime(fStart, startT);
+        osc1.frequency.linearRampToValueAtTime(fEnd, startT + dur);
+        osc2.frequency.setValueAtTime(fStart * 2, startT);
+        osc2.frequency.linearRampToValueAtTime(fEnd * 2, startT + dur);
+        subGain.gain.setValueAtTime(0.36, startT);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(650, startT);
+
+        g.gain.setValueAtTime(0.001, startT);
+        g.gain.linearRampToValueAtTime(peak, startT + 0.012);
+        g.gain.setValueAtTime(peak * 0.92, Math.max(startT + 0.02, startT + dur - 0.025));
+        g.gain.exponentialRampToValueAtTime(0.001, startT + dur);
+
+        osc1.connect(filter);
+        osc2.connect(subGain);
+        subGain.connect(filter);
+        filter.connect(g);
+        g.connect(master);
+        osc1.start(startT);
+        osc2.start(startT);
+        osc1.stop(startT + dur + 0.02);
+        osc2.stop(startT + dur + 0.02);
+      };
+
+      // Helper: High Sharp Mistake Buzz
+      const playHighBuzz = (startT, dur, fStart, fEnd, peak = 0.55) => {
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+
+        osc1.type = 'square';
+        osc2.type = 'sawtooth';
+        osc1.frequency.setValueAtTime(fStart, startT);
+        osc1.frequency.linearRampToValueAtTime(fEnd, startT + dur);
+        osc2.frequency.setValueAtTime(fStart * 1.018, startT);
+        osc2.frequency.linearRampToValueAtTime(fEnd * 1.018, startT + dur);
+
+        g.gain.setValueAtTime(0.001, startT);
+        g.gain.linearRampToValueAtTime(peak, startT + 0.008);
+        g.gain.setValueAtTime(peak * 0.9, Math.max(startT + 0.016, startT + dur - 0.02));
+        g.gain.exponentialRampToValueAtTime(0.001, startT + dur);
+
+        osc1.connect(g);
+        osc2.connect(g);
+        g.connect(master);
+        osc1.start(startT);
+        osc2.start(startT);
+        osc1.stop(startT + dur + 0.02);
+        osc2.stop(startT + dur + 0.02);
+      };
+
       if (resultType === 'pass') {
-        // ⭕ 適正：心地よい「ピン・ポーン♪」チャイム (A5 880Hz -> F5 698.46Hz + 倍音ベル)
-        const playBellNote = (freq, startT, dur, peakGain) => {
-          const osc1 = audioCtx.createOscillator();
-          const osc2 = audioCtx.createOscillator();
-          const g = audioCtx.createGain();
-          osc1.type = 'sine';
-          osc2.type = 'triangle';
-          osc1.frequency.setValueAtTime(freq, startT);
-          osc2.frequency.setValueAtTime(freq * 2, startT);
-
-          const g2 = audioCtx.createGain();
-          g2.gain.setValueAtTime(0.22, startT);
-
-          g.gain.setValueAtTime(0.001, startT);
-          g.gain.linearRampToValueAtTime(peakGain, startT + 0.012);
-          g.gain.exponentialRampToValueAtTime(0.0008, startT + dur);
-
-          osc1.connect(g);
-          osc2.connect(g2);
-          g2.connect(g);
-          g.connect(master);
-
-          osc1.start(startT);
-          osc2.start(startT);
-          osc1.stop(startT + dur + 0.02);
-          osc2.stop(startT + dur + 0.02);
-        };
-        playBellNote(880.0, now, 0.22, 0.85);        // ピン
-        playBellNote(698.46, now + 0.16, 0.48, 0.9); // ポーン
+        if (idx === 0) {
+          // ① ピンポン（標準チャイム）
+          playBellNote(880.0, now, 0.22, 0.85);
+          playBellNote(698.46, now + 0.16, 0.48, 0.9);
+        } else if (idx === 1) {
+          // ② 短ピコン♪（短い音・即次カウントに入れる軽快音）
+          playBellNote(1046.5, now, 0.07, 0.75);
+          playBellNote(1567.98, now + 0.05, 0.12, 0.85);
+        } else if (idx === 2) {
+          // ③ 長チャイム（長い音・メジャーアルペジオ余韻）
+          playBellNote(523.25, now, 0.55, 0.65);
+          playBellNote(659.25, now + 0.08, 0.52, 0.65);
+          playBellNote(783.99, now + 0.16, 0.50, 0.70);
+          playBellNote(1046.5, now + 0.24, 0.56, 0.85);
+        } else if (idx === 3) {
+          // ④ コイン音（変わった音・チャリーン♪）
+          playBellNote(987.77, now, 0.09, 0.8);
+          playBellNote(1318.51, now + 0.075, 0.42, 0.9);
+        } else {
+          // ⑤ 大正解ベル（2連ピンポン♪）
+          playBellNote(880.0, now, 0.14, 0.8);
+          playBellNote(698.46, now + 0.11, 0.18, 0.8);
+          playBellNote(1046.5, now + 0.26, 0.15, 0.85);
+          playBellNote(880.0, now + 0.38, 0.40, 0.92);
+        }
       } else if (resultType === 'slow') {
-        // 🐢 遅い：重く低い音のブザー「ブ・ブーッ！」(130Hz 低音ノコギリ波＋矩形波)
-        const playLowBuzz = (startT, dur, fStart, fEnd) => {
-          const osc1 = audioCtx.createOscillator();
-          const osc2 = audioCtx.createOscillator();
-          const filter = audioCtx.createBiquadFilter();
+        if (idx === 0) {
+          // ① 低ブザー（標準：ブ・ブーッ！）
+          playLowBuzz(now, 0.13, 138, 130, 0.85);
+          playLowBuzz(now + 0.17, 0.32, 130, 112, 0.88);
+        } else if (idx === 1) {
+          // ② 短ブッ（短い音：0.12秒でスパッと切れる低音ミス音）
+          playLowBuzz(now, 0.12, 150, 108, 0.92);
+        } else if (idx === 2) {
+          // ③ 長ブーー（長い音：0.68秒重く沈むロングブザー）
+          playLowBuzz(now, 0.68, 132, 98, 0.85);
+        } else if (idx === 3) {
+          // ④ へなちょこ（変わった音：プワ〜ン↓と力が抜けて垂れ下がるトロンボーン風）
+          const osc = audioCtx.createOscillator();
+          const lfo = audioCtx.createOscillator();
+          const lfoGain = audioCtx.createGain();
+          const flt = audioCtx.createBiquadFilter();
           const g = audioCtx.createGain();
 
-          osc1.type = 'sawtooth';
-          osc2.type = 'square';
-          osc1.frequency.setValueAtTime(fStart, startT);
-          osc1.frequency.linearRampToValueAtTime(fEnd, startT + dur);
-          osc2.frequency.setValueAtTime(fStart * 2, startT); // iPhoneスピーカーでも低音の輪郭がはっきり聴こえる倍音
-          osc2.frequency.linearRampToValueAtTime(fEnd * 2, startT + dur);
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(295, now);
+          osc.frequency.exponentialRampToValueAtTime(175, now + 0.22);
+          osc.frequency.exponentialRampToValueAtTime(88, now + 0.62);
 
-          const subGain = audioCtx.createGain();
-          subGain.gain.setValueAtTime(0.35, startT);
+          lfo.type = 'sine';
+          lfo.frequency.setValueAtTime(14, now);
+          lfoGain.gain.setValueAtTime(12, now);
+          lfo.connect(lfoGain);
+          lfoGain.connect(osc.frequency);
 
-          filter.type = 'lowpass';
-          filter.frequency.setValueAtTime(620, startT);
+          flt.type = 'lowpass';
+          flt.frequency.setValueAtTime(800, now);
+          flt.frequency.linearRampToValueAtTime(360, now + 0.62);
 
-          g.gain.setValueAtTime(0.001, startT);
-          g.gain.linearRampToValueAtTime(0.85, startT + 0.015);
-          g.gain.setValueAtTime(0.8, startT + dur - 0.03);
-          g.gain.exponentialRampToValueAtTime(0.001, startT + dur);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.88, now + 0.02);
+          g.gain.setValueAtTime(0.75, now + 0.45);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.64);
 
-          osc1.connect(filter);
-          osc2.connect(subGain);
-          subGain.connect(filter);
-          filter.connect(g);
+          osc.connect(flt);
+          flt.connect(g);
           g.connect(master);
-
-          osc1.start(startT);
-          osc2.start(startT);
-          osc1.stop(startT + dur + 0.02);
-          osc2.stop(startT + dur + 0.02);
-        };
-        playLowBuzz(now, 0.13, 138, 130);        // ブ
-        playLowBuzz(now + 0.17, 0.32, 130, 112); // ブーッ（低音）
+          osc.start(now);
+          lfo.start(now);
+          osc.stop(now + 0.66);
+          lfo.stop(now + 0.66);
+        } else {
+          // ⑤ 残念ダウン（間違えた！概念：デ・デ・デーー↓ 3段ガックリ下降音）
+          playLowBuzz(now, 0.13, 220, 212, 0.80);
+          playLowBuzz(now + 0.16, 0.13, 185, 178, 0.82);
+          playLowBuzz(now + 0.32, 0.38, 146.8, 118, 0.90);
+        }
       } else {
-        // ⚡ 早い：鋭く高い音のブザー「ビ・ビーッ！」(980Hz 高音ブザー)
-        const playHighBuzz = (startT, dur, fStart, fEnd) => {
+        // FAST ('fast') - 5 presets
+        if (idx === 0) {
+          // ① 高ブザー（標準：ビ・ビーッ！）
+          playHighBuzz(now, 0.11, 960, 990, 0.55);
+          playHighBuzz(now + 0.15, 0.26, 990, 1060, 0.58);
+        } else if (idx === 1) {
+          // ② 短ビッ！（短い音：0.11秒で鋭く制止するショート高音）
+          playHighBuzz(now, 0.11, 1180, 1320, 0.62);
+        } else if (idx === 2) {
+          // ③ 長ピーー（長い音：0.62秒ホイッスル系ロング警告音）
           const osc1 = audioCtx.createOscillator();
           const osc2 = audioCtx.createOscillator();
           const g = audioCtx.createGain();
-
           osc1.type = 'square';
-          osc2.type = 'sawtooth';
-          osc1.frequency.setValueAtTime(fStart, startT);
-          osc1.frequency.linearRampToValueAtTime(fEnd, startT + dur);
-          osc2.frequency.setValueAtTime(fStart * 1.015, startT);
-          osc2.frequency.linearRampToValueAtTime(fEnd * 1.015, startT + dur);
+          osc2.type = 'triangle';
+          osc1.frequency.setValueAtTime(1180, now);
+          osc2.frequency.setValueAtTime(1218, now); // ホイッスル特有のうねり
 
-          g.gain.setValueAtTime(0.001, startT);
-          g.gain.linearRampToValueAtTime(0.55, startT + 0.01);
-          g.gain.setValueAtTime(0.5, startT + dur - 0.025);
-          g.gain.exponentialRampToValueAtTime(0.001, startT + dur);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.55, now + 0.015);
+          g.gain.setValueAtTime(0.50, now + 0.54);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
 
           osc1.connect(g);
           osc2.connect(g);
           g.connect(master);
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + 0.64);
+          osc2.stop(now + 0.64);
+        } else if (idx === 3) {
+          // ④ バネ跳ね（変わった音：ビヨヨ〜ン↑！前に飛び出した感のスプリング上昇音）
+          const osc = audioCtx.createOscillator();
+          const lfo = audioCtx.createOscillator();
+          const lfoGain = audioCtx.createGain();
+          const g = audioCtx.createGain();
 
-          osc1.start(startT);
-          osc2.start(startT);
-          osc1.stop(startT + dur + 0.02);
-          osc2.stop(startT + dur + 0.02);
-        };
-        playHighBuzz(now, 0.11, 960, 990);         // ビ
-        playHighBuzz(now + 0.15, 0.26, 990, 1060); // ビーッ！（高音）
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(1520, now + 0.52);
+
+          lfo.type = 'sine';
+          lfo.frequency.setValueAtTime(28, now);
+          lfoGain.gain.setValueAtTime(95, now);
+          lfo.connect(lfoGain);
+          lfoGain.connect(osc.frequency);
+
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.62, now + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+
+          osc.connect(g);
+          g.connect(master);
+          osc.start(now);
+          lfo.start(now);
+          osc.stop(now + 0.57);
+          lfo.stop(now + 0.57);
+        } else {
+          // ⑤ 警告アラーム（間違えた！概念：ピポ・ピポッ！スピード超過2往復サイレン）
+          playHighBuzz(now, 0.11, 1396.9, 1396.9, 0.55);
+          playHighBuzz(now + 0.12, 0.11, 1046.5, 1046.5, 0.52);
+          playHighBuzz(now + 0.25, 0.11, 1396.9, 1396.9, 0.56);
+          playHighBuzz(now + 0.37, 0.18, 1046.5, 1046.5, 0.55);
+        }
       }
     }
 
     function handleTokkunFourthTap(measuredBPM, diff, isPassed, signStr) {
       if (isPassed) {
         tokkunStats.pass++;
+        const p = getTokkunPreset('pass');
         playTrainingJudgeSound('pass');
-        setStatus(`⭕ ピンポーン！適正テンポです (${measuredBPM.toFixed(1)} BPM / 誤差 ${signStr})`, 'text-emerald-400');
+        setStatus(`⭕ 適正 [${p.name}]！ (${measuredBPM.toFixed(1)} BPM / 誤差 ${signStr})`, 'text-emerald-400');
       } else if (diff < 0) {
         tokkunStats.slow++;
+        const p = getTokkunPreset('slow');
         playTrainingJudgeSound('slow');
-        setStatus(`🐢 低音ブザー：遅いです！ (${measuredBPM.toFixed(1)} BPM / ${signStr} BPM)`, 'text-rose-400');
+        setStatus(`🐢 遅い [${p.name}]：目標より遅め (${measuredBPM.toFixed(1)} BPM / ${signStr})`, 'text-rose-400');
       } else {
         tokkunStats.fast++;
+        const p = getTokkunPreset('fast');
         playTrainingJudgeSound('fast');
-        setStatus(`⚡ 高音ブザー：早いです！ (${measuredBPM.toFixed(1)} BPM / ${signStr} BPM)`, 'text-amber-400');
+        setStatus(`⚡ 早い [${p.name}]：目標より早め (${measuredBPM.toFixed(1)} BPM / ${signStr})`, 'text-amber-400');
       }
       refreshTokkunUI();
     }
 
     function refreshTokkunUI() {
+      ensureTokkunSoundState();
       const song = appState.setlists[appState.activeSetlistId]?.songs?.[appState.currentLiveSongIdx];
       const nameEl = document.getElementById('tokkunSongName');
       if (nameEl) {
@@ -6546,6 +6866,16 @@
       if (pEl) pEl.textContent = tokkunStats.pass;
       if (sEl) sEl.textContent = tokkunStats.slow;
       if (fEl) fEl.textContent = tokkunStats.fast;
+
+      const slowLbl = document.getElementById('tokkunSlowSoundLabel');
+      const passLbl = document.getElementById('tokkunPassSoundLabel');
+      const fastLbl = document.getElementById('tokkunFastSoundLabel');
+      const sp = getTokkunPreset('slow');
+      const pp = getTokkunPreset('pass');
+      const fp = getTokkunPreset('fast');
+      if (slowLbl) slowLbl.textContent = `${sp.num} ${sp.name}`;
+      if (passLbl) passLbl.textContent = `${pp.num} ${pp.name}`;
+      if (fastLbl) fastLbl.textContent = `${fp.num} ${fp.name}`;
     }
 
     function stepTokkunSong(delta) {
@@ -6563,6 +6893,7 @@
       }
       stopMetronomeAndReset();
       refreshTokkunUI();
+      updateTokkunPadHint();
       setStatus(`🎵 特訓曲：${song.title} (${song.bpm} BPM) — 4打カウントしてください`, 'text-emerald-300');
     }
 
@@ -6805,7 +7136,7 @@
       showFloatingToast(msg);
       if (!silentFromTabSwitch) {
         initAudioOnInteraction();
-        playTrainingJudgeSound('pass');
+        playTrainingJudgeSound('pass', 0);
       }
     }
 
@@ -6879,7 +7210,7 @@
       }).join('') || '<div class="text-center py-4 text-slate-500 text-xs">該当する曲がありません</div>';
     }
 
-    // Boot v4.4 Master Catalog & Start in Simple LIVE Mode (Tab 5)
+    // Boot v4.5 Master Catalog & Start in Simple LIVE Mode (Tab 5)
     window.addEventListener('DOMContentLoaded', () => {
       closeModal('vaultModal');
       initMasterCatalogV3();
