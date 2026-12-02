@@ -222,7 +222,7 @@
         <div>
           <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5">
             Stick Count Pro
-            <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v4.3</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v4.4</span>
           </h1>
           <p class="text-[11px] text-slate-400 font-medium">Precision Drum Tempo &amp; Live System</p>
         </div>
@@ -243,13 +243,21 @@
       </div>
     </header>
 
-    <!-- ================= 5-TAB NAVIGATION BAR (v4.3) ================= -->
-    <nav class="grid grid-cols-5 gap-1 p-1 rounded-xl navy-card">
-      <button id="tabBtn1" onclick="switchTab(1)" class="py-2 px-0.5 text-[11px] font-bold rounded-lg transition text-slate-400 hover:text-white whitespace-nowrap">🎯 通常</button>
-      <button id="tabBtn2" onclick="switchTab(2)" class="py-2 px-0.5 text-[11px] font-bold rounded-lg transition text-slate-400 hover:text-white whitespace-nowrap">🔥 集中</button>
-      <button id="tabBtn3" onclick="switchTab(3)" class="py-2 px-0.5 text-[11px] font-bold rounded-lg transition text-slate-400 hover:text-white whitespace-nowrap">🎲 テスト</button>
-      <button id="tabBtn4" onclick="switchTab(4)" class="py-2 px-0.5 text-[11px] font-bold rounded-lg transition text-slate-400 hover:text-white whitespace-nowrap">✏️ 編集</button>
-      <button id="tabBtn5" onclick="switchTab(5)" class="py-2 px-0.5 text-[11px] font-bold rounded-lg transition text-white bg-cyan-600 shadow-md whitespace-nowrap">🎸 LIVE</button>
+    <!-- ================= 2-ROW MAIN CONTROL PANEL (v4.4) ================= -->
+    <nav id="mainControlPanel" class="p-1.5 rounded-2xl navy-card space-y-1.5 border border-cyan-500/25">
+      <!-- Row 1: Count & Training Modes (4 slots) -->
+      <div class="grid grid-cols-4 gap-1">
+        <button type="button" id="tabBtn1" onclick="switchTab(1)" class="py-2 px-1 text-[11px] font-extrabold rounded-xl transition text-slate-300 bg-slate-900/70 hover:text-white border border-slate-800 whitespace-nowrap">🎯 通常</button>
+        <button type="button" id="tabBtn7" onclick="switchTab(7)" class="py-2 px-1 text-[11px] font-extrabold rounded-xl transition text-slate-300 bg-slate-900/70 hover:text-white border border-slate-800 whitespace-nowrap">🥁 カウント特訓</button>
+        <button type="button" id="tabBtn2" onclick="switchTab(2)" class="py-2 px-1 text-[11px] font-extrabold rounded-xl transition text-slate-300 bg-slate-900/70 hover:text-white border border-slate-800 whitespace-nowrap">🔥 集中</button>
+        <button type="button" id="tabBtn3" onclick="switchTab(3)" class="py-2 px-1 text-[11px] font-extrabold rounded-xl transition text-slate-300 bg-slate-900/70 hover:text-white border border-slate-800 whitespace-nowrap">🎲 テスト</button>
+      </div>
+      <!-- Row 2: Song Registration & Stage Modes (3 wide slots - expandable for future buttons) -->
+      <div class="grid grid-cols-3 gap-1">
+        <button type="button" id="tabBtn6" onclick="switchTab(6)" class="py-2 px-1.5 text-[11px] font-extrabold rounded-xl transition text-slate-300 bg-slate-900/70 hover:text-white border border-slate-800 whitespace-nowrap">➕ 曲追加</button>
+        <button type="button" id="tabBtn4" onclick="switchTab(4)" class="py-2 px-1.5 text-[11px] font-extrabold rounded-xl transition text-slate-300 bg-slate-900/70 hover:text-white border border-slate-800 whitespace-nowrap">✏️ 編集</button>
+        <button type="button" id="tabBtn5" onclick="switchTab(5)" class="py-2 px-1.5 text-[11px] font-extrabold rounded-xl transition text-white bg-cyan-600 border border-cyan-400/50 shadow-md whitespace-nowrap">🎸 LIVE</button>
+      </div>
     </nav>
     </div>
 
@@ -464,7 +472,59 @@
       </div>
     </section>
 
-    <!-- ================= SHARED TAP PAD & STICK ENGINE (VISIBLE IN TABS 1, 2, 3) ================= -->
+    <!-- ================= TAB 7: COUNT SPECIAL TRAINING (PING-PONG & HIGH/LOW BUZZER) ================= -->
+    <section id="tab7Content" class="hidden space-y-2 mb-2.5">
+      <div class="navy-card rounded-2xl p-3 space-y-2.5 border border-emerald-500/35">
+        <!-- Song & Sound Test Row -->
+        <div class="flex items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5 min-w-0 flex-1">
+            <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-extrabold shrink-0">🥁 特訓</span>
+            <span id="tokkunSongName" class="text-xs font-extrabold text-white truncate">A Hard Day's Night</span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="stepTokkunSong(-1)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-bold">◀ 前</button>
+            <button type="button" onclick="stepTokkunSong(1)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-bold">次 ▶</button>
+          </div>
+        </div>
+
+        <!-- Target BPM Adjuster & Tolerance -->
+        <div class="flex items-center justify-between gap-2 bg-slate-900/85 rounded-xl px-2.5 py-2 border border-slate-800">
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="adjustBPM(-5)" class="w-8 h-8 rounded-lg bg-slate-800 text-cyan-400 font-extrabold text-xs border border-slate-700">-5</button>
+            <button type="button" onclick="adjustBPM(-1)" class="w-8 h-8 rounded-lg bg-slate-800 text-cyan-400 font-extrabold text-xs border border-slate-700">-1</button>
+          </div>
+          <div class="text-center min-w-[92px]">
+            <div class="flex items-baseline justify-center gap-1">
+              <span id="tokkunTargetBpmDisplay" class="text-3xl font-black font-mono text-white leading-none">139</span>
+              <span class="text-[10px] font-bold text-cyan-400">BPM</span>
+            </div>
+            <span class="text-[10px] text-slate-400 font-bold">適正幅: ±<strong id="tokkunTolDisplay" class="text-emerald-400">3</strong> BPM</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="adjustBPM(1)" class="w-8 h-8 rounded-lg bg-slate-800 text-cyan-400 font-extrabold text-xs border border-slate-700">+1</button>
+            <button type="button" onclick="adjustBPM(5)" class="w-8 h-8 rounded-lg bg-slate-800 text-cyan-400 font-extrabold text-xs border border-slate-700">+5</button>
+          </div>
+        </div>
+
+        <!-- Live Session Counters + 3-Sound Audition Buttons -->
+        <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
+          <button type="button" onclick="initAudioOnInteraction(); playTrainingJudgeSound('pass');" class="bg-emerald-950/50 hover:bg-emerald-900/60 border border-emerald-500/40 rounded-xl py-1.5 px-1 transition active:bg-emerald-900">
+            <div class="font-extrabold text-emerald-300">⭕ 適正 (ピンポン)</div>
+            <div class="font-mono font-black text-base text-white leading-tight mt-0.5"><span id="tokkunPassCount">0</span><span class="text-[9px] text-slate-400 font-normal ml-1">🔊試聴</span></div>
+          </button>
+          <button type="button" onclick="initAudioOnInteraction(); playTrainingJudgeSound('slow');" class="bg-rose-950/50 hover:bg-rose-900/60 border border-rose-500/40 rounded-xl py-1.5 px-1 transition active:bg-rose-900">
+            <div class="font-extrabold text-rose-300">🐢 遅い (低ブザー)</div>
+            <div class="font-mono font-black text-base text-white leading-tight mt-0.5"><span id="tokkunSlowCount">0</span><span class="text-[9px] text-slate-400 font-normal ml-1">🔊試聴</span></div>
+          </button>
+          <button type="button" onclick="initAudioOnInteraction(); playTrainingJudgeSound('fast');" class="bg-amber-950/50 hover:bg-amber-900/60 border border-amber-500/40 rounded-xl py-1.5 px-1 transition active:bg-amber-900">
+            <div class="font-extrabold text-amber-300">⚡ 早い (高ブザー)</div>
+            <div class="font-mono font-black text-base text-white leading-tight mt-0.5"><span id="tokkunFastCount">0</span><span class="text-[9px] text-slate-400 font-normal ml-1">🔊試聴</span></div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SHARED TAP PAD & STICK ENGINE (VISIBLE IN TABS 1, 2, 3, 7) ================= -->
     <section id="sharedPadSection" class="space-y-2.5 hidden">
       <!-- 4-Dot Beat LED Visual Indicator -->
       <div class="grid grid-cols-4 gap-2 px-1">
@@ -557,6 +617,113 @@
             <span>⏹</span> 停止 / リセット
           </button>
         </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 6: DIRECT SONG ADD & AUTO-DB SAVE (v4.4) ================= -->
+    <section id="tab6Content" class="hidden space-y-3">
+      <div class="navy-card rounded-2xl p-3.5 space-y-3 border-2 border-indigo-500/40">
+        <!-- Header & Auto Code Badge -->
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+              ➕ 曲の追加（データベース直結・自動保存）
+            </h2>
+            <p id="quickAddSaveStateBadge" class="text-[10px] text-emerald-400 font-bold mt-0.5">🟢 コードナンバー自動採番 ＆ ワンタップ自動保存ON</p>
+          </div>
+          <div class="bg-amber-500/20 border border-amber-400/50 rounded-xl px-2.5 py-1 text-center shrink-0">
+            <span class="text-[9px] text-amber-200 font-bold block leading-none">自動コードNo</span>
+            <span id="quickAddAutoCodeBadge" class="text-base font-mono font-black text-amber-300 leading-tight">049</span>
+          </div>
+        </div>
+
+        <!-- Duplicate / Existing Song Notice -->
+        <div id="quickAddDupNotice" class="hidden bg-amber-950/70 border border-amber-500/50 rounded-xl p-2.5 text-[11px] text-amber-200 font-bold leading-snug"></div>
+
+        <!-- Song Title Input -->
+        <div class="space-y-1">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-extrabold text-slate-200">🎵 曲名 <span class="text-rose-400">*</span></label>
+            <button type="button" onclick="clearQuickAddForm()" class="text-[10px] text-slate-400 hover:text-white px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-bold">入力クリア</button>
+          </div>
+          <input type="text" id="quickAddTitleInput" oninput="onQuickAddDraftInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();commitQuickSongAdd();}" placeholder="曲名を入力（例: Get Back / オリジナル曲）" class="w-full bg-slate-900 text-white font-bold text-sm px-3 py-2.5 rounded-xl border border-slate-700 focus:outline-none focus:border-indigo-400">
+        </div>
+
+        <!-- Target BPM + Tap Tempo Helper -->
+        <div class="bg-slate-900/90 rounded-2xl p-3 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-cyan-300">🥁 基準 BPM</span>
+            <button type="button" id="quickAddTapTempoBtn" onpointerdown="handleQuickAddTapTempo(event)" class="px-2.5 py-1 rounded-lg bg-cyan-600/25 hover:bg-cyan-600/40 text-cyan-300 border border-cyan-500/40 text-[11px] font-extrabold">
+              🥢 ここを連打でBPM計測
+            </button>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex gap-1">
+              <button type="button" onclick="adjustQuickAddBpm(-5)" class="w-9 h-9 rounded-xl bg-slate-800 text-cyan-400 font-extrabold text-xs border border-slate-700">-5</button>
+              <button type="button" onclick="adjustQuickAddBpm(-1)" class="w-9 h-9 rounded-xl bg-slate-800 text-cyan-400 font-extrabold text-xs border border-slate-700">-1</button>
+            </div>
+            <input type="number" id="quickAddBpmInput" min="40" max="240" value="120" oninput="onQuickAddDraftInput()" class="w-24 bg-slate-950 text-white font-mono font-black text-2xl text-center py-1 rounded-xl border border-cyan-500/40 focus:outline-none focus:border-cyan-400">
+            <div class="flex gap-1">
+              <button type="button" onclick="adjustQuickAddBpm(1)" class="w-9 h-9 rounded-xl bg-slate-800 text-cyan-400 font-extrabold text-xs border border-slate-700">+1</button>
+              <button type="button" onclick="adjustQuickAddBpm(5)" class="w-9 h-9 rounded-xl bg-slate-800 text-cyan-400 font-extrabold text-xs border border-slate-700">+5</button>
+            </div>
+          </div>
+          <input type="range" id="quickAddBpmSlider" min="40" max="240" value="120" oninput="document.getElementById('quickAddBpmInput').value=this.value; onQuickAddDraftInput();" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-500">
+        </div>
+
+        <!-- Beat Type Chips -->
+        <div class="space-y-1">
+          <label class="text-[11px] font-bold text-slate-300 block">🎵 拍子・ノリ</label>
+          <div class="grid grid-cols-4 gap-1.5 text-xs font-extrabold">
+            <button type="button" id="qaBeat-4拍" onclick="setQuickAddBeat('4拍')" class="py-1.5 rounded-xl bg-cyan-600 text-white border border-cyan-400 shadow-sm">4拍</button>
+            <button type="button" id="qaBeat-シャッフル" onclick="setQuickAddBeat('シャッフル')" class="py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">シャッフル</button>
+            <button type="button" id="qaBeat-6/8拍子" onclick="setQuickAddBeat('6/8拍子')" class="py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">6/8</button>
+            <button type="button" id="qaBeat-2拍" onclick="setQuickAddBeat('2拍')" class="py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">2拍</button>
+          </div>
+        </div>
+
+        <!-- Artist & Short Cue Memo -->
+        <div class="grid grid-cols-1 gap-2 text-xs">
+          <div>
+            <div class="flex items-center justify-between mb-0.5">
+              <label class="text-[11px] font-bold text-slate-300">💿 アーティスト名（任意）</label>
+              <button type="button" onclick="document.getElementById('quickAddArtistInput').value='The Beatles'; onQuickAddDraftInput();" class="text-[10px] text-cyan-300 bg-slate-800 px-2 py-0.5 rounded border border-slate-700 font-bold">＋ The Beatles</button>
+            </div>
+            <input type="text" id="quickAddArtistInput" oninput="onQuickAddDraftInput()" placeholder="例: The Beatles / バンド名" class="w-full bg-slate-900 text-white px-3 py-2 rounded-xl border border-slate-700">
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-slate-300 block mb-0.5">📝 ステージ一言メモ（任意：キメ・入り方など）</label>
+            <input type="text" id="quickAddMemoInput" oninput="onQuickAddDraftInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();commitQuickSongAdd();}" placeholder="例: カウント4打のあと頭サビ入り！" class="w-full bg-slate-900 text-white px-3 py-2 rounded-xl border border-slate-700">
+          </div>
+        </div>
+
+        <!-- Also Add to Active Setlist Checkbox -->
+        <label class="flex items-center gap-2 bg-slate-900/90 px-3 py-2 rounded-xl border border-slate-800 cursor-pointer text-xs font-bold text-slate-200">
+          <input type="checkbox" id="quickAddAlsoSetlist" checked onchange="onQuickAddDraftInput()" class="w-4 h-4 accent-emerald-500 shrink-0">
+          <span class="truncate">現在のLIVEセットリスト（<span id="quickAddTargetSetlistName" class="text-cyan-300">LIVE</span>）にも同時に入れる</span>
+        </label>
+
+        <!-- Primary One-Tap Add + Auto-DB + Auto-Save Button -->
+        <button type="button" id="quickAddSubmitBtn" onclick="commitQuickSongAdd()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white font-black text-sm shadow-xl border border-emerald-400/40 transition">
+          ➕ 曲を追加（コード自動採番・DB自動保存）
+        </button>
+
+        <!-- Last Auto-Saved Confirmation Banner -->
+        <div id="quickAddSavedToast" class="hidden bg-emerald-950/80 border border-emerald-500/50 rounded-xl px-3 py-2 text-xs font-extrabold text-emerald-300 text-center"></div>
+      </div>
+
+      <!-- Registered Master Database List (Instant Auto-Save BPM & Setlist Add) -->
+      <div class="navy-card rounded-2xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-cyan-300">📚 データベース登録曲一覧 (<span id="quickAddDbTotalCount" class="font-mono text-white">0</span>曲)</span>
+          <div class="flex gap-1 text-[10px] font-bold">
+            <button type="button" id="qaSortNewest" onclick="setQuickDbSort('newest')" class="px-2 py-1 rounded-lg bg-indigo-600 text-white">新着(番号逆順)</button>
+            <button type="button" id="qaSortCode" onclick="setQuickDbSort('code')" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-400">001順</button>
+          </div>
+        </div>
+        <input type="text" id="quickAddDbSearch" oninput="renderQuickAddDbList()" placeholder="🔍 コードNo・曲名でデータベース検索..." class="w-full bg-slate-900 text-white text-xs font-bold px-3 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-cyan-400">
+        <p class="text-[10px] text-slate-400">※ BPMの「− / ＋」を押すと、その場でデータベースと全セットリストへ<strong>自動保存</strong>されます。</p>
+        <div id="quickAddDbListContainer" class="space-y-1.5 max-h-[360px] overflow-y-auto pr-0.5"></div>
       </div>
     </section>
 
@@ -2676,20 +2843,26 @@
 
       let announceWord = "";
       if (isPassed) {
-        padResultBadge.className = "inline-block px-3 py-1 rounded-lg text-sm font-black uppercase tracking-wider text-white bg-emerald-500 glow-emerald";
-        padResultBadge.textContent = "✅ PASS! 合格";
-        padResultDiff.className = "text-xs font-bold text-emerald-400";
+        padResultBadge.className = "inline-block px-3 py-0.5 rounded-lg text-xs font-black uppercase tracking-wider text-white bg-emerald-500 glow-emerald";
+        padResultBadge.textContent = appState.activeTab === 7 ? "⭕ 適正！ ピンポーン♪" : "✅ PASS! 合格";
+        padResultDiff.className = "text-xs font-bold text-emerald-400 leading-snug";
         announceWord = "合格";
       } else if (diff > 0) {
-        padResultBadge.className = "inline-block px-3 py-1 rounded-lg text-sm font-black uppercase tracking-wider text-white bg-amber-500 glow-amber";
-        padResultBadge.textContent = "⚡ FAST! 早い";
-        padResultDiff.className = "text-xs font-bold text-amber-400";
+        padResultBadge.className = "inline-block px-3 py-0.5 rounded-lg text-xs font-black uppercase tracking-wider text-white bg-amber-500 glow-amber";
+        padResultBadge.textContent = appState.activeTab === 7 ? "⚡ 早い！（高音ブザー）" : "⚡ FAST! 早い";
+        padResultDiff.className = "text-xs font-bold text-amber-400 leading-snug";
         announceWord = "早い";
       } else {
-        padResultBadge.className = "inline-block px-3 py-1 rounded-lg text-sm font-black uppercase tracking-wider text-white bg-rose-500";
-        padResultBadge.textContent = "🐢 SLOW! 遅い";
-        padResultDiff.className = "text-xs font-bold text-rose-400";
+        padResultBadge.className = "inline-block px-3 py-0.5 rounded-lg text-xs font-black uppercase tracking-wider text-white bg-rose-500";
+        padResultBadge.textContent = appState.activeTab === 7 ? "🐢 遅い！（低音ブザー）" : "🐢 SLOW! 遅い";
+        padResultDiff.className = "text-xs font-bold text-rose-400 leading-snug";
         announceWord = "遅い";
+      }
+
+      // TAB 7: カウント特訓（適正＝ピンポン、遅い＝低音ブザー、早い＝高音ブザー）
+      if (appState.activeTab === 7) {
+        handleTokkunFourthTap(measuredBPM, diff, isPassed, signStr);
+        return;
       }
 
       if (appState.voiceAnnounce && (!isPassed || appState.activeTab !== 3)) {
@@ -3158,6 +3331,11 @@
     }
 
     function switchTab(tabNum) {
+      // If leaving Tab 6 (曲追加) with an unsaved new song title typed, auto-register & auto-save it seamlessly!
+      if (appState.activeTab === 6 && tabNum !== 6 && typeof autoFlushQuickAddIfReady === 'function') {
+        autoFlushQuickAddIfReady();
+      }
+
       if (appState.activeTab === 3 && tabNum !== 3) {
         stopCoachingRefClick();
         pauseTestClock(performance.now());
@@ -3170,14 +3348,24 @@
 
       appState.activeTab = tabNum;
 
-      for (let i = 1; i <= 5; i++) {
+      const activeStyleMap = {
+        1: "bg-cyan-600 border-cyan-400/50 text-white shadow-md",
+        2: "bg-cyan-600 border-cyan-400/50 text-white shadow-md",
+        3: "bg-cyan-600 border-cyan-400/50 text-white shadow-md",
+        4: "bg-amber-600 border-amber-400/50 text-white shadow-md",
+        5: "bg-cyan-600 border-cyan-400/50 text-white shadow-md",
+        6: "bg-indigo-600 border-indigo-400/50 text-white shadow-md",
+        7: "bg-emerald-600 border-emerald-400/50 text-white shadow-md"
+      };
+
+      for (let i = 1; i <= 7; i++) {
         const btn = document.getElementById(`tabBtn${i}`);
         if (!btn) continue;
+        const padX = (i === 4 || i === 5 || i === 6) ? "px-1.5" : "px-1";
         if (i === tabNum) {
-          const activeBg = (i === 4) ? "bg-amber-600" : "bg-cyan-600";
-          btn.className = `py-2 px-0.5 text-[11px] font-bold rounded-lg transition text-white ${activeBg} shadow-md whitespace-nowrap`;
+          btn.className = `py-2 ${padX} text-[11px] font-extrabold rounded-xl transition border whitespace-nowrap ${activeStyleMap[i]}`;
         } else {
-          btn.className = "py-2 px-0.5 text-[11px] font-bold rounded-lg transition text-slate-400 hover:text-white whitespace-nowrap";
+          btn.className = `py-2 ${padX} text-[11px] font-extrabold rounded-xl transition text-slate-300 bg-slate-900/70 hover:text-white border border-slate-800 whitespace-nowrap`;
         }
       }
 
@@ -3185,12 +3373,15 @@
       document.getElementById('tab2Content')?.classList.toggle('hidden', tabNum !== 2);
       document.getElementById('tab3Content')?.classList.toggle('hidden', tabNum !== 3);
       document.getElementById('tab4Content')?.classList.toggle('hidden', tabNum !== 4 && tabNum !== 5);
+      document.getElementById('tab6Content')?.classList.toggle('hidden', tabNum !== 6);
+      document.getElementById('tab7Content')?.classList.toggle('hidden', tabNum !== 7);
 
+      const usesSharedPad = (tabNum === 1 || tabNum === 2 || tabNum === 3 || tabNum === 7);
       const isStageOrEdit = (tabNum === 4 || tabNum === 5);
       const sharedPad = document.getElementById('sharedPadSection');
       const metroCard = document.getElementById('metroControlsCard');
-      sharedPad.classList.toggle('hidden', isStageOrEdit);
-      metroCard.classList.toggle('hidden', tabNum === 3);
+      sharedPad.classList.toggle('hidden', !usesSharedPad);
+      metroCard.classList.toggle('hidden', tabNum === 3 || tabNum === 7);
 
       stopMetronomeAndReset();
 
@@ -3205,6 +3396,14 @@
         window.scrollTo(0, 0);
       } else if (tabNum === 3) {
         startTestDrill();
+        window.scrollTo(0, 0);
+      } else if (tabNum === 6) {
+        if (typeof refreshQuickAddScreen === 'function') refreshQuickAddScreen();
+        window.scrollTo(0, 0);
+      } else if (tabNum === 7) {
+        if (typeof refreshTokkunUI === 'function') refreshTokkunUI();
+        document.getElementById('padSubHint').textContent = "4カウントで判定：⭕適正＝ピンポン ／ 🐢遅い＝低ブザー ／ ⚡早い＝高ブザー";
+        setStatus("🥁 カウント特訓：4回叩いてテンポ判定！（音で即座にわかります）", "text-emerald-400");
         window.scrollTo(0, 0);
       } else if (isStageOrEdit) {
         syncEditVsLiveModeUI();
@@ -4356,7 +4555,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v4.3.html';
+      const fileName = customFilename || 'StickCountPro_v4.4.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -4772,9 +4971,11 @@
       appState.targetBpm = val;
       const d1 = document.getElementById('targetBpmDisplay');
       const d2 = document.getElementById('focusTargetBpmDisplay');
+      const d7 = document.getElementById('tokkunTargetBpmDisplay');
       const sl = document.getElementById('bpmSlider');
       if (d1) d1.textContent = val;
       if (d2) d2.textContent = val;
+      if (d7) d7.textContent = val;
       if (sl) sl.value = val;
       saveState();
     }
@@ -4843,9 +5044,11 @@
       const disp = document.getElementById('toleranceDisplay');
       const sl = document.getElementById('toleranceSlider');
       const fDisp = document.getElementById('focusTolDisplay');
+      const tDisp = document.getElementById('tokkunTolDisplay');
       if (disp) disp.textContent = `±${tol} BPM`;
       if (sl) sl.value = tol;
       if (fDisp) fDisp.textContent = tol;
+      if (tDisp) tDisp.textContent = tol;
       saveState();
     }
 
@@ -4895,8 +5098,10 @@
       appState.language = lang;
       const isEn = lang === 'en';
       document.getElementById('tabBtn1').textContent = isEn ? '🎯 Normal' : '🎯 通常';
+      document.getElementById('tabBtn7').textContent = isEn ? '🥁 Drill' : '🥁 カウント特訓';
       document.getElementById('tabBtn2').textContent = isEn ? '🔥 Focus' : '🔥 集中';
       document.getElementById('tabBtn3').textContent = isEn ? '🎲 Test' : '🎲 テスト';
+      document.getElementById('tabBtn6').textContent = isEn ? '➕ Add Song' : '➕ 曲追加';
       document.getElementById('tabBtn4').textContent = isEn ? '✏️ Edit' : '✏️ 編集';
       document.getElementById('tabBtn5').textContent = '🎸 LIVE';
       saveState();
@@ -6102,7 +6307,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${setlistName}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v4.3 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v4.4 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -6183,11 +6388,503 @@
       _origExecuteImportV2(mode);
     };
 
-    // Boot v4.3 Master Catalog & Start in Simple LIVE Mode (Tab 5)
+    /* ==========================================================================
+       14. v4.4 COUNT SPECIAL TRAINING (PING-PONG / LOW BUZZER / HIGH BUZZER)
+           & DIRECT SONG ADD WITH AUTO CODE NO + AUTO DB REGISTRATION + AUTO SAVE
+       ========================================================================== */
+    let tokkunStats = { pass: 0, slow: 0, fast: 0 };
+
+    function playTrainingJudgeSound(resultType) {
+      if (!appState.masterAudio) return;
+      initAudioOnInteraction();
+      if (!audioCtx) return;
+      if (audioCtx.state !== 'running') audioCtx.resume();
+
+      // Prevent speaker sound from re-triggering microphone stick detection
+      micMuteUntilPerf = performance.now() + 760;
+
+      const now = audioCtx.currentTime;
+      const master = audioCtx.createGain();
+      const vol = Math.min(2.2, Math.max(0.35, (appState.clickVolume || 1.2) * 0.95));
+      master.gain.setValueAtTime(vol, now);
+      master.connect(audioCtx.destination);
+
+      if (resultType === 'pass') {
+        // ⭕ 適正：心地よい「ピン・ポーン♪」チャイム (A5 880Hz -> F5 698.46Hz + 倍音ベル)
+        const playBellNote = (freq, startT, dur, peakGain) => {
+          const osc1 = audioCtx.createOscillator();
+          const osc2 = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc1.type = 'sine';
+          osc2.type = 'triangle';
+          osc1.frequency.setValueAtTime(freq, startT);
+          osc2.frequency.setValueAtTime(freq * 2, startT);
+
+          const g2 = audioCtx.createGain();
+          g2.gain.setValueAtTime(0.22, startT);
+
+          g.gain.setValueAtTime(0.001, startT);
+          g.gain.linearRampToValueAtTime(peakGain, startT + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0008, startT + dur);
+
+          osc1.connect(g);
+          osc2.connect(g2);
+          g2.connect(g);
+          g.connect(master);
+
+          osc1.start(startT);
+          osc2.start(startT);
+          osc1.stop(startT + dur + 0.02);
+          osc2.stop(startT + dur + 0.02);
+        };
+        playBellNote(880.0, now, 0.22, 0.85);        // ピン
+        playBellNote(698.46, now + 0.16, 0.48, 0.9); // ポーン
+      } else if (resultType === 'slow') {
+        // 🐢 遅い：重く低い音のブザー「ブ・ブーッ！」(130Hz 低音ノコギリ波＋矩形波)
+        const playLowBuzz = (startT, dur, fStart, fEnd) => {
+          const osc1 = audioCtx.createOscillator();
+          const osc2 = audioCtx.createOscillator();
+          const filter = audioCtx.createBiquadFilter();
+          const g = audioCtx.createGain();
+
+          osc1.type = 'sawtooth';
+          osc2.type = 'square';
+          osc1.frequency.setValueAtTime(fStart, startT);
+          osc1.frequency.linearRampToValueAtTime(fEnd, startT + dur);
+          osc2.frequency.setValueAtTime(fStart * 2, startT); // iPhoneスピーカーでも低音の輪郭がはっきり聴こえる倍音
+          osc2.frequency.linearRampToValueAtTime(fEnd * 2, startT + dur);
+
+          const subGain = audioCtx.createGain();
+          subGain.gain.setValueAtTime(0.35, startT);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(620, startT);
+
+          g.gain.setValueAtTime(0.001, startT);
+          g.gain.linearRampToValueAtTime(0.85, startT + 0.015);
+          g.gain.setValueAtTime(0.8, startT + dur - 0.03);
+          g.gain.exponentialRampToValueAtTime(0.001, startT + dur);
+
+          osc1.connect(filter);
+          osc2.connect(subGain);
+          subGain.connect(filter);
+          filter.connect(g);
+          g.connect(master);
+
+          osc1.start(startT);
+          osc2.start(startT);
+          osc1.stop(startT + dur + 0.02);
+          osc2.stop(startT + dur + 0.02);
+        };
+        playLowBuzz(now, 0.13, 138, 130);        // ブ
+        playLowBuzz(now + 0.17, 0.32, 130, 112); // ブーッ（低音）
+      } else {
+        // ⚡ 早い：鋭く高い音のブザー「ビ・ビーッ！」(980Hz 高音ブザー)
+        const playHighBuzz = (startT, dur, fStart, fEnd) => {
+          const osc1 = audioCtx.createOscillator();
+          const osc2 = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+
+          osc1.type = 'square';
+          osc2.type = 'sawtooth';
+          osc1.frequency.setValueAtTime(fStart, startT);
+          osc1.frequency.linearRampToValueAtTime(fEnd, startT + dur);
+          osc2.frequency.setValueAtTime(fStart * 1.015, startT);
+          osc2.frequency.linearRampToValueAtTime(fEnd * 1.015, startT + dur);
+
+          g.gain.setValueAtTime(0.001, startT);
+          g.gain.linearRampToValueAtTime(0.55, startT + 0.01);
+          g.gain.setValueAtTime(0.5, startT + dur - 0.025);
+          g.gain.exponentialRampToValueAtTime(0.001, startT + dur);
+
+          osc1.connect(g);
+          osc2.connect(g);
+          g.connect(master);
+
+          osc1.start(startT);
+          osc2.start(startT);
+          osc1.stop(startT + dur + 0.02);
+          osc2.stop(startT + dur + 0.02);
+        };
+        playHighBuzz(now, 0.11, 960, 990);         // ビ
+        playHighBuzz(now + 0.15, 0.26, 990, 1060); // ビーッ！（高音）
+      }
+    }
+
+    function handleTokkunFourthTap(measuredBPM, diff, isPassed, signStr) {
+      if (isPassed) {
+        tokkunStats.pass++;
+        playTrainingJudgeSound('pass');
+        setStatus(`⭕ ピンポーン！適正テンポです (${measuredBPM.toFixed(1)} BPM / 誤差 ${signStr})`, 'text-emerald-400');
+      } else if (diff < 0) {
+        tokkunStats.slow++;
+        playTrainingJudgeSound('slow');
+        setStatus(`🐢 低音ブザー：遅いです！ (${measuredBPM.toFixed(1)} BPM / ${signStr} BPM)`, 'text-rose-400');
+      } else {
+        tokkunStats.fast++;
+        playTrainingJudgeSound('fast');
+        setStatus(`⚡ 高音ブザー：早いです！ (${measuredBPM.toFixed(1)} BPM / ${signStr} BPM)`, 'text-amber-400');
+      }
+      refreshTokkunUI();
+    }
+
+    function refreshTokkunUI() {
+      const song = appState.setlists[appState.activeSetlistId]?.songs?.[appState.currentLiveSongIdx];
+      const nameEl = document.getElementById('tokkunSongName');
+      if (nameEl) {
+        const codePrefix = (appState.showCodeNo && song?.code) ? `[${song.code}] ` : '';
+        nameEl.textContent = song ? `${codePrefix}${song.title}` : 'フリーテンポ特訓';
+      }
+      const bpmEl = document.getElementById('tokkunTargetBpmDisplay');
+      if (bpmEl) bpmEl.textContent = appState.targetBpm;
+      const tolEl = document.getElementById('tokkunTolDisplay');
+      if (tolEl) tolEl.textContent = appState.tolerance;
+
+      const pEl = document.getElementById('tokkunPassCount');
+      const sEl = document.getElementById('tokkunSlowCount');
+      const fEl = document.getElementById('tokkunFastCount');
+      if (pEl) pEl.textContent = tokkunStats.pass;
+      if (sEl) sEl.textContent = tokkunStats.slow;
+      if (fEl) fEl.textContent = tokkunStats.fast;
+    }
+
+    function stepTokkunSong(delta) {
+      const list = appState.setlists[appState.activeSetlistId]?.songs || [];
+      if (!list.length) return;
+      let nextIdx = appState.currentLiveSongIdx + delta;
+      if (nextIdx < 0) nextIdx = list.length - 1;
+      if (nextIdx >= list.length) nextIdx = 0;
+      appState.currentLiveSongIdx = nextIdx;
+      const song = list[nextIdx];
+      if (song) {
+        setTargetBPM(song.bpm);
+        if (song.beat) setBeatType(song.beat);
+        updateBannerSong();
+      }
+      stopMetronomeAndReset();
+      refreshTokkunUI();
+      setStatus(`🎵 特訓曲：${song.title} (${song.bpm} BPM) — 4打カウントしてください`, 'text-emerald-300');
+    }
+
+    /* ---------------- TAB 6: DIRECT SONG ADD & AUTO-DB SAVE ---------------- */
+    let quickAddBeatState = '4拍';
+    let quickDbSortMode = 'newest';
+    let quickTapTempoTimes = [];
+
+    function refreshQuickAddScreen() {
+      const nextCode = getNextAvailableCode();
+      const badge = document.getElementById('quickAddAutoCodeBadge');
+      if (badge) badge.textContent = nextCode;
+
+      const slName = appState.setlists[appState.activeSetlistId]?.name || 'LIVE';
+      const slSpan = document.getElementById('quickAddTargetSetlistName');
+      if (slSpan) slSpan.textContent = slName;
+
+      // Restore draft if present
+      try {
+        const rawDraft = localStorage.getItem('stick_count_pro_quickadd_draft');
+        if (rawDraft) {
+          const d = JSON.parse(rawDraft);
+          const tInp = document.getElementById('quickAddTitleInput');
+          if (tInp && !tInp.value && d.title) tInp.value = d.title;
+          if (d.bpm) {
+            document.getElementById('quickAddBpmInput').value = d.bpm;
+            document.getElementById('quickAddBpmSlider').value = d.bpm;
+          }
+          if (d.beat) setQuickAddBeat(d.beat, false);
+          if (d.artist && !document.getElementById('quickAddArtistInput').value) {
+            document.getElementById('quickAddArtistInput').value = d.artist;
+          }
+          if (d.memo && !document.getElementById('quickAddMemoInput').value) {
+            document.getElementById('quickAddMemoInput').value = d.memo;
+          }
+          if (typeof d.alsoSetlist === 'boolean') {
+            document.getElementById('quickAddAlsoSetlist').checked = d.alsoSetlist;
+          }
+        }
+      } catch (e) {}
+
+      checkQuickAddDuplicate();
+      renderQuickAddDbList();
+    }
+
+    function setQuickAddBeat(beat, saveDraft = true) {
+      quickAddBeatState = beat;
+      ['4拍', 'シャッフル', '6/8拍子', '2拍'].forEach(b => {
+        const btn = document.getElementById(`qaBeat-${b}`);
+        if (!btn) return;
+        btn.className = (b === beat)
+          ? 'py-1.5 rounded-xl bg-cyan-600 text-white border border-cyan-400 shadow-sm'
+          : 'py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700';
+      });
+      if (saveDraft) onQuickAddDraftInput();
+    }
+
+    function adjustQuickAddBpm(delta) {
+      const inp = document.getElementById('quickAddBpmInput');
+      const sl = document.getElementById('quickAddBpmSlider');
+      const cur = parseInt(inp.value, 10) || 120;
+      const next = Math.max(40, Math.min(240, cur + delta));
+      inp.value = next;
+      sl.value = next;
+      onQuickAddDraftInput();
+    }
+
+    function handleQuickAddTapTempo(e) {
+      if (e) e.preventDefault();
+      initAudioOnInteraction();
+      const now = performance.now();
+      if (quickTapTempoTimes.length > 0 && (now - quickTapTempoTimes[quickTapTempoTimes.length - 1]) > 2200) {
+        quickTapTempoTimes = [];
+      }
+      quickTapTempoTimes.push(now);
+      if (quickTapTempoTimes.length > 5) quickTapTempoTimes.shift();
+
+      const btn = document.getElementById('quickAddTapTempoBtn');
+      if (quickTapTempoTimes.length >= 2) {
+        let sum = 0;
+        for (let i = 1; i < quickTapTempoTimes.length; i++) {
+          sum += (quickTapTempoTimes[i] - quickTapTempoTimes[i - 1]);
+        }
+        const avg = sum / (quickTapTempoTimes.length - 1);
+        const bpm = Math.max(40, Math.min(240, Math.round(60000 / avg)));
+        document.getElementById('quickAddBpmInput').value = bpm;
+        document.getElementById('quickAddBpmSlider').value = bpm;
+        if (btn) btn.textContent = `🥢 計測: ${bpm} BPM (${quickTapTempoTimes.length}打)`;
+        onQuickAddDraftInput();
+      } else {
+        if (btn) btn.textContent = `🥢 1打目... 続けて叩いてください`;
+      }
+    }
+
+    function checkQuickAddDuplicate() {
+      const title = (document.getElementById('quickAddTitleInput')?.value || '').trim();
+      const artist = (document.getElementById('quickAddArtistInput')?.value || '').trim();
+      const notice = document.getElementById('quickAddDupNotice');
+      const codeBadge = document.getElementById('quickAddAutoCodeBadge');
+      const submitBtn = document.getElementById('quickAddSubmitBtn');
+      if (!notice) return null;
+
+      if (!title) {
+        notice.classList.add('hidden');
+        if (codeBadge) codeBadge.textContent = getNextAvailableCode();
+        if (submitBtn) submitBtn.textContent = '➕ 曲を追加（コード自動採番・DB自動保存）';
+        return null;
+      }
+
+      const existing = findMasterByFuzzyTitle(title, artist);
+      if (existing) {
+        notice.classList.remove('hidden');
+        notice.textContent = `ℹ️ 既にコード [${existing.code}]「${existing.title} (${existing.bpm} BPM)」がDBにあります。ボタンを押すとこのコードのまま最新内容で自動上書き保存します。`;
+        if (codeBadge) codeBadge.textContent = existing.code;
+        if (submitBtn) submitBtn.textContent = `💾 [${existing.code}] の内容を更新して自動保存`;
+        return existing;
+      } else {
+        notice.classList.add('hidden');
+        const nextCode = getNextAvailableCode();
+        if (codeBadge) codeBadge.textContent = nextCode;
+        if (submitBtn) submitBtn.textContent = `➕ [${nextCode}] で曲を追加（DB登録・自動保存）`;
+        return null;
+      }
+    }
+
+    function onQuickAddDraftInput() {
+      const bpmInp = document.getElementById('quickAddBpmInput');
+      const sl = document.getElementById('quickAddBpmSlider');
+      if (bpmInp && sl && bpmInp.value) {
+        sl.value = Math.max(40, Math.min(240, parseInt(bpmInp.value, 10) || 120));
+      }
+      checkQuickAddDuplicate();
+      try {
+        const draft = {
+          title: document.getElementById('quickAddTitleInput')?.value || '',
+          bpm: parseInt(bpmInp?.value, 10) || 120,
+          beat: quickAddBeatState,
+          artist: document.getElementById('quickAddArtistInput')?.value || '',
+          memo: document.getElementById('quickAddMemoInput')?.value || '',
+          alsoSetlist: !!document.getElementById('quickAddAlsoSetlist')?.checked
+        };
+        localStorage.setItem('stick_count_pro_quickadd_draft', JSON.stringify(draft));
+        const stBadge = document.getElementById('quickAddSaveStateBadge');
+        if (stBadge) stBadge.textContent = draft.title.trim()
+          ? '🟡 入力下書きを自動保護中（追加ボタンまたはタブ移動でDBへ自動保存）'
+          : '🟢 コードナンバー自動採番 ＆ ワンタップ自動保存ON';
+      } catch (e) {}
+    }
+
+    function clearQuickAddForm() {
+      document.getElementById('quickAddTitleInput').value = '';
+      document.getElementById('quickAddMemoInput').value = '';
+      quickTapTempoTimes = [];
+      const tapBtn = document.getElementById('quickAddTapTempoBtn');
+      if (tapBtn) tapBtn.textContent = '🥢 ここを連打でBPM計測';
+      try { localStorage.removeItem('stick_count_pro_quickadd_draft'); } catch (e) {}
+      checkQuickAddDuplicate();
+      const stBadge = document.getElementById('quickAddSaveStateBadge');
+      if (stBadge) stBadge.textContent = '🟢 コードナンバー自動採番 ＆ ワンタップ自動保存ON';
+    }
+
+    function autoFlushQuickAddIfReady() {
+      const title = (document.getElementById('quickAddTitleInput')?.value || '').trim();
+      if (!title) return;
+      // Only auto-commit on tab switch if it's a genuinely new song (not overwriting an existing DB song unintentionally)
+      const artist = (document.getElementById('quickAddArtistInput')?.value || '').trim();
+      const existing = findMasterByFuzzyTitle(title, artist);
+      if (!existing) {
+        commitQuickSongAdd(true);
+      }
+    }
+
+    function commitQuickSongAdd(silentFromTabSwitch = false) {
+      const titleEl = document.getElementById('quickAddTitleInput');
+      const title = (titleEl?.value || '').trim();
+      if (!title) {
+        if (!silentFromTabSwitch) {
+          showFloatingToast('⚠️ 曲名を入力してください');
+          titleEl?.focus();
+        }
+        return;
+      }
+
+      const bpm = Math.max(40, Math.min(240, Math.round(Number(document.getElementById('quickAddBpmInput')?.value) || 120)));
+      const beat = quickAddBeatState || '4拍';
+      const artist = (document.getElementById('quickAddArtistInput')?.value || '').trim() || 'Original / Band';
+      const memo = (document.getElementById('quickAddMemoInput')?.value || '').trim();
+      const alsoSetlist = !!document.getElementById('quickAddAlsoSetlist')?.checked;
+
+      const existing = findMasterByFuzzyTitle(title, artist);
+      const code = existing ? existing.code : getNextAvailableCode();
+
+      const record = {
+        code,
+        title: existing ? existing.title : title,
+        artist,
+        album: existing?.album || '',
+        bpm,
+        beat,
+        memo: memo || existing?.memo || '',
+        analysis: existing?.analysis || '',
+        refUrl: existing?.refUrl || ''
+      };
+
+      // 1. Register directly into Master Database
+      appState.masterCatalog[code] = record;
+
+      // 2. Also add to current LIVE setlist if enabled (with duplicate guard)
+      let setlistMsg = '';
+      if (alsoSetlist && appState.setlists[appState.activeSetlistId]) {
+        const list = appState.setlists[appState.activeSetlistId].songs;
+        const dupIdx = list.findIndex(s => s.code === code || normalizeSongKey(s.title) === normalizeSongKey(record.title));
+        if (dupIdx >= 0) {
+          list[dupIdx] = { ...list[dupIdx], ...record };
+          appState.currentLiveSongIdx = dupIdx;
+          setlistMsg = `（セトリ #${String(dupIdx + 1).padStart(2, '0')} も同期）`;
+        } else {
+          list.push({ ...record, id: 's_' + Date.now() });
+          appState.currentLiveSongIdx = list.length - 1;
+          setlistMsg = '＋現在のLIVEセトリにも追加';
+        }
+      }
+
+      // 3. Sync all setlists & auto-save immediately to localStorage
+      syncAllSetlistsWithMaster();
+      saveState();
+      renderSetlist();
+      updateBannerSong();
+
+      // 4. Clear form, advance automatic Code No, and show confirmation
+      clearQuickAddForm();
+      renderQuickAddDbList();
+
+      const msg = `✅ 自動保存完了！ [${code}] ${record.title} (${bpm} BPM) をDB登録 ${setlistMsg}`;
+      const savedBanner = document.getElementById('quickAddSavedToast');
+      if (savedBanner) {
+        savedBanner.textContent = msg;
+        savedBanner.classList.remove('hidden');
+      }
+      showFloatingToast(msg);
+      if (!silentFromTabSwitch) {
+        initAudioOnInteraction();
+        playTrainingJudgeSound('pass');
+      }
+    }
+
+    function setQuickDbSort(mode) {
+      quickDbSortMode = mode;
+      const bNew = document.getElementById('qaSortNewest');
+      const bCode = document.getElementById('qaSortCode');
+      if (bNew) bNew.className = mode === 'newest' ? 'px-2 py-1 rounded-lg bg-indigo-600 text-white' : 'px-2 py-1 rounded-lg bg-slate-800 text-slate-400';
+      if (bCode) bCode.className = mode === 'code' ? 'px-2 py-1 rounded-lg bg-indigo-600 text-white' : 'px-2 py-1 rounded-lg bg-slate-800 text-slate-400';
+      renderQuickAddDbList();
+    }
+
+    function quickAdjustMasterBpm(code, delta) {
+      const m = appState.masterCatalog[normalizeCodeNo(code)];
+      if (!m) return;
+      m.bpm = Math.max(40, Math.min(240, (Number(m.bpm) || 120) + delta));
+      syncAllSetlistsWithMaster();
+      saveState();
+      renderSetlist();
+      updateBannerSong();
+      renderQuickAddDbList();
+      showFloatingToast(`🟢 自動保存：[${m.code}] ${m.title} ➔ ${m.bpm} BPM`);
+    }
+
+    function renderQuickAddDbList() {
+      const container = document.getElementById('quickAddDbListContainer');
+      const totalEl = document.getElementById('quickAddDbTotalCount');
+      if (!container) return;
+
+      const all = Object.values(appState.masterCatalog || {});
+      if (totalEl) totalEl.textContent = String(all.length);
+
+      const q = (document.getElementById('quickAddDbSearch')?.value || '').trim();
+      const qNorm = normalizeSongKey(q);
+
+      const sorted = [...all].sort((a, b) => {
+        const cmp = a.code.localeCompare(b.code, undefined, { numeric: true });
+        return quickDbSortMode === 'newest' ? -cmp : cmp;
+      });
+
+      const filtered = sorted.filter(m => {
+        if (!q) return true;
+        return m.code.toLowerCase().includes(q.toLowerCase()) ||
+               normalizeSongKey(m.title).includes(qNorm) ||
+               normalizeSongKey(m.artist).includes(qNorm);
+      });
+
+      const activeCodes = new Set((appState.setlists[appState.activeSetlistId]?.songs || []).map(s => s.code));
+
+      container.innerHTML = filtered.slice(0, 60).map(m => {
+        const inSet = activeCodes.has(m.code);
+        return `
+          <div class="bg-slate-900/90 border ${inSet ? 'border-cyan-500/35' : 'border-slate-800'} rounded-xl p-2 flex items-center justify-between gap-1.5 text-xs">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono font-black text-[10px] shrink-0">[${m.code}]</span>
+                <span class="font-bold text-white truncate">${m.title}</span>
+              </div>
+              <div class="text-[10px] text-slate-400 truncate mt-0.5">${m.artist || ''} ${m.memo ? '｜ 📝' + m.memo : ''}</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="quickAdjustMasterBpm('${m.code}', -1)" class="w-6 h-7 rounded bg-slate-800 text-cyan-400 font-black border border-slate-700">−</button>
+              <span class="font-mono font-black text-white w-9 text-center text-xs">${m.bpm}</span>
+              <button type="button" onclick="quickAdjustMasterBpm('${m.code}', 1)" class="w-6 h-7 rounded bg-slate-800 text-cyan-400 font-black border border-slate-700">＋</button>
+              <button type="button" onclick="addMasterSongToActiveSetlist('${m.code}'); renderQuickAddDbList();" class="px-2 py-1.5 rounded-lg font-extrabold text-[10px] ${inSet ? 'bg-slate-800 text-emerald-400 border border-emerald-500/30' : 'bg-cyan-600 text-white'}">
+                ${inSet ? '✓済' : '＋セトリ'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('') || '<div class="text-center py-4 text-slate-500 text-xs">該当する曲がありません</div>';
+    }
+
+    // Boot v4.4 Master Catalog & Start in Simple LIVE Mode (Tab 5)
     window.addEventListener('DOMContentLoaded', () => {
       closeModal('vaultModal');
       initMasterCatalogV3();
       switchTab(5);
+      requestAnimationFrame(syncStickyHeaderOffset);
     });
   </script>
 
