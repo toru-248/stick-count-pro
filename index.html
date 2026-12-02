@@ -244,7 +244,7 @@
         <div>
           <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5">
             Stick Count Pro
-            <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v4.9</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v5.0</span>
           </h1>
           <p class="text-[11px] text-slate-400 font-medium">Precision Drum Tempo &amp; Live System</p>
         </div>
@@ -265,7 +265,7 @@
       </div>
     </header>
 
-    <!-- ================= 2-ROW MAIN CONTROL PANEL + SETLIST BRANCH (v4.9) ================= -->
+    <!-- ================= 2-ROW MAIN CONTROL PANEL + SETLIST BRANCH (v5.0) ================= -->
     <nav id="mainControlPanel" class="p-1.5 rounded-2xl navy-card space-y-1.5 border border-cyan-500/25">
       <!-- Row 1: Count & Training Modes (4 slots) -->
       <div class="grid grid-cols-4 gap-1">
@@ -863,18 +863,58 @@
       </div>
     </section>
 
-    <!-- ================= TAB 4: LIVE SETLIST & PRO TOOLS ================= -->
-    <main id="tab4Content" class="space-y-3">
+    <!-- ================= TAB 4: LIVE SETLIST & PRO TOOLS (v5.0) ================= -->
+    <main id="tab4Content" class="space-y-2.5">
 
-      <!-- LIVE STAGE TEMPO BLINKER DOCK (Sticky at top of LIVE mode) -->
+      <!-- 1. TOP POSITION: Setlist Title Selector & Management Header (Placed at the very top before songs!) -->
+      <section id="setlistHeaderCard" class="navy-card rounded-2xl p-3 space-y-2.5 border border-cyan-500/30">
+        <div class="flex items-center justify-between gap-2">
+          <select id="setlistSelector" onchange="changeSetlist(this.value)" class="flex-1 bg-slate-900 text-white font-extrabold text-xs rounded-xl px-3 py-2.5 border border-slate-700 truncate"><option value="default">2026 11/28 LIVE (ロング版)</option></select>
+
+          <span id="liveSimpleCountBadge" class="live-only-el px-2.5 py-2.5 bg-slate-900 text-cyan-400 font-mono font-bold text-[11px] rounded-xl border border-slate-800 shrink-0">22曲</span>
+
+          <button onclick="createNewSetlist()" class="edit-only-el hidden px-2.5 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs rounded-xl shrink-0">
+            + 新規
+          </button>
+        </div>
+
+        <div class="edit-only-el hidden flex items-center justify-between text-xs font-bold text-slate-400 px-1">
+          <span id="setlistSongCountBadge" class="text-cyan-400 font-mono">TOTAL 22 SONGS</span>
+          <div class="flex gap-2">
+            <button type="button" onclick="renameCurrentSetlist()" class="hover:text-white active:scale-95 transition">✏️ 名前の変更</button>
+            <button type="button" onclick="deleteCurrentSetlist()" class="text-rose-400 hover:text-rose-300 active:scale-95 transition">🗑️ 削除</button>
+          </div>
+        </div>
+
+        <!-- Inline Setlist Name Editor (For Rename & New Setlist) -->
+        <div id="setlistNameEditBox" class="hidden pt-2.5 border-t border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <span id="setlistEditLabel" class="text-[11px] font-extrabold text-cyan-400">✏️ セットリスト名の変更</span>
+            <button type="button" onclick="clearSetlistNameInput()" class="text-[10px] font-bold text-slate-300 hover:text-white px-2 py-0.5 rounded bg-slate-800 border border-slate-700">
+              文字クリア
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input type="text" id="setlistNameInput" onkeydown="if(event.key==='Enter'){event.preventDefault();commitSetlistNameEdit();}" placeholder="セットリスト名を入力 (例: 2026 11/28 本番)" class="flex-1 bg-slate-900 text-white font-bold text-xs rounded-xl px-3 py-2 border border-cyan-500/50 focus:outline-none focus:border-cyan-400 min-w-0">
+            <button type="button" onclick="commitSetlistNameEdit()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-xl shrink-0 shadow">
+              保存
+            </button>
+            <button type="button" onclick="cancelSetlistNameEdit()" class="px-2.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-xl border border-slate-700 shrink-0">
+              取消
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. LIVE STAGE TEMPO BLINKER DOCK (Sticky right below top header when scrolling songs) -->
       <section id="liveBlinkerDock" class="navy-card rounded-2xl p-3.5 space-y-2.5 sticky top-[128px] z-30 border-2 border-cyan-500/40 bg-navy-900/95 backdrop-blur-md shadow-2xl transition-colors">
-        <!-- Row 1: Dedicated Full-Width Song Title Row (Generous height & line-height from the start) -->
+        <!-- Row 1: Dedicated Full-Width Song Title Row -->
         <div class="w-full min-h-[36px] flex items-center gap-2 py-0.5">
           <span id="liveDockNum" class="font-mono font-black px-2 py-0.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shrink-0" style="font-size: 12px; line-height: 1.2;">#01</span>
           <span id="liveDockTitle" class="font-extrabold text-white dock-title-clamp-2 min-w-0 flex-1" style="font-size: 16px; line-height: 1.32;">A Hard Day's Night</span>
         </div>
 
-        <!-- Row 2: Dedicated BPM & Editable Stage Memo Row Below (v4.9 Tap to Edit / Double-Tap to Save) -->
+        <!-- Row 2: Dedicated BPM & Editable Stage Memo Row Below -->
         <div class="w-full min-h-[44px] flex items-center justify-between gap-3 pt-1.5 border-t border-slate-800/85">
           <div class="min-w-0 flex-1">
             <div id="liveDockSub" onclick="handleDockMemoTap(event)" title="編集モード時：タップでメモ編集" class="text-slate-300/90 line-clamp-2 leading-snug transition" style="font-size: 11px;">📝 ジャーン！の1発後、安定した8ビート</div>
@@ -900,14 +940,18 @@
           <div id="liveBeatDot4" class="beat-dot h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-black text-slate-400">4</div>
         </div>
 
-        <!-- Stage Controls: Start/Stop Blink, Visual-Only Mute, Prev/Next Song -->
-        <div class="grid grid-cols-4 gap-1.5 text-xs font-extrabold">
-          <button onclick="stepLiveSongInPlace(-1)" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 active:scale-95 transition">
-            ◀ 前曲
+        <!-- Stage Controls Row A: Full-Width Blink Start / Stop Button ONLY (v5.0) -->
+        <div>
+          <button type="button" id="liveBlinkToggleBtn" onclick="toggleLiveBlinker()" class="w-full py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-black shadow-md transition">▶️ 点滅スタート</button>
+        </div>
+
+        <!-- Stage Controls Row B: Wide 2-Column Prev / Next Song Buttons Below for Easy Stage Tapping (v5.0) -->
+        <div class="grid grid-cols-2 gap-2 text-xs font-extrabold">
+          <button type="button" onclick="stepLiveSongInPlace(-1)" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 shadow-sm transition flex items-center justify-center gap-1.5">
+            <span>◀</span><span>前曲</span>
           </button>
-          <button id="liveBlinkToggleBtn" onclick="toggleLiveBlinker()" class="col-span-2 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white shadow-md active:scale-95 transition">▶️ 点滅スタート</button>
-          <button onclick="stepLiveSongInPlace(1)" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 active:scale-95 transition">
-            次曲 ▶
+          <button type="button" onclick="stepLiveSongInPlace(1)" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 shadow-sm transition flex items-center justify-center gap-1.5">
+            <span>次曲</span><span>▶</span>
           </button>
         </div>
 
@@ -953,48 +997,6 @@
             <button type="button" onclick="adjustDockBpmSize(-4)" class="w-7 h-7 rounded-lg bg-slate-800 text-cyan-400 font-black border border-slate-700 shrink-0">−</button>
             <input type="range" id="editDockBpmSlider" min="24" max="68" value="24" oninput="setCustomDockSizes(null, this.value)" class="flex-1 accent-cyan-500">
             <button type="button" onclick="adjustDockBpmSize(4)" class="w-7 h-7 rounded-lg bg-slate-800 text-cyan-400 font-black border border-slate-700 shrink-0">＋</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Apple PRO Banner moved directly under Tab 6 (➕ 曲追加) in v4.6 -->
-
-      <!-- Setlist Selector & Management Header -->
-      <section class="navy-card rounded-2xl p-3 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <select id="setlistSelector" onchange="changeSetlist(this.value)" class="flex-1 bg-slate-900 text-white font-bold text-xs rounded-xl px-2.5 py-2 border border-slate-700 truncate"><option value="default">2026 11/28 LIVE (ロング版)</option></select>
-
-          <span id="liveSimpleCountBadge" class="live-only-el px-2.5 py-2 bg-slate-900 text-cyan-400 font-mono font-bold text-[11px] rounded-xl border border-slate-800 shrink-0">22曲</span>
-
-          <button onclick="createNewSetlist()" class="edit-only-el hidden px-2.5 py-2 bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs rounded-xl shrink-0">
-            + 新規
-          </button>
-        </div>
-
-        <div class="edit-only-el hidden flex items-center justify-between text-xs font-bold text-slate-400 px-1">
-          <span id="setlistSongCountBadge" class="text-cyan-400 font-mono">TOTAL 22 SONGS</span>
-          <div class="flex gap-2">
-            <button type="button" onclick="renameCurrentSetlist()" class="hover:text-white active:scale-95 transition">✏️ 名前の変更</button>
-            <button type="button" onclick="deleteCurrentSetlist()" class="text-rose-400 hover:text-rose-300 active:scale-95 transition">🗑️ 削除</button>
-          </div>
-        </div>
-
-        <!-- Inline Setlist Name Editor (For Rename & New Setlist) -->
-        <div id="setlistNameEditBox" class="hidden pt-2.5 border-t border-slate-800 space-y-2">
-          <div class="flex items-center justify-between">
-            <span id="setlistEditLabel" class="text-[11px] font-extrabold text-cyan-400">✏️ セットリスト名の変更</span>
-            <button type="button" onclick="clearSetlistNameInput()" class="text-[10px] font-bold text-slate-300 hover:text-white px-2 py-0.5 rounded bg-slate-800 border border-slate-700">
-              文字クリア
-            </button>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <input type="text" id="setlistNameInput" onkeydown="if(event.key==='Enter'){event.preventDefault();commitSetlistNameEdit();}" placeholder="セットリスト名を入力 (例: 2026 11/28 本番)" class="flex-1 bg-slate-900 text-white font-bold text-xs rounded-xl px-3 py-2 border border-cyan-500/50 focus:outline-none focus:border-cyan-400 min-w-0">
-            <button type="button" onclick="commitSetlistNameEdit()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-xl shrink-0 shadow">
-              保存
-            </button>
-            <button type="button" onclick="cancelSetlistNameEdit()" class="px-2.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-xl border border-slate-700 shrink-0">
-              取消
-            </button>
           </div>
         </div>
       </section>
@@ -3247,10 +3249,10 @@
       if (btn) {
         if (isMetronomeRunning) {
           btn.textContent = '⏹ 点滅ストップ';
-          btn.className = 'col-span-2 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white shadow-md active:scale-95 transition';
+          btn.className = 'w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-black shadow-md transition';
         } else {
           btn.textContent = '▶️ 点滅スタート';
-          btn.className = 'col-span-2 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white shadow-md active:scale-95 transition';
+          btn.className = 'w-full py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-black shadow-md transition';
         }
       }
       if (sub) {
@@ -4826,7 +4828,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v4.9.html';
+      const fileName = customFilename || 'StickCountPro_v5.0.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -6582,7 +6584,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${setlistName}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v4.9 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v5.0 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -8241,7 +8243,7 @@
       if (isInlineMemoEditing) commitInlineDockMemoEdit(false);
     });
 
-    // Boot v4.9 Master Catalog & Start in Simple LIVE Mode (Tab 5)
+    // Boot v5.0 Master Catalog & Start in Simple LIVE Mode (Tab 5)
     window.addEventListener('DOMContentLoaded', () => {
       closeModal('vaultModal');
       initMasterCatalogV3();
