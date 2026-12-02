@@ -113,14 +113,15 @@
       background: radial-gradient(circle, #1e3a5f 0%, #0f2744 100%);
     }
 
-    /* Multi-line clamp for large stage titles (v4.1) */
+    /* Spacious full-width stage title clamp with generous line-height & descender clearance (v4.8) */
     .dock-title-clamp-2 {
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
       word-break: break-word;
-      line-height: 1.18;
+      line-height: 1.32 !important;
+      padding-bottom: 0.08em;
     }
 
     /* Custom Scrollbar */
@@ -239,7 +240,7 @@
         <div>
           <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5">
             Stick Count Pro
-            <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v4.7</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v4.8</span>
           </h1>
           <p class="text-[11px] text-slate-400 font-medium">Precision Drum Tempo &amp; Live System</p>
         </div>
@@ -260,7 +261,7 @@
       </div>
     </header>
 
-    <!-- ================= 2-ROW MAIN CONTROL PANEL + SETLIST BRANCH (v4.7) ================= -->
+    <!-- ================= 2-ROW MAIN CONTROL PANEL + SETLIST BRANCH (v4.8) ================= -->
     <nav id="mainControlPanel" class="p-1.5 rounded-2xl navy-card space-y-1.5 border border-cyan-500/25">
       <!-- Row 1: Count & Training Modes (4 slots) -->
       <div class="grid grid-cols-4 gap-1">
@@ -862,18 +863,19 @@
     <main id="tab4Content" class="space-y-3">
 
       <!-- LIVE STAGE TEMPO BLINKER DOCK (Sticky at top of LIVE mode) -->
-      <section id="liveBlinkerDock" class="navy-card rounded-2xl p-3 space-y-2.5 sticky top-[128px] z-30 border-2 border-cyan-500/40 bg-navy-900/95 backdrop-blur-md shadow-2xl transition-colors">
-        <div class="flex items-center justify-between gap-2.5">
-          <div class="min-w-0 flex-1">
-            <div class="flex items-start gap-1.5">
-              <span id="liveDockNum" class="text-[11px] font-mono font-black px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shrink-0 mt-0.5">#01</span>
-              <span id="liveDockTitle" class="text-sm font-extrabold text-white truncate min-w-0 flex-1">A Hard Day's Night</span>
-            </div>
-            <div class="text-[10px] text-slate-400 truncate mt-1" id="liveDockSub">📝 ジャーン！の1発後、安定した8ビート</div>
-          </div>
-          <div class="text-right shrink-0 pl-1">
-            <span id="liveDockBpm" class="text-2xl font-black font-mono text-cyan-400 leading-none block">139</span>
-            <span id="liveDockBpmUnit" class="text-[10px] font-bold text-slate-400 block mt-0.5">BPM</span>
+      <section id="liveBlinkerDock" class="navy-card rounded-2xl p-3.5 space-y-2.5 sticky top-[128px] z-30 border-2 border-cyan-500/40 bg-navy-900/95 backdrop-blur-md shadow-2xl transition-colors">
+        <!-- Row 1: Dedicated Full-Width Song Title Row (Generous height & line-height from the start) -->
+        <div class="w-full min-h-[36px] flex items-center gap-2 py-0.5">
+          <span id="liveDockNum" class="font-mono font-black px-2 py-0.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shrink-0" style="font-size: 12px; line-height: 1.2;">#01</span>
+          <span id="liveDockTitle" class="font-extrabold text-white dock-title-clamp-2 min-w-0 flex-1" style="font-size: 16px; line-height: 1.32;">A Hard Day's Night</span>
+        </div>
+
+        <!-- Row 2: Dedicated BPM & Stage Memo Row Below (Spacious height so large BPM never overlaps title) -->
+        <div class="w-full min-h-[44px] flex items-center justify-between gap-3 pt-1.5 border-t border-slate-800/85">
+          <div id="liveDockSub" class="text-slate-300/90 line-clamp-2 min-w-0 flex-1 leading-snug" style="font-size: 11px;">📝 ジャーン！の1発後、安定した8ビート</div>
+          <div class="flex items-baseline justify-end gap-1.5 shrink-0 pl-2">
+            <span id="liveDockBpm" class="font-black font-mono text-cyan-400 block" style="font-size: 28px; line-height: 1.02;">139</span>
+            <span id="liveDockBpmUnit" class="font-extrabold text-slate-400 block" style="font-size: 11px;">BPM</span>
           </div>
         </div>
 
@@ -4787,7 +4789,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v4.7.html';
+      const fileName = customFilename || 'StickCountPro_v4.8.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -5427,27 +5429,26 @@
 
       if (titleEl) {
         titleEl.style.fontSize = `${titlePx}px`;
-        if (titlePx > 15) {
-          titleEl.classList.remove('truncate');
-          titleEl.classList.add('dock-title-clamp-2');
-        } else {
-          titleEl.classList.remove('dock-title-clamp-2');
-          titleEl.classList.add('truncate');
-        }
+        titleEl.style.lineHeight = '1.32';
+        titleEl.classList.remove('truncate', 'text-sm');
+        titleEl.classList.add('dock-title-clamp-2');
       }
       if (bpmEl) {
         bpmEl.style.fontSize = `${bpmPx}px`;
+        bpmEl.style.lineHeight = '1.02';
       }
       if (numEl) {
-        const numPx = titlePx >= 24 ? 13 : (titlePx >= 18 ? 12 : 11);
+        const numPx = titlePx >= 26 ? 14 : (titlePx >= 19 ? 13 : 12);
         numEl.style.fontSize = `${numPx}px`;
+        numEl.style.lineHeight = '1.2';
       }
       if (subEl) {
-        const subPx = titlePx >= 24 ? 12 : (titlePx >= 18 ? 11 : 10);
+        const subPx = titlePx >= 24 ? 13 : (titlePx >= 18 ? 12 : 11);
         subEl.style.fontSize = `${subPx}px`;
+        subEl.style.lineHeight = '1.35';
       }
       if (unitEl) {
-        const unitPx = bpmPx >= 44 ? 12 : (bpmPx >= 32 ? 11 : 10);
+        const unitPx = bpmPx >= 48 ? 14 : (bpmPx >= 34 ? 12 : 11);
         unitEl.style.fontSize = `${unitPx}px`;
       }
 
@@ -6541,7 +6542,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${setlistName}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v4.7 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v4.8 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -8031,7 +8032,7 @@
       updateShazamEngineBadgeUI();
     };
 
-    // Boot v4.7 Master Catalog & Start in Simple LIVE Mode (Tab 5)
+    // Boot v4.8 Master Catalog & Start in Simple LIVE Mode (Tab 5)
     window.addEventListener('DOMContentLoaded', () => {
       closeModal('vaultModal');
       initMasterCatalogV3();
