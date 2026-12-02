@@ -51,6 +51,10 @@
       -webkit-user-select: none;
       touch-action: manipulation;
     }
+    input, textarea {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+    }
     
     /* Sleek Border & Glow Effects */
     .navy-card {
@@ -240,7 +244,7 @@
         <div>
           <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5">
             Stick Count Pro
-            <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v4.8</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v4.9</span>
           </h1>
           <p class="text-[11px] text-slate-400 font-medium">Precision Drum Tempo &amp; Live System</p>
         </div>
@@ -261,7 +265,7 @@
       </div>
     </header>
 
-    <!-- ================= 2-ROW MAIN CONTROL PANEL + SETLIST BRANCH (v4.8) ================= -->
+    <!-- ================= 2-ROW MAIN CONTROL PANEL + SETLIST BRANCH (v4.9) ================= -->
     <nav id="mainControlPanel" class="p-1.5 rounded-2xl navy-card space-y-1.5 border border-cyan-500/25">
       <!-- Row 1: Count & Training Modes (4 slots) -->
       <div class="grid grid-cols-4 gap-1">
@@ -870,9 +874,18 @@
           <span id="liveDockTitle" class="font-extrabold text-white dock-title-clamp-2 min-w-0 flex-1" style="font-size: 16px; line-height: 1.32;">A Hard Day's Night</span>
         </div>
 
-        <!-- Row 2: Dedicated BPM & Stage Memo Row Below (Spacious height so large BPM never overlaps title) -->
+        <!-- Row 2: Dedicated BPM & Editable Stage Memo Row Below (v4.9 Tap to Edit / Double-Tap to Save) -->
         <div class="w-full min-h-[44px] flex items-center justify-between gap-3 pt-1.5 border-t border-slate-800/85">
-          <div id="liveDockSub" class="text-slate-300/90 line-clamp-2 min-w-0 flex-1 leading-snug" style="font-size: 11px;">📝 ジャーン！の1発後、安定した8ビート</div>
+          <div class="min-w-0 flex-1">
+            <div id="liveDockSub" onclick="handleDockMemoTap(event)" title="編集モード時：タップでメモ編集" class="text-slate-300/90 line-clamp-2 leading-snug transition" style="font-size: 11px;">📝 ジャーン！の1発後、安定した8ビート</div>
+            <div id="liveDockMemoEditWrap" ondblclick="onInlineMemoDblClick(event)" onpointerdown="onInlineMemoPointerDown(event)" class="hidden space-y-1">
+              <textarea id="liveDockMemoInput" rows="2" placeholder="ステージメモを入力..." class="w-full bg-slate-950 text-white font-bold rounded-xl px-2.5 py-1.5 border-2 border-amber-400/80 focus:outline-none focus:border-amber-300 leading-snug shadow-inner resize-none" style="font-size: 16px;"></textarea>
+              <div class="flex items-center justify-between text-[10px] font-extrabold text-amber-300 px-0.5 select-none">
+                <span>✏️ 追記・書き換え中</span>
+                <span class="bg-amber-500/20 border border-amber-400/40 rounded px-1.5 py-0.5">ダブルタップで保存終了</span>
+              </div>
+            </div>
+          </div>
           <div class="flex items-baseline justify-end gap-1.5 shrink-0 pl-2">
             <span id="liveDockBpm" class="font-black font-mono text-cyan-400 block" style="font-size: 28px; line-height: 1.02;">139</span>
             <span id="liveDockBpmUnit" class="font-extrabold text-slate-400 block" style="font-size: 11px;">BPM</span>
@@ -3242,9 +3255,17 @@
       }
       if (sub) {
         const song = appState.setlists[appState.activeSetlistId]?.songs[appState.currentLiveSongIdx];
-        sub.textContent = isMetronomeRunning
-          ? `⚡ 点滅作動中 (${appState.liveVisualOnly ? '光のみ・無音' : 'クリック音＋光'})`
-          : (song?.memo ? `📝 ${song.memo}` : '曲をタップするとこの画面のままテンポ点滅します');
+        const isEditMode = (appState.activeTab === 4);
+        if (song?.memo) {
+          sub.textContent = `📝 ${song.memo}`;
+        } else {
+          sub.textContent = isEditMode ? '📝 タップしてメモを入力...' : '📝 メモなし';
+        }
+        if (isEditMode) {
+          sub.className = `${song?.memo ? 'text-slate-100' : 'text-amber-300/85'} line-clamp-2 leading-snug cursor-pointer rounded-lg px-2 py-1 -mx-1 border border-dashed border-amber-400/45 bg-amber-500/5 hover:border-amber-400/80 transition`;
+        } else {
+          sub.className = `${song?.memo ? 'text-slate-300/90' : 'text-slate-500'} line-clamp-2 leading-snug border border-transparent transition`;
+        }
       }
     }
 
@@ -3457,8 +3478,12 @@
         el.classList.toggle('hidden', isEditMode);
       });
       if (!isEditMode) {
+        if (typeof commitInlineDockMemoEdit === 'function' && isInlineMemoEditing) {
+          commitInlineDockMemoEdit(false);
+        }
         cancelSetlistNameEdit();
       }
+      syncLiveBlinkButtonUI();
     }
 
     function openSetlistTab() {
@@ -3473,6 +3498,9 @@
     }
 
     function switchTab(tabNum) {
+      if (typeof commitInlineDockMemoEdit === 'function' && isInlineMemoEditing) {
+        commitInlineDockMemoEdit(false);
+      }
       // If leaving Tab 6 (曲追加) with an unsaved new song title typed, auto-register & auto-save it seamlessly!
       if (appState.activeTab === 6 && tabNum !== 6 && typeof autoFlushQuickAddIfReady === 'function') {
         autoFlushQuickAddIfReady();
@@ -4263,6 +4291,9 @@
     }
 
     function selectLiveSongAndBlink(idx) {
+      if (typeof commitInlineDockMemoEdit === 'function' && isInlineMemoEditing) {
+        commitInlineDockMemoEdit(false);
+      }
       initAudioOnInteraction();
       const wasSameAndRunning = (appState.currentLiveSongIdx === idx && isMetronomeRunning);
       appState.currentLiveSongIdx = idx;
@@ -4284,6 +4315,9 @@
     }
 
     function stepLiveSongInPlace(delta) {
+      if (typeof commitInlineDockMemoEdit === 'function' && isInlineMemoEditing) {
+        commitInlineDockMemoEdit(false);
+      }
       const list = appState.setlists[appState.activeSetlistId].songs;
       if (!list.length) return;
       let nextIdx = appState.currentLiveSongIdx + delta;
@@ -4311,6 +4345,9 @@
     }
 
     function selectLiveSong(idx) {
+      if (typeof commitInlineDockMemoEdit === 'function' && isInlineMemoEditing) {
+        commitInlineDockMemoEdit(false);
+      }
       appState.currentLiveSongIdx = idx;
       const song = appState.setlists[appState.activeSetlistId].songs[idx];
       if (song) {
@@ -4789,7 +4826,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v4.8.html';
+      const fileName = customFilename || 'StickCountPro_v4.9.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -5068,6 +5105,9 @@
     }
 
     function changeSetlist(id) {
+      if (typeof commitInlineDockMemoEdit === 'function' && isInlineMemoEditing) {
+        commitInlineDockMemoEdit(false);
+      }
       if (!appState.setlists[id]) return;
       appState.activeSetlistId = id;
       appState.currentLiveSongIdx = 0;
@@ -6488,7 +6528,7 @@
             </div>
 
             ${showArtist && song.artist ? `<p class="text-[10px] text-slate-400 mt-0.5 truncate">💿 ${song.artist}${song.album ? ' — ' + song.album : ''}</p>` : ''}
-            ${showMemo && song.memo ? `<p class="text-[11px] text-slate-300 mt-0.5 truncate">📝 ${song.memo}</p>` : ''}
+            ${showMemo ? `<p onclick="event.stopPropagation(); selectSongAndOpenInlineMemo(${idx})" class="text-[11px] ${song.memo ? 'text-slate-200' : 'text-amber-300/75'} mt-1 truncate hover:text-amber-300 underline decoration-dotted decoration-amber-400/40 underline-offset-2" title="タップして上パネルでメモ編集">📝 ${song.memo ? song.memo : 'タップでメモ追加...'}</p>` : ''}
           </div>
 
           <div class="flex items-center gap-1 flex-shrink-0">
@@ -6542,7 +6582,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${setlistName}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v4.8 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v4.9 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -8032,7 +8072,176 @@
       updateShazamEngineBadgeUI();
     };
 
-    // Boot v4.8 Master Catalog & Start in Simple LIVE Mode (Tab 5)
+
+    /* ==========================================================================
+       v4.9 INLINE STAGE MEMO EDITOR (TAP TO EDIT AT END / DOUBLE-TAP TO SAVE)
+       ========================================================================== */
+    let isInlineMemoEditing = false;
+    let inlineMemoEditingIdx = -1;
+    let inlineMemoOpenedAt = 0;
+    let lastInlineMemoTapAt = 0;
+    let lastInlineMemoTapX = 0;
+    let lastInlineMemoTapY = 0;
+
+    function handleDockMemoTap(e) {
+      if (appState.activeTab !== 4) return; // Only editable on ✏️ 編集 screen
+      if (e) e.stopPropagation();
+      if (appState.stageLocked) {
+        showFloatingToast('🔒 ロック中です。「🔓 編集可」にしてからメモを編集してください');
+        return;
+      }
+      openInlineDockMemoEditor(appState.currentLiveSongIdx);
+    }
+
+    function selectSongAndOpenInlineMemo(idx) {
+      if (appState.activeTab !== 4) return;
+      if (appState.stageLocked) {
+        showFloatingToast('🔒 ロック中です。「🔓 編集可」にしてからメモを編集してください');
+        return;
+      }
+      if (isInlineMemoEditing && inlineMemoEditingIdx !== idx) {
+        commitInlineDockMemoEdit(false);
+      }
+      const list = appState.setlists[appState.activeSetlistId]?.songs || [];
+      const song = list[idx];
+      if (!song) return;
+
+      appState.currentLiveSongIdx = idx;
+      setTargetBPM(song.bpm);
+      if (song.beat) setBeatType(song.beat);
+      updateBannerSong();
+      renderSetlist();
+      openInlineDockMemoEditor(idx);
+    }
+
+    function openInlineDockMemoEditor(songIdx) {
+      const list = appState.setlists[appState.activeSetlistId]?.songs || [];
+      const idx = (typeof songIdx === 'number' && list[songIdx]) ? songIdx : appState.currentLiveSongIdx;
+      const song = list[idx];
+      if (!song) return;
+
+      const subEl = document.getElementById('liveDockSub');
+      const wrapEl = document.getElementById('liveDockMemoEditWrap');
+      const inp = document.getElementById('liveDockMemoInput');
+      if (!subEl || !wrapEl || !inp) return;
+
+      isInlineMemoEditing = true;
+      inlineMemoEditingIdx = idx;
+      inlineMemoOpenedAt = performance.now();
+      lastInlineMemoTapAt = 0;
+
+      subEl.classList.add('hidden');
+      wrapEl.classList.remove('hidden');
+
+      const existingText = song.memo || '';
+      inp.value = existingText;
+
+      // Focus synchronously inside user tap gesture so iOS Safari opens keyboard & places cursor at the end
+      inp.focus();
+      const endPos = existingText.length;
+      try {
+        inp.setSelectionRange(endPos, endPos);
+      } catch (_) {}
+      inp.scrollTop = inp.scrollHeight;
+
+      requestAnimationFrame(() => {
+        if (!isInlineMemoEditing) return;
+        try {
+          inp.setSelectionRange(endPos, endPos);
+        } catch (_) {}
+        inp.scrollTop = inp.scrollHeight;
+        syncStickyHeaderOffset();
+      });
+    }
+
+    function onInlineMemoPointerDown(e) {
+      if (!isInlineMemoEditing) return;
+      const now = performance.now();
+      // Ignore the initial tap gesture that opened the editor
+      if (now - inlineMemoOpenedAt < 300) return;
+
+      const cx = e.clientX || 0;
+      const cy = e.clientY || 0;
+      const dt = now - lastInlineMemoTapAt;
+      const dist = Math.hypot(cx - lastInlineMemoTapX, cy - lastInlineMemoTapY);
+
+      if (lastInlineMemoTapAt > 0 && dt > 40 && dt < 420 && dist < 44) {
+        if (e.cancelable) e.preventDefault();
+        e.stopPropagation();
+        lastInlineMemoTapAt = 0;
+        commitInlineDockMemoEdit(true);
+        return;
+      }
+
+      lastInlineMemoTapAt = now;
+      lastInlineMemoTapX = cx;
+      lastInlineMemoTapY = cy;
+    }
+
+    function onInlineMemoDblClick(e) {
+      if (!isInlineMemoEditing) return;
+      if (e) {
+        if (e.cancelable) e.preventDefault();
+        e.stopPropagation();
+      }
+      commitInlineDockMemoEdit(true);
+    }
+
+    function commitInlineDockMemoEdit(showNotification = true) {
+      if (!isInlineMemoEditing) return;
+
+      const subEl = document.getElementById('liveDockSub');
+      const wrapEl = document.getElementById('liveDockMemoEditWrap');
+      const inp = document.getElementById('liveDockMemoInput');
+
+      const newMemo = inp
+        ? inp.value.replace(/\r\n/g, '\n').replace(/\n+/g, ' ').trim()
+        : '';
+
+      const list = appState.setlists[appState.activeSetlistId]?.songs || [];
+      const idx = (inlineMemoEditingIdx >= 0 && list[inlineMemoEditingIdx])
+        ? inlineMemoEditingIdx
+        : appState.currentLiveSongIdx;
+      const song = list[idx];
+
+      isInlineMemoEditing = false;
+      inlineMemoEditingIdx = -1;
+      lastInlineMemoTapAt = 0;
+
+      if (inp) inp.blur();
+      if (wrapEl) wrapEl.classList.add('hidden');
+      if (subEl) subEl.classList.remove('hidden');
+
+      if (song) {
+        song.memo = newMemo;
+        // Also persist to Master Catalog so all synced views & setlists keep the updated memo
+        if (appState.masterCatalog) {
+          const master = (song.code && appState.masterCatalog[normalizeCodeNo(song.code)]) ||
+                         (typeof findMasterByFuzzyTitle === 'function' ? findMasterByFuzzyTitle(song.title, song.artist) : null);
+          if (master) {
+            master.memo = newMemo;
+          }
+        }
+        if (typeof syncAllSetlistsWithMaster === 'function') {
+          syncAllSetlistsWithMaster();
+        }
+        saveState();
+        updateBannerSong();
+        renderSetlist();
+        if (showNotification) {
+          showFloatingToast(newMemo ? `💾 メモを保存しました：「${newMemo}」` : '💾 メモを空にして保存しました');
+        }
+      } else {
+        syncLiveBlinkButtonUI();
+      }
+      requestAnimationFrame(syncStickyHeaderOffset);
+    }
+
+    window.addEventListener('pagehide', () => {
+      if (isInlineMemoEditing) commitInlineDockMemoEdit(false);
+    });
+
+    // Boot v4.9 Master Catalog & Start in Simple LIVE Mode (Tab 5)
     window.addEventListener('DOMContentLoaded', () => {
       closeModal('vaultModal');
       initMasterCatalogV3();
