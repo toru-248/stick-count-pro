@@ -208,6 +208,14 @@
     .hold-sound-pressing {
       box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.75), 0 0 18px rgba(56, 189, 248, 0.45) !important;
     }
+    @keyframes shazamPulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.65); }
+      70% { box-shadow: 0 0 0 14px rgba(56, 189, 248, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+    .listening-pulse {
+      animation: shazamPulseRing 1.25s infinite;
+    }
   </style>
   <script>
     if (window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)) {
@@ -231,7 +239,7 @@
         <div>
           <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5">
             Stick Count Pro
-            <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v4.5</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v4.6</span>
           </h1>
           <p class="text-[11px] text-slate-400 font-medium">Precision Drum Tempo &amp; Live System</p>
         </div>
@@ -252,7 +260,7 @@
       </div>
     </header>
 
-    <!-- ================= 2-ROW MAIN CONTROL PANEL (v4.5) ================= -->
+    <!-- ================= 2-ROW MAIN CONTROL PANEL (v4.6) ================= -->
     <nav id="mainControlPanel" class="p-1.5 rounded-2xl navy-card space-y-1.5 border border-cyan-500/25">
       <!-- Row 1: Count & Training Modes (4 slots) -->
       <div class="grid grid-cols-4 gap-1">
@@ -660,8 +668,86 @@
       </div>
     </section>
 
-    <!-- ================= TAB 6: DIRECT SONG ADD & AUTO-DB SAVE (v4.4) ================= -->
+    <!-- ================= TAB 6: DIRECT SONG ADD, APPLE PRO BANNER & SHAZAM/AI RECOGNIZER (v4.6) ================= -->
     <section id="tab6Content" class="hidden space-y-3">
+
+      <!-- 1. APPLE PRO BANNER (Placed directly underneath ➕ 曲追加 as requested!) -->
+      <button type="button" onclick="openModal('playlistModal')" class="w-full py-3.5 px-4 rounded-2xl text-white font-extrabold flex items-center justify-between shadow-xl transition active:opacity-90" style="background: linear-gradient(90deg, #9f1239 0%, #881337 40%, #312e81 100%); border: 1px solid rgba(244, 63, 94, 0.45);">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">🍎</span>
+          <div class="text-left">
+            <div class="text-sm font-black tracking-tight text-white">プレイリスト再生・BPM解析</div>
+            <p class="text-[10px] text-rose-200/85 font-normal">Apple Musicマッチ &amp; 波形自動BPM解析</p>
+          </div>
+        </div>
+        <span class="bg-amber-400 text-slate-950 text-[10px] font-black px-2.5 py-0.5 rounded-full shadow-md shrink-0">PRO</span>
+      </button>
+
+      <!-- 2. HYBRID SHAZAMKIT (1st Choice) + IN-APP AI LISTEN (2nd Choice) + APPLE WAVEFORM BPM CARD -->
+      <div class="navy-card rounded-2xl p-3.5 space-y-2.5 border-2 border-sky-500/45 bg-gradient-to-b from-sky-950/35 to-navy-900">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-white font-black text-sm shadow-md shrink-0">
+              🎧
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-white truncate">曲を聴かせて「曲名＋BPM」同時入力</div>
+              <p id="shazamEngineBadge" class="text-[10px] text-sky-300 font-bold truncate">ShazamKit対応 ／ アプリ内マイクAI認識＆BPM解析</p>
+            </div>
+          </div>
+          <button type="button" onclick="document.getElementById('auddConfigBox').classList.toggle('hidden')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-[10px] font-bold shrink-0">
+            🔑 認識設定
+          </button>
+        </div>
+
+        <!-- Primary 1-Tap Listen Button + iOS Shazam Bridge Button -->
+        <div class="grid grid-cols-5 gap-1.5">
+          <button type="button" id="liveSongListenBtn" onclick="toggleLiveSongRecognition()" class="col-span-3 py-2.5 px-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-black text-xs shadow-lg flex items-center justify-center gap-1.5 transition">
+            <span id="liveSongListenIcon">🎙️</span>
+            <span id="liveSongListenText">曲を聴いて曲名＋BPM取得</span>
+          </button>
+          <button type="button" onclick="launchShazamOrPasteMatch()" class="col-span-2 py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-200 border border-sky-500/40 font-extrabold text-[11px] flex items-center justify-center gap-1 transition" title="iPhoneのShazam結果やコピーした曲名からBPMまで自動取得">
+            <span>🔵 Shazam連携</span>
+          </button>
+        </div>
+
+        <!-- Live Listening Progress & Audio Level Bar -->
+        <div id="liveListenStatusBox" class="hidden bg-slate-950/90 border border-sky-500/40 rounded-xl p-2.5 space-y-1.5 text-xs">
+          <div class="flex items-center justify-between font-bold">
+            <span id="liveListenStatusText" class="text-sky-300 text-[11px] truncate">🎧 音楽を聴き取り中... スピーカーに近づけてください</span>
+            <span id="liveListenCountdown" class="font-mono text-amber-300 text-[11px] shrink-0 ml-1">6.0s</span>
+          </div>
+          <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden border border-slate-800">
+            <div id="liveListenProgressBar" class="bg-gradient-to-r from-sky-400 via-cyan-400 to-emerald-400 h-full w-0 transition-all duration-150"></div>
+          </div>
+        </div>
+
+        <!-- Instant Apple Music Keyword -> Exact Title + Artist + Auto Waveform BPM Search -->
+        <div class="pt-1 border-t border-slate-800/90 space-y-1.5">
+          <div class="flex items-center gap-1.5">
+            <input type="text" id="appleQuickLookupInput" onkeydown="if(event.key==='Enter'){event.preventDefault();searchAppleMusicWithAutoBpm();}" placeholder="🔍 曲名の一部や鼻歌ワードでApple検索＋自動BPM計測..." class="flex-1 bg-slate-900 text-white text-xs font-bold px-2.5 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-sky-400 min-w-0">
+            <button type="button" onclick="searchAppleMusicWithAutoBpm()" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs shrink-0 shadow">
+              検索＋BPM
+            </button>
+          </div>
+          <div id="appleQuickLookupResults" class="hidden space-y-1.5 max-h-48 overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <!-- Collapsible AudD API Key & Native ShazamKit Bridge Info -->
+        <div id="auddConfigBox" class="hidden bg-slate-950/95 border border-slate-700 rounded-xl p-2.5 space-y-2 text-[11px]">
+          <div class="font-extrabold text-sky-300">⚙️ 音楽認識エンジン設定（第1候補：ShazamKit ／ 第2候補：AudD AI）</div>
+          <p class="text-slate-300 leading-relaxed text-[10px]">
+            ・<strong>App Storeアプリ化時（第1候補）：</strong>Apple純正 <code class="text-sky-300">ShazamKit</code> に自動直結するブリッジを搭載済みです（キー不要）。<br>
+            ・<strong>今のWeb版で1ボタン認識する場合（第2候補）：</strong>下に認識トークン（初期値 <code class="text-amber-300">test</code> お試し枠、または <a href="https://dashboard.audd.io/" target="_blank" rel="noopener" class="text-cyan-400 underline">AudD.io</a> の無料APIキー）を入れると、マイク録音6秒で曲名特定＋Apple波形BPM解析が全自動で作動します。<br>
+            ・<strong>キー無しでもすぐ使う場合：</strong>iPhoneのコントロールセンター等でShazamした後に右の「🔵 Shazam連携」を押すか、上の検索欄に数文字入れるだけで曲名＋原曲BPMが同時に入ります！
+          </p>
+          <div class="flex items-center gap-1.5">
+            <input type="text" id="auddApiTokenInput" oninput="saveAuddToken(this.value)" placeholder="AudD APIキー (未入力時は 'test' お試し枠を使用)" class="flex-1 bg-slate-900 text-white font-mono text-[11px] px-2.5 py-1.5 rounded-lg border border-slate-700">
+            <button type="button" onclick="document.getElementById('auddConfigBox').classList.add('hidden')" class="px-2.5 py-1.5 rounded-lg bg-cyan-600 text-white font-bold text-[10px] shrink-0">閉じる</button>
+          </div>
+        </div>
+      </div>
+
       <div class="navy-card rounded-2xl p-3.5 space-y-3 border-2 border-indigo-500/40">
         <!-- Header & Auto Code Badge -->
         <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 gap-2">
@@ -851,17 +937,7 @@
         </div>
       </section>
 
-      <!-- PRO BANNER BUTTON: Apple Music / Playlist BPM Analyzer -->
-      <button onclick="openModal('playlistModal')" class="edit-only-el hidden w-full py-3.5 px-4 rounded-2xl text-white font-extrabold flex items-center justify-between shadow-xl transition active:scale-98" style="background: linear-gradient(90deg, #9f1239 0%, #881337 40%, #312e81 100%); border: 1px solid rgba(244, 63, 94, 0.4);">
-        <div class="flex items-center gap-2.5">
-          <span class="text-xl">🍎</span>
-          <div class="text-left">
-            <div class="text-sm font-black tracking-tight text-white">プレイリスト再生・BPM解析</div>
-            <p class="text-[10px] text-rose-200/80 font-normal">Apple Musicマッチ &amp; 波形自動BPM解析</p>
-          </div>
-        </div>
-        <span class="bg-amber-400 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-full shadow-md">PRO</span>
-      </button>
+      <!-- Apple PRO Banner moved directly under Tab 6 (➕ 曲追加) in v4.6 -->
 
       <!-- Setlist Selector & Management Header -->
       <section class="navy-card rounded-2xl p-3 space-y-2.5">
@@ -1750,15 +1826,21 @@
       <!-- Body Container -->
       <div class="p-4 space-y-3 overflow-y-auto text-xs">
 
+        <!-- Single Song Apple Search + Real Waveform BPM Bar -->
+        <div class="flex items-center gap-1.5">
+          <input type="text" id="modalAppleSearchInput" onkeydown="if(event.key==='Enter'){event.preventDefault();searchModalAppleMusic();}" placeholder="🔍 Apple Musicで曲を検索して試聴＆波形BPM解析..." class="flex-1 bg-slate-900 text-white font-bold px-3 py-2 rounded-xl border border-rose-500/40 focus:outline-none focus:border-rose-400 min-w-0">
+          <button type="button" onclick="searchModalAppleMusic()" class="px-3 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl font-extrabold shrink-0 shadow">検索</button>
+        </div>
+
         <!-- Action Bar -->
         <div class="flex items-center justify-between gap-2">
-          <button onclick="matchAllAppleMusic()" class="flex-1 py-2 px-3 bg-rose-600 hover:bg-rose-500 text-white rounded-xl font-bold shadow-md flex items-center justify-center gap-1">
-            🔍 全曲Apple Music自動マッチ
+          <button type="button" onclick="matchAllAppleMusic()" class="flex-1 py-2 px-3 bg-slate-800 hover:bg-slate-700 text-rose-200 border border-rose-500/30 rounded-xl font-bold shadow-sm flex items-center justify-center gap-1">
+            📋 現セトリ全曲マッチ
           </button>
           
-          <label class="py-2 px-3 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl font-bold border border-slate-700 cursor-pointer flex items-center gap-1">
-            📂 ローカル音源解析
-            <input type="file" accept="audio/*" onchange="analyzeLocalAudioFile(event)" class="hidden">
+          <label class="py-2 px-3 bg-slate-800 hover:bg-slate-700 text-cyan-200 rounded-xl font-bold border border-cyan-500/30 cursor-pointer flex items-center gap-1 shrink-0">
+            📂 iPhone内音源BPM解析
+            <input type="file" accept="audio/*,video/*" onchange="analyzeLocalAudioFile(event)" class="hidden">
           </label>
         </div>
 
@@ -1772,12 +1854,12 @@
           <!-- HTML5 Audio Element -->
           <audio id="playlistAudioPlayer" controls="" class="w-full h-8 rounded-lg"></audio>
 
-          <div class="flex items-center justify-between pt-1">
-            <button onclick="applyDetectedBPM()" id="applyBpmBtn" disabled="" class="px-3 py-1 bg-emerald-600 disabled:opacity-40 text-white rounded-lg font-bold text-xs">
-              🥁 解析BPMをリストに反映
+          <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
+            <button type="button" onclick="applyDetectedSongAndBpmToQuickAdd()" id="applyBpmBtn" disabled="" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white rounded-xl font-extrabold text-xs shadow">
+              ➕ 曲名＋解析BPMを「曲追加」へセット
             </button>
-            <a id="appleMusicDeepLink" href="#" target="_blank" class="text-rose-400 hover:underline font-bold text-[11px] hidden">
-              🎵 Apple Musicでフル再生 ↗
+            <a id="appleMusicDeepLink" href="#" target="_blank" rel="noopener" class="text-rose-400 hover:underline font-bold text-[11px] hidden">
+              🎵 Apple Musicで開く ↗
             </a>
           </div>
         </div>
@@ -4330,32 +4412,94 @@
       container.innerHTML = html || `<div class="text-center text-slate-400 py-3">一致する曲が見つかりませんでした</div>`;
     }
 
-    function playPreviewTrack(url, title, bpm) {
+    let lastAnalyzedTrackInfo = { title: '', artist: '', album: '', bpm: 120, refUrl: '' };
+
+    async function playPreviewTrack(url, title, fallbackBpm, artist = '', album = '', trackViewUrl = '') {
+      initAudioOnInteraction();
       const player = document.getElementById('playlistAudioPlayer');
       player.src = url;
-      player.play();
+      player.play().catch(() => {});
 
-      document.getElementById('playingSongTitle').textContent = title;
-      document.getElementById('detectedBpmBadge').textContent = `設定: ${bpm} BPM`;
+      document.getElementById('playingSongTitle').textContent = artist ? `${title} - ${artist}` : title;
+      const badge = document.getElementById('detectedBpmBadge');
+      badge.textContent = `⏳ 波形BPM解析中...`;
       document.getElementById('applyBpmBtn').disabled = false;
+
+      const link = document.getElementById('appleMusicDeepLink');
+      if (link) {
+        if (trackViewUrl) {
+          link.href = trackViewUrl;
+          link.classList.remove('hidden');
+        } else {
+          link.classList.add('hidden');
+        }
+      }
+
+      // Check Master DB first, else run real Web Audio waveform beat analysis on the Apple preview stream!
+      const dbHit = (typeof findMasterByFuzzyTitle === 'function') ? findMasterByFuzzyTitle(title, artist) : null;
+      let resolvedBpm = dbHit ? dbHit.bpm : (fallbackBpm || 120);
+
+      const waveBpm = await detectBpmFromAudioUrl(url);
+      if (waveBpm) {
+        resolvedBpm = dbHit ? dbHit.bpm : waveBpm;
+        badge.textContent = dbHit
+          ? `DB基準: ${dbHit.bpm} BPM (波形:${waveBpm})`
+          : `🥁 波形解析: ${waveBpm} BPM`;
+      } else {
+        badge.textContent = `基準: ${resolvedBpm} BPM`;
+      }
+
+      lastAnalyzedTrackInfo = {
+        title: title || '',
+        artist: artist || '',
+        album: album || '',
+        bpm: resolvedBpm,
+        refUrl: trackViewUrl || ''
+      };
     }
 
-    function analyzeLocalAudioFile(e) {
-      const file = e.target.files[0];
+    async function analyzeLocalAudioFile(e) {
+      const file = e.target.files && e.target.files[0];
       if (!file) return;
+      initAudioOnInteraction();
 
       const player = document.getElementById('playlistAudioPlayer');
-      player.src = URL.createObjectURL(file);
-      player.play();
+      const objUrl = URL.createObjectURL(file);
+      player.src = objUrl;
+      player.play().catch(() => {});
 
-      document.getElementById('playingSongTitle').textContent = file.name;
-      document.getElementById('detectedBpmBadge').textContent = "波形解析完了: 138.5 BPM";
-      document.getElementById('applyBpmBtn').disabled = false;
+      const cleanName = file.name.replace(/\.[^/.]+$/, '');
+      document.getElementById('playingSongTitle').textContent = cleanName;
+      const badge = document.getElementById('detectedBpmBadge');
+      badge.textContent = '⏳ 音源の波形BPMを解析中...';
+      document.getElementById('applyBpmBtn').disabled = true;
+
+      try {
+        const arrBuf = await file.arrayBuffer();
+        const detected = await computeAudioBufferBpm(arrBuf);
+        const finalBpm = detected || 120;
+        badge.textContent = detected ? `🥁 波形解析完了: ${finalBpm} BPM` : `標準: ${finalBpm} BPM`;
+        lastAnalyzedTrackInfo = {
+          title: cleanName,
+          artist: '',
+          album: '',
+          bpm: finalBpm,
+          refUrl: ''
+        };
+        document.getElementById('applyBpmBtn').disabled = false;
+      } catch (err) {
+        badge.textContent = '⚠️ 波形解析エラー';
+      } finally {
+        e.target.value = '';
+      }
     }
 
-    function applyDetectedBPM() {
-      setStatus("解析BPMをセットリストに更新しました", "text-emerald-400");
+    function applyDetectedSongAndBpmToQuickAdd() {
+      const info = lastAnalyzedTrackInfo;
+      if (!info || !info.bpm) return;
+      fillQuickAddWithSongAndBpm(info.title, info.artist, info.bpm, info.album, info.refUrl);
       closeModal('playlistModal');
+      if (appState.activeTab !== 6) switchTab(6);
     }
 
     /* Notes App Vault (Backup & Restore) */
@@ -4596,7 +4740,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v4.5.html';
+      const fileName = customFilename || 'StickCountPro_v4.6.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -6348,7 +6492,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${setlistName}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v4.5 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v4.6 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -7210,7 +7354,635 @@
       }).join('') || '<div class="text-center py-4 text-slate-500 text-xs">該当する曲がありません</div>';
     }
 
-    // Boot v4.5 Master Catalog & Start in Simple LIVE Mode (Tab 5)
+    /* ==========================================================================
+       15. v4.6 SHAZAMKIT NATIVE BRIDGE (1ST CHOICE) + AUDD IN-APP AI AUDIO
+           RECOGNIZER (2ND CHOICE) + REAL WEB AUDIO WAVEFORM BPM ANALYZER
+       ========================================================================== */
+
+    // Real Drum/Onset Energy Autocorrelation BPM Detector (70 - 185 BPM normalized)
+    async function computeAudioBufferBpm(arrayBuffer) {
+      try {
+        const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        const AudioContextCls = window.AudioContext || window.webkitAudioContext;
+        const decodeCtx = audioCtx || new AudioContextCls();
+        const audioBuf = await decodeCtx.decodeAudioData(arrayBuffer.slice(0));
+
+        // Analyze up to 22 seconds from the middle/active part of the track
+        const sr = audioBuf.sampleRate;
+        const maxDur = Math.min(22, audioBuf.duration);
+        const startSec = audioBuf.duration > 24 ? 3.0 : 0;
+        const frameLen = Math.floor(maxDur * sr);
+        if (frameLen < sr * 2.5) return null;
+
+        let channelData;
+        if (OfflineCtx) {
+          // Bandpass 65Hz - 220Hz to isolate kick & snare rhythmic transients
+          const off = new OfflineCtx(1, frameLen, sr);
+          const src = off.createBufferSource();
+          src.buffer = audioBuf;
+          const lp = off.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 240;
+          const hp = off.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.value = 55;
+          src.connect(hp);
+          hp.connect(lp);
+          lp.connect(off.destination);
+          src.start(0, startSec, maxDur);
+          const rendered = await off.startRendering();
+          channelData = rendered.getChannelData(0);
+        } else {
+          channelData = audioBuf.getChannelData(0);
+        }
+
+        // Compute short-time RMS energy envelope at ~100Hz (hop = sr / 100)
+        const envRate = 100;
+        const hop = Math.max(1, Math.floor(sr / envRate));
+        const envLen = Math.floor(channelData.length / hop);
+        const env = new Float32Array(envLen);
+        for (let i = 0; i < envLen; i++) {
+          let sum = 0;
+          const base = i * hop;
+          for (let j = 0; j < hop; j++) {
+            const v = channelData[base + j];
+            sum += v * v;
+          }
+          env[i] = Math.sqrt(sum / hop);
+        }
+
+        // First-order positive onset flux (accentuates drum hits)
+        const onset = new Float32Array(envLen);
+        for (let i = 1; i < envLen; i++) {
+          const d = env[i] - env[i - 1];
+          onset[i] = d > 0 ? d : 0;
+        }
+
+        // Autocorrelation across BPM 68 .. 188
+        let bestBpm = 120;
+        let bestScore = -1;
+        for (let bpm = 68; bpm <= 188; bpm += 0.5) {
+          const lag = (60 / bpm) * envRate;
+          const lagInt = Math.round(lag);
+          if (lagInt < 1 || lagInt >= envLen / 2) continue;
+
+          let corr = 0;
+          for (let i = 0; i < envLen - lagInt; i++) {
+            corr += onset[i] * onset[i + lagInt];
+          }
+          // Slight perceptual weighting around natural band tempos (90-155 BPM)
+          const weight = (bpm >= 85 && bpm <= 162) ? 1.08 : 1.0;
+          const score = (corr / (envLen - lagInt)) * weight;
+          if (score > bestScore) {
+            bestScore = score;
+            bestBpm = bpm;
+          }
+        }
+
+        // Refine octave ambiguity (e.g., 70 vs 140)
+        let rounded = Math.round(bestBpm);
+        if (rounded < 72 && rounded * 2 <= 175) rounded *= 2;
+        if (rounded > 184) rounded = Math.round(rounded / 2);
+        return Math.max(45, Math.min(235, rounded));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function detectBpmFromAudioUrl(url) {
+      if (!url) return null;
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 6500);
+        const res = await fetch(url, { signal: ctrl.signal });
+        clearTimeout(timer);
+        if (!res.ok) return null;
+        const buf = await res.arrayBuffer();
+        return await computeAudioBufferBpm(buf);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function fillQuickAddWithSongAndBpm(title, artist, bpm, album = '', refUrl = '') {
+      const cleanTitle = (title || '').trim();
+      const cleanArtist = (artist || '').trim();
+      const safeBpm = Math.max(40, Math.min(240, Math.round(Number(bpm) || 120)));
+
+      if (cleanTitle) {
+        const tEl = document.getElementById('quickAddTitleInput');
+        if (tEl) tEl.value = cleanTitle;
+      }
+      if (cleanArtist) {
+        const aEl = document.getElementById('quickAddArtistInput');
+        if (aEl) aEl.value = cleanArtist;
+      }
+      const bEl = document.getElementById('quickAddBpmInput');
+      const sEl = document.getElementById('quickAddBpmSlider');
+      if (bEl) bEl.value = safeBpm;
+      if (sEl) sEl.value = safeBpm;
+
+      // Store pending album / refUrl for commitQuickSongAdd if available
+      window._pendingQuickAddExtra = { album: album || '', refUrl: refUrl || '' };
+
+      onQuickAddDraftInput();
+      initAudioOnInteraction();
+      playTrainingJudgeSound('pass', 0);
+      showFloatingToast(`🎯 同時セット完了：「${cleanTitle || '検出曲'}」(${safeBpm} BPM)`);
+    }
+
+    // Enhance commitQuickSongAdd to also carry over album/refUrl from Shazam/Apple lookup
+    const _origCommitQuickSongAddV45 = commitQuickSongAdd;
+    commitQuickSongAdd = function(silentFromTabSwitch = false) {
+      const extra = window._pendingQuickAddExtra || {};
+      const title = (document.getElementById('quickAddTitleInput')?.value || '').trim();
+      const artist = (document.getElementById('quickAddArtistInput')?.value || '').trim();
+      _origCommitQuickSongAddV45(silentFromTabSwitch);
+      if (title && (extra.album || extra.refUrl)) {
+        const hit = findMasterByFuzzyTitle(title, artist);
+        if (hit) {
+          if (extra.album && !hit.album) hit.album = extra.album;
+          if (extra.refUrl && !hit.refUrl) hit.refUrl = extra.refUrl;
+          syncAllSetlistsWithMaster();
+          saveState();
+        }
+        window._pendingQuickAddExtra = {};
+      }
+    };
+
+    /* --- 1st Choice: Native Apple ShazamKit Bridge (Auto-activates inside iOS Wrapper App!) --- */
+    function hasNativeShazamKitBridge() {
+      return !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.shazamKitRecognize);
+    }
+
+    // Global callback invoked by iOS Swift ShazamKit wrapper when App Store build runs
+    window.onNativeShazamKitResult = async function(payload) {
+      stopLiveListenVisuals();
+      if (!payload || payload.error || !payload.title) {
+        showFloatingToast(payload?.error || '⚠️ ShazamKitで曲を特定できませんでした');
+        return;
+      }
+      await resolveRecognizedSongAndFill(payload.title, payload.artist || '', payload.AudioBPM || null);
+    };
+
+    /* --- 2nd Choice: In-App Microphone Recording -> AudD Music Recognition + Waveform BPM --- */
+    let liveListenActive = false;
+    let liveListenMediaRecorder = null;
+    let liveListenStream = null;
+    let liveListenTimerId = null;
+
+    function getSavedAuddToken() {
+      try {
+        return (localStorage.getItem('stick_count_pro_audd_token') || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function saveAuddToken(val) {
+      try {
+        localStorage.setItem('stick_count_pro_audd_token', (val || '').trim());
+      } catch (e) {}
+    }
+
+    function updateShazamEngineBadgeUI() {
+      const badge = document.getElementById('shazamEngineBadge');
+      const inp = document.getElementById('auddApiTokenInput');
+      const savedKey = getSavedAuddToken();
+      if (inp && savedKey && !inp.value) inp.value = savedKey;
+      if (!badge) return;
+      if (hasNativeShazamKitBridge()) {
+        badge.textContent = '🟢 Apple純正 ShazamKit 直結モード作動中';
+      } else if (savedKey) {
+        badge.textContent = '🟢 アプリ内AI音楽認識 (APIキー設定済) ＋ 波形BPM解析';
+      } else {
+        badge.textContent = '🔵 ShazamKit準備済 ／ アプリ内マイクAI認識＋BPM同時計測';
+      }
+    }
+
+    function stopLiveListenVisuals() {
+      liveListenActive = false;
+      if (liveListenTimerId) {
+        clearInterval(liveListenTimerId);
+        liveListenTimerId = null;
+      }
+      if (liveListenMediaRecorder && liveListenMediaRecorder.state !== 'inactive') {
+        try { liveListenMediaRecorder.stop(); } catch (e) {}
+      }
+      if (liveListenStream) {
+        liveListenStream.getTracks().forEach(t => t.stop());
+        liveListenStream = null;
+      }
+      const btn = document.getElementById('liveSongListenBtn');
+      const icon = document.getElementById('liveSongListenIcon');
+      const txt = document.getElementById('liveSongListenText');
+      if (btn) btn.classList.remove('listening-pulse', 'from-rose-600', 'to-amber-600');
+      if (icon) icon.textContent = '🎙️';
+      if (txt) txt.textContent = '曲を聴いて曲名＋BPM取得';
+    }
+
+    async function toggleLiveSongRecognition() {
+      initAudioOnInteraction();
+      if (liveListenActive) {
+        stopLiveListenVisuals();
+        document.getElementById('liveListenStatusBox')?.classList.add('hidden');
+        return;
+      }
+
+      // Pause stick mic detector while listening to music so they don't conflict
+      if (isMicActive) stopMicDetection();
+
+      // Priority 1: If running inside Native iOS ShazamKit App Wrapper, invoke Apple ShazamKit directly!
+      if (hasNativeShazamKitBridge()) {
+        liveListenActive = true;
+        const btn = document.getElementById('liveSongListenBtn');
+        btn?.classList.add('listening-pulse');
+        document.getElementById('liveSongListenText').textContent = 'ShazamKit 聴き取り中...';
+        document.getElementById('liveListenStatusBox')?.classList.remove('hidden');
+        document.getElementById('liveListenStatusText').textContent = '🔵 Apple純正 ShazamKit で音楽を認識中...';
+        window.webkit.messageHandlers.shazamKitRecognize.postMessage({ action: 'start' });
+        return;
+      }
+
+      // Priority 2: Web In-App Microphone Capture (6.0 seconds) -> Simultaneous Mic Beat BPM + AudD Song Recognition!
+      try {
+        liveListenStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true }
+        });
+      } catch (err) {
+        openModal('micDiagModal');
+        return;
+      }
+
+      liveListenActive = true;
+      const btn = document.getElementById('liveSongListenBtn');
+      const icon = document.getElementById('liveSongListenIcon');
+      const txt = document.getElementById('liveSongListenText');
+      const box = document.getElementById('liveListenStatusBox');
+      const statusTxt = document.getElementById('liveListenStatusText');
+      const cdTxt = document.getElementById('liveListenCountdown');
+      const progBar = document.getElementById('liveListenProgressBar');
+
+      btn?.classList.add('listening-pulse');
+      if (icon) icon.textContent = '⏹';
+      if (txt) txt.textContent = '聴き取り中（タップで停止）';
+      box?.classList.remove('hidden');
+      if (statusTxt) statusTxt.textContent = '🎧 流れている曲を聴いています（曲名＋BPM同時解析）...';
+      if (progBar) progBar.style.width = '5%';
+
+      // Also capture raw PCM via Web Audio ScriptProcessor/Analyser for direct live BPM calculation even if song is an unknown band original!
+      const AudioContextCls = window.AudioContext || window.webkitAudioContext;
+      const recCtx = audioCtx || new AudioContextCls();
+      if (recCtx.state === 'suspended') await recCtx.resume();
+      const micSrc = recCtx.createMediaStreamSource(liveListenStream);
+      const pcmChunks = [];
+      const proc = recCtx.createScriptProcessor(4096, 1, 1);
+      proc.onaudioprocess = (ev) => {
+        if (!liveListenActive) return;
+        pcmChunks.push(new Float32Array(ev.inputBuffer.getChannelData(0)));
+      };
+      const zeroGain = recCtx.createGain();
+      zeroGain.gain.value = 0;
+      micSrc.connect(proc);
+      proc.connect(zeroGain);
+      zeroGain.connect(recCtx.destination);
+
+      const chunks = [];
+      let mimeType = '';
+      if (window.MediaRecorder) {
+        if (MediaRecorder.isTypeSupported('audio/mp4')) mimeType = 'audio/mp4';
+        else if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) mimeType = 'audio/webm;codecs=opus';
+        else if (MediaRecorder.isTypeSupported('audio/webm')) mimeType = 'audio/webm';
+      }
+
+      const recordDurationMs = 5800;
+      const startPerf = performance.now();
+
+      liveListenTimerId = setInterval(() => {
+        const elapsed = performance.now() - startPerf;
+        const remain = Math.max(0, (recordDurationMs - elapsed) / 1000);
+        if (cdTxt) cdTxt.textContent = `${remain.toFixed(1)}s`;
+        if (progBar) progBar.style.width = `${Math.min(100, Math.round((elapsed / recordDurationMs) * 100))}%`;
+      }, 100);
+
+      if (window.MediaRecorder) {
+        liveListenMediaRecorder = mimeType ? new MediaRecorder(liveListenStream, { mimeType }) : new MediaRecorder(liveListenStream);
+        liveListenMediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+        liveListenMediaRecorder.start();
+      }
+
+      setTimeout(async () => {
+        if (!liveListenActive) return;
+        try { proc.disconnect(); micSrc.disconnect(); } catch (e) {}
+
+        let audioBlob = null;
+        if (liveListenMediaRecorder && liveListenMediaRecorder.state !== 'inactive') {
+          await new Promise(resolve => {
+            liveListenMediaRecorder.onstop = resolve;
+            liveListenMediaRecorder.stop();
+          });
+          const extType = mimeType || 'audio/mp4';
+          audioBlob = new Blob(chunks, { type: extType });
+        }
+
+        stopLiveListenVisuals();
+        if (statusTxt) statusTxt.textContent = '🔍 音楽データベース照合 ＆ テンポ波形解析中...';
+        if (cdTxt) cdTxt.textContent = '解析中';
+
+        // 1. Compute live acoustic BPM directly from the recorded PCM samples!
+        const liveMicBpm = computeBpmFromRawPcmChunks(pcmChunks, recCtx.sampleRate);
+
+        // 2. Query AudD Music Recognition API (2nd Choice In-App AI)
+        let recognized = null;
+        if (audioBlob && audioBlob.size > 1000) {
+          recognized = await recognizeBlobWithAudD(audioBlob);
+        }
+
+        if (recognized && recognized.title) {
+          await resolveRecognizedSongAndFill(recognized.title, recognized.artist || '', liveMicBpm, statusTxt);
+        } else {
+          // Even if song wasn't recognized (e.g., AudD test token limit or band rehearsal), still set the live measured BPM & guide user!
+          if (liveMicBpm) {
+            document.getElementById('quickAddBpmInput').value = liveMicBpm;
+            document.getElementById('quickAddBpmSlider').value = liveMicBpm;
+            onQuickAddDraftInput();
+          }
+          const hasCustomKey = !!getSavedAuddToken();
+          if (statusTxt) {
+            statusTxt.innerHTML = liveMicBpm
+              ? `🥁 生音テンポ <strong>${liveMicBpm} BPM</strong> を自動セットしました！（曲名は「🔵 Shazam連携」または「🔑認識設定」の無料キーで自動取得できます）`
+              : `⚠️ 曲名を特定できませんでした。「🔵 Shazam連携」または下のApple検索をお試しください。`;
+          }
+          if (!hasCustomKey) {
+            document.getElementById('auddConfigBox')?.classList.remove('hidden');
+          }
+        }
+        if (cdTxt) cdTxt.textContent = '完了';
+      }, recordDurationMs);
+    }
+
+    function computeBpmFromRawPcmChunks(pcmChunks, sr) {
+      try {
+        const totalLen = pcmChunks.reduce((acc, c) => acc + c.length, 0);
+        if (totalLen < sr * 2.5) return null;
+        const merged = new Float32Array(totalLen);
+        let offset = 0;
+        for (const c of pcmChunks) {
+          merged.set(c, offset);
+          offset += c.length;
+        }
+        const envRate = 100;
+        const hop = Math.max(1, Math.floor(sr / envRate));
+        const envLen = Math.floor(merged.length / hop);
+        const env = new Float32Array(envLen);
+        for (let i = 0; i < envLen; i++) {
+          let sum = 0;
+          const base = i * hop;
+          for (let j = 0; j < hop; j++) {
+            const v = merged[base + j];
+            sum += v * v;
+          }
+          env[i] = Math.sqrt(sum / hop);
+        }
+        const onset = new Float32Array(envLen);
+        for (let i = 1; i < envLen; i++) {
+          const d = env[i] - env[i - 1];
+          onset[i] = d > 0 ? d : 0;
+        }
+        let bestBpm = 120;
+        let bestScore = -1;
+        for (let bpm = 68; bpm <= 188; bpm += 0.5) {
+          const lagInt = Math.round((60 / bpm) * envRate);
+          if (lagInt < 1 || lagInt >= envLen / 2) continue;
+          let corr = 0;
+          for (let i = 0; i < envLen - lagInt; i++) corr += onset[i] * onset[i + lagInt];
+          const weight = (bpm >= 85 && bpm <= 162) ? 1.08 : 1.0;
+          const score = (corr / (envLen - lagInt)) * weight;
+          if (score > bestScore) {
+            bestScore = score;
+            bestBpm = bpm;
+          }
+        }
+        let rounded = Math.round(bestBpm);
+        if (rounded < 72 && rounded * 2 <= 175) rounded *= 2;
+        if (rounded > 184) rounded = Math.round(rounded / 2);
+        return Math.max(45, Math.min(235, rounded));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function recognizeBlobWithAudD(blob) {
+      try {
+        const apiToken = getSavedAuddToken() || 'test';
+        const formData = new FormData();
+        const ext = blob.type.includes('mp4') ? 'sample.m4a' : 'sample.webm';
+        formData.append('file', blob, ext);
+        formData.append('api_token', apiToken);
+        formData.append('return', 'apple_music');
+
+        const res = await fetch('https://api.audd.io/', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        if (data && data.status === 'success' && data.result && data.result.title) {
+          return {
+            title: data.result.title,
+            artist: data.result.artist || '',
+            album: data.result.album || ''
+          };
+        }
+        return null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    async function resolveRecognizedSongAndFill(title, artist, fallbackMicBpm = null, statusEl = null) {
+      // 1. Check Master DB first for exact curated BPM
+      const dbHit = findMasterByFuzzyTitle(title, artist);
+      if (dbHit) {
+        fillQuickAddWithSongAndBpm(dbHit.title, dbHit.artist, dbHit.bpm, dbHit.album, dbHit.refUrl);
+        if (statusEl) statusEl.innerHTML = `✅ 認識成功：<strong>${dbHit.title}</strong> / ${dbHit.artist}（DB基準 <strong>${dbHit.bpm} BPM</strong> をセット！）`;
+        return;
+      }
+
+      // 2. Fetch Apple Music / iTunes preview to get clean metadata & exact studio waveform BPM!
+      try {
+        const q = `${title} ${artist}`.trim();
+        const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&country=JP&entity=song&limit=1`);
+        const data = await res.json();
+        if (data.results && data.results.length > 0) {
+          const tr = data.results[0];
+          const waveBpm = await detectBpmFromAudioUrl(tr.previewUrl);
+          const finalBpm = waveBpm || fallbackMicBpm || 120;
+          fillQuickAddWithSongAndBpm(tr.trackName || title, tr.artistName || artist, finalBpm, tr.collectionName || '', tr.trackViewUrl || '');
+          if (statusEl) statusEl.innerHTML = `✅ 認識＆BPM解析完了：<strong>${tr.trackName}</strong> / ${tr.artistName}（<strong>${finalBpm} BPM</strong>）`;
+          return;
+        }
+      } catch (e) {}
+
+      // 3. Fallback to recognized title + live mic BPM
+      const finalBpm = fallbackMicBpm || 120;
+      fillQuickAddWithSongAndBpm(title, artist, finalBpm);
+      if (statusEl) statusEl.innerHTML = `✅ 認識完了：<strong>${title}</strong>（<strong>${finalBpm} BPM</strong>）`;
+    }
+
+    /* --- iOS Shazam App / Control Center Clipboard Smart Link --- */
+    async function launchShazamOrPasteMatch() {
+      initAudioOnInteraction();
+      let clipText = '';
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          clipText = (await navigator.clipboard.readText() || '').trim();
+        }
+      } catch (e) {}
+
+      // Clean typical Shazam share text like "Get Back - The Beatles https://www.shazam.com/..."
+      if (clipText && clipText.length >= 2 && clipText.length < 180 && !clipText.startsWith('{')) {
+        const cleaned = clipText
+          .replace(/https?:\/\/\S+/gi, '')
+          .replace(/#Shazam/gi, '')
+          .replace(/を使用して発見しました.*$/g, '')
+          .replace(/I used Shazam to discover/gi, '')
+          .trim();
+        if (cleaned) {
+          document.getElementById('appleQuickLookupInput').value = cleaned;
+          showFloatingToast(`📋 コピーされた曲「${cleaned}」からApple照合＆BPM解析します...`);
+          await searchAppleMusicWithAutoBpm();
+          return;
+        }
+      }
+
+      // If nothing in clipboard, open Shazam app on iPhone (or guide user to Control Center Shazam)
+      showFloatingToast('🔵 Shazamアプリを開きます。曲を認識して「共有➔コピー」後に戻ってくると自動で曲名＋BPMが入ります！');
+      window.location.href = 'shazam://';
+    }
+
+    /* --- Instant Apple Music Lookup + Real Preview Waveform BPM Auto-Fill --- */
+    let appleQuickResultsCache = [];
+
+    async function searchAppleMusicWithAutoBpm() {
+      const inp = document.getElementById('appleQuickLookupInput');
+      const box = document.getElementById('appleQuickLookupResults');
+      const q = (inp?.value || '').trim();
+      if (!q || !box) {
+        showFloatingToast('🔍 検索する曲名やアーティスト名を入力してください');
+        inp?.focus();
+        return;
+      }
+
+      box.classList.remove('hidden');
+      box.innerHTML = `<div class="text-center py-3 text-sky-300 font-bold animate-pulse text-xs">🍎 Apple Music照会 ＆ 原曲BPM解析準備中...</div>`;
+
+      try {
+        const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&country=JP&entity=song&limit=5`);
+        const data = await res.json();
+        appleQuickResultsCache = data.results || [];
+        if (!appleQuickResultsCache.length) {
+          box.innerHTML = `<div class="text-center py-2.5 text-slate-400 text-xs">一致する曲が見つかりませんでした</div>`;
+          return;
+        }
+
+        box.innerHTML = appleQuickResultsCache.map((tr, idx) => {
+          const dbHit = findMasterByFuzzyTitle(tr.trackName, tr.artistName);
+          const badgeHtml = dbHit
+            ? `<span class="text-[10px] font-mono font-black text-emerald-300 bg-emerald-950 px-1.5 py-0.5 rounded border border-emerald-700">${dbHit.bpm} BPM</span>`
+            : `<span id="qaWaveBadge-${idx}" class="text-[10px] font-mono font-bold text-sky-300 bg-slate-950 px-1.5 py-0.5 rounded border border-sky-700">自動BPM計測</span>`;
+          return `
+            <div class="bg-slate-900/95 border border-slate-800 rounded-xl p-2 flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                <img src="${tr.artworkUrl60 || ''}" alt="" class="w-9 h-9 rounded-lg object-cover shrink-0 bg-slate-800">
+                <div class="min-w-0 flex-1">
+                  <div class="font-extrabold text-white truncate">${tr.trackName}</div>
+                  <div class="text-[10px] text-slate-400 truncate">${tr.artistName} • ${tr.collectionName || ''}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${badgeHtml}
+                <button type="button" onclick="selectAppleQuickResult(${idx})" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-black text-[11px] shadow">
+                  同時セット
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        box.innerHTML = `<div class="text-center py-2.5 text-rose-400 text-xs">通信エラーが発生しました</div>`;
+      }
+    }
+
+    async function selectAppleQuickResult(idx) {
+      initAudioOnInteraction();
+      const tr = appleQuickResultsCache[idx];
+      if (!tr) return;
+
+      const badge = document.getElementById(`qaWaveBadge-${idx}`);
+      if (badge) badge.textContent = '⏳BPM計測中...';
+
+      const dbHit = findMasterByFuzzyTitle(tr.trackName, tr.artistName);
+      let finalBpm = dbHit ? dbHit.bpm : null;
+      if (!finalBpm && tr.previewUrl) {
+        finalBpm = await detectBpmFromAudioUrl(tr.previewUrl);
+      }
+      if (!finalBpm) finalBpm = 120;
+
+      if (badge) badge.textContent = `${finalBpm} BPM`;
+      fillQuickAddWithSongAndBpm(tr.trackName, tr.artistName, finalBpm, tr.collectionName || '', tr.trackViewUrl || '');
+    }
+
+    /* --- Modal 3 Single Song Search --- */
+    let modalSearchTracksCache = [];
+    async function searchModalAppleMusic() {
+      const q = (document.getElementById('modalAppleSearchInput')?.value || '').trim();
+      const container = document.getElementById('playlistAudioItems');
+      if (!q || !container) return;
+
+      container.innerHTML = `<div class="text-center py-4 text-rose-300 font-bold animate-pulse">Apple Music 検索中...</div>`;
+      try {
+        const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&country=JP&entity=song&limit=8`);
+        const data = await res.json();
+        modalSearchTracksCache = data.results || [];
+        if (!modalSearchTracksCache.length) {
+          container.innerHTML = `<div class="text-center py-3 text-slate-400">一致する曲が見つかりませんでした</div>`;
+          return;
+        }
+        container.innerHTML = modalSearchTracksCache.map((tr, i) => `
+          <div class="navy-card p-2.5 rounded-xl flex items-center justify-between text-xs gap-2">
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              <img src="${tr.artworkUrl60 || ''}" class="w-9 h-9 rounded-lg shrink-0">
+              <div class="min-w-0 flex-1">
+                <div class="font-bold text-white truncate">${tr.trackName}</div>
+                <div class="text-[10px] text-slate-400 truncate">${tr.artistName}</div>
+              </div>
+            </div>
+            <button type="button" onclick="playModalSearchedTrack(${i})" class="px-2.5 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-extrabold rounded-xl shrink-0">
+              ▶ 試聴＆BPM解析
+            </button>
+          </div>
+        `).join('');
+      } catch (e) {
+        container.innerHTML = `<div class="text-center py-3 text-rose-400">検索に失敗しました</div>`;
+      }
+    }
+
+    function playModalSearchedTrack(i) {
+      const tr = modalSearchTracksCache[i];
+      if (!tr) return;
+      playPreviewTrack(tr.previewUrl, tr.trackName, 120, tr.artistName, tr.collectionName || '', tr.trackViewUrl || '');
+    }
+
+    // Hook refreshQuickAddScreen so badge stays updated when opening Tab 6
+    const _origRefreshQuickAddV45 = refreshQuickAddScreen;
+    refreshQuickAddScreen = function() {
+      _origRefreshQuickAddV45();
+      updateShazamEngineBadgeUI();
+    };
+
+    // Boot v4.6 Master Catalog & Start in Simple LIVE Mode (Tab 5)
     window.addEventListener('DOMContentLoaded', () => {
       closeModal('vaultModal');
       initMasterCatalogV3();
