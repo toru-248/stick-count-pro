@@ -180,22 +180,22 @@
       top: 0;
       z-index: 40;
     }
-    /* Pin #liveBlinkerDock cleanly at the TOP of the screen on scroll with an opaque top shield so songs never peek above it */
+    /* Fixed status-bar-only mask at very top of viewport (never covers in-flow cards like #setlistHeaderCard!) */
+    .ios-top-safe-mask {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: env(safe-area-inset-top, 0px);
+      background-color: #060b16;
+      z-index: 42;
+      pointer-events: none;
+    }
+    /* Pin #liveBlinkerDock cleanly at the TOP of the screen on scroll */
     .stage-dock-sticky {
       position: sticky !important;
-      top: max(calc(env(safe-area-inset-top, 0px) + 10px), 50px) !important;
+      top: max(calc(env(safe-area-inset-top, 0px) + 8px), 10px) !important;
       z-index: 35;
-    }
-    .stage-dock-sticky::before {
-      content: '';
-      position: absolute;
-      left: -16px;
-      right: -16px;
-      top: -90px;
-      height: 92px;
-      background: #060b16;
-      pointer-events: none;
-      z-index: -1;
     }
     .safe-modal-pad {
       padding-top: max(calc(env(safe-area-inset-top, 0px) + 24px), 72px) !important;
@@ -208,21 +208,27 @@
       top: max(calc(env(safe-area-inset-top, 0px) + 18px), 58px) !important;
     }
     @media all and (display-mode: standalone) {
+      .ios-top-safe-mask {
+        height: max(calc(env(safe-area-inset-top, 0px) + 8px), 52px);
+      }
       .safe-top-pad {
         padding-top: max(calc(env(safe-area-inset-top, 0px) + 14px), 58px);
       }
       .stage-dock-sticky {
-        top: max(calc(env(safe-area-inset-top, 0px) + 12px), 56px) !important;
+        top: max(calc(env(safe-area-inset-top, 0px) + 10px), 54px) !important;
       }
       .safe-modal-pad {
         padding-top: max(calc(env(safe-area-inset-top, 0px) + 26px), 76px) !important;
       }
     }
+    html.ios-standalone .ios-top-safe-mask {
+      height: max(calc(env(safe-area-inset-top, 0px) + 8px), 52px);
+    }
     html.ios-standalone .safe-top-pad {
       padding-top: max(calc(env(safe-area-inset-top, 0px) + 14px), 58px);
     }
     html.ios-standalone .stage-dock-sticky {
-      top: max(calc(env(safe-area-inset-top, 0px) + 12px), 56px) !important;
+      top: max(calc(env(safe-area-inset-top, 0px) + 10px), 54px) !important;
     }
     html.ios-standalone .safe-modal-pad {
       padding-top: max(calc(env(safe-area-inset-top, 0px) + 26px), 76px) !important;
@@ -256,6 +262,7 @@
 </head>
 
 <body class="min-h-screen flex flex-col items-center justify-start antialiased selection:bg-cyan-500 selection:text-white">
+  <div class="ios-top-safe-mask" aria-hidden="true"></div>
 
   <!-- Mobile App Wrapper (Max Width 480px) -->
   <div id="appRoot" class="w-full max-w-[480px] min-h-screen shrink-0 flex flex-col px-3 pt-0 pb-12 relative">
@@ -270,7 +277,7 @@
         <div>
           <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5">
             Stick Count Pro
-            <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v5.1</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v5.2</span>
           </h1>
           <p class="text-[11px] text-slate-400 font-medium">Precision Drum Tempo &amp; Live System</p>
         </div>
@@ -291,7 +298,7 @@
       </div>
     </header>
 
-    <!-- ================= 2-ROW MAIN CONTROL PANEL + SETLIST BRANCH (v5.1) ================= -->
+    <!-- ================= 2-ROW MAIN CONTROL PANEL + SETLIST BRANCH (v5.2) ================= -->
     <nav id="mainControlPanel" class="p-1.5 rounded-2xl navy-card space-y-1.5 border border-cyan-500/25">
       <!-- Row 1: Count & Training Modes (4 slots) -->
       <div class="grid grid-cols-4 gap-1">
@@ -889,25 +896,60 @@
       </div>
     </section>
 
-    <!-- ================= TAB 4: LIVE SETLIST & PRO TOOLS (v5.1) ================= -->
+    <!-- ================= TAB 4: LIVE SETLIST & PRO TOOLS (v5.2) ================= -->
     <main id="tab4Content" class="space-y-2.5">
 
-      <!-- 1. TOP POSITION: Setlist Title Selector & Management Header (Placed at the very top before songs!) -->
-      <section id="setlistHeaderCard" class="navy-card rounded-2xl p-3 space-y-2.5 border border-cyan-500/30">
-        <div class="flex items-center justify-between gap-2">
-          <select id="setlistSelector" onchange="changeSetlist(this.value)" class="flex-1 bg-slate-900 text-white font-extrabold text-xs rounded-xl px-3 py-2.5 border border-slate-700 truncate"><option value="default">2026 11/28 LIVE (ロング版)</option></select>
+      <!-- 1. TOP POSITION: Prominent Setlist Title Card & Instant Past Setlists Drawer (v5.2) -->
+      <section id="setlistHeaderCard" class="navy-card rounded-2xl p-3 space-y-2.5 border-2 border-cyan-500/40 relative z-20 shadow-lg">
+        <!-- Hidden native select kept synced for compatibility -->
+        <select id="setlistSelector" onchange="changeSetlist(this.value)" class="hidden"><option value="default">2026 11/28 LIVE (ロング版)</option></select>
 
-          <span id="liveSimpleCountBadge" class="live-only-el px-2.5 py-2.5 bg-slate-900 text-cyan-400 font-mono font-bold text-[11px] rounded-xl border border-slate-800 shrink-0">22曲</span>
+        <!-- Main Tappable Setlist Title Bar (Tap to open Past/Saved Setlists List!) -->
+        <div class="flex items-stretch gap-2">
+          <button type="button" id="activeSetlistTriggerBtn" onclick="togglePastSetlistsDrawer()" class="flex-1 min-w-0 bg-slate-900/95 hover:bg-slate-800 active:bg-slate-800 border border-cyan-500/45 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 text-left transition shadow-inner">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 text-[10px] font-extrabold text-cyan-400 leading-none mb-1">
+                <span>📋 現在のセットリスト</span>
+                <span id="savedSetlistsCountPill" class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-mono">全1件</span>
+              </div>
+              <div id="activeSetlistTitleText" class="text-sm font-black text-white truncate leading-snug">2026 11/28 LIVE (ロング版)</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="liveSimpleCountBadge" class="px-2 py-1 bg-cyan-950/90 text-cyan-300 font-mono font-extrabold text-xs rounded-lg border border-cyan-700/60">22曲</span>
+              <span id="pastDrawerArrowBadge" class="px-2 py-1 rounded-lg bg-slate-800 text-amber-300 border border-amber-500/40 text-[11px] font-extrabold whitespace-nowrap">📂 過去一覧 ▼</span>
+            </div>
+          </button>
 
-          <button onclick="createNewSetlist()" class="edit-only-el hidden px-2.5 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs rounded-xl shrink-0">
-            + 新規
+          <button type="button" onclick="createNewSetlist()" class="edit-only-el hidden px-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-extrabold text-xs shrink-0 shadow flex items-center justify-center">
+            ＋新規
           </button>
         </div>
 
-        <div class="edit-only-el hidden flex items-center justify-between text-xs font-bold text-slate-400 px-1">
+        <!-- EXPANDABLE PAST / SAVED SETLISTS DRAWER (Opens immediately when tapping Setlist Title!) -->
+        <div id="pastSetlistsDrawer" class="hidden pt-2.5 border-t border-slate-800 space-y-2">
+          <div class="flex items-center justify-between px-0.5">
+            <span class="text-[11px] font-extrabold text-amber-300">📂 保存済み・過去のセットリスト（タップで即表示）</span>
+            <button type="button" onclick="togglePastSetlistsDrawer(false)" class="text-[10px] font-bold text-slate-300 hover:text-white px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-700">閉じる ▲</button>
+          </div>
+
+          <div id="pastSetlistsListContainer" class="space-y-1.5 max-h-64 overflow-y-auto pr-0.5"></div>
+
+          <div class="grid grid-cols-2 gap-1.5 pt-1">
+            <button type="button" onclick="duplicateCurrentSetlist()" class="py-2 px-2 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/45 text-indigo-200 border border-indigo-400/40 font-extrabold text-[11px] flex items-center justify-center gap-1">
+              <span>📋</span><span>今のリストを複製保存</span>
+            </button>
+            <button type="button" onclick="createNewSetlist()" class="py-2 px-2 rounded-xl bg-cyan-600/25 hover:bg-cyan-600/40 text-cyan-200 border border-cyan-400/40 font-extrabold text-[11px] flex items-center justify-center gap-1">
+              <span>✨</span><span>空の新規リスト作成</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Edit Mode Management Row -->
+        <div class="edit-only-el hidden flex items-center justify-between text-xs font-bold text-slate-400 px-1 pt-0.5">
           <span id="setlistSongCountBadge" class="text-cyan-400 font-mono">TOTAL 22 SONGS</span>
-          <div class="flex gap-2">
-            <button type="button" onclick="renameCurrentSetlist()" class="hover:text-white active:scale-95 transition">✏️ 名前の変更</button>
+          <div class="flex gap-3">
+            <button type="button" onclick="duplicateCurrentSetlist()" class="text-indigo-300 hover:text-white active:scale-95 transition">📋 複製</button>
+            <button type="button" onclick="renameCurrentSetlist()" class="text-slate-200 hover:text-white active:scale-95 transition">✏️ 名前の変更</button>
             <button type="button" onclick="deleteCurrentSetlist()" class="text-rose-400 hover:text-rose-300 active:scale-95 transition">🗑️ 削除</button>
           </div>
         </div>
@@ -982,7 +1024,7 @@
         </div>
 
         <div class="flex items-center justify-between gap-1 pt-0.5 text-[11px]">
-          <button id="liveVisualOnlyBtn" onclick="toggleLiveVisualOnly()" class="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold truncate min-w-0">💡 ステージ無音（光のみ点滅）: ON</button>
+          <button id="liveVisualOnlyBtn" onclick="toggleLiveVisualOnly()" class="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold truncate min-w-0 whitespace-nowrap">💡 無音(光のみ): ON</button>
           <div class="flex items-center gap-1 shrink-0">
             <button id="liveQuickSizeBtn" onclick="cycleDockTextSize()" class="live-only-el px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-extrabold active:scale-95 transition" title="曲名とBPMの文字サイズを切り替え">
               🔎 標準
@@ -3318,11 +3360,11 @@
       const btn = document.getElementById('liveVisualOnlyBtn');
       if (!btn) return;
       if (appState.liveVisualOnly) {
-        btn.textContent = '💡 ステージ無音（光のみ点滅）: ON';
-        btn.className = 'px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold';
+        btn.textContent = '💡 無音(光のみ): ON';
+        btn.className = 'px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold truncate min-w-0 whitespace-nowrap';
       } else {
-        btn.textContent = '🔊 クリック音＋光で点滅中';
-        btn.className = 'px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold';
+        btn.textContent = '🔊 音＋光で点滅中';
+        btn.className = 'px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold truncate min-w-0 whitespace-nowrap';
       }
     }
 
@@ -4653,9 +4695,11 @@
       try {
         const parsed = JSON.parse(text);
         if (parsed.setlists) {
-          appState = parsed;
+          appState = { ...appState, ...parsed };
+          syncSetlistSelector();
           saveState();
           renderSetlist();
+          updateBannerSong();
           closeModal('vaultModal');
           setStatus("📥 データを復元しました", "text-emerald-400");
         }
@@ -4869,7 +4913,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v5.1.html';
+      const fileName = customFilename || 'StickCountPro_v5.2.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -5135,16 +5179,136 @@
       syncLiveBlinkButtonUI();
     }
 
+    function escapeHtmlSafe(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     function syncSetlistSelector() {
-      const sel = document.getElementById('setlistSelector');
-      if (!sel) return;
+      if (!appState.setlists || typeof appState.setlists !== 'object' || !Object.keys(appState.setlists).length) {
+        appState.setlists = { 'default': { name: '2026 11/28 LIVE (ロング版)', songs: [...DEFAULT_SETLIST] } };
+      }
       if (!appState.setlists[appState.activeSetlistId]) {
         appState.activeSetlistId = Object.keys(appState.setlists)[0] || 'default';
       }
-      sel.innerHTML = Object.entries(appState.setlists).map(([id, obj]) =>
-        `<option value="${id}">${obj.name}</option>`
-      ).join('');
-      sel.value = appState.activeSetlistId;
+      const entries = Object.entries(appState.setlists);
+      const activeObj = appState.setlists[appState.activeSetlistId];
+
+      const sel = document.getElementById('setlistSelector');
+      if (sel) {
+        sel.innerHTML = entries.map(([id, obj]) =>
+          `<option value="${escapeHtmlSafe(id)}">${escapeHtmlSafe(obj.name)}</option>`
+        ).join('');
+        sel.value = appState.activeSetlistId;
+      }
+
+      const titleEl = document.getElementById('activeSetlistTitleText');
+      if (titleEl && activeObj) {
+        titleEl.textContent = activeObj.name || '名称未設定セットリスト';
+      }
+
+      const totalPill = document.getElementById('savedSetlistsCountPill');
+      if (totalPill) {
+        totalPill.textContent = `全${entries.length}件`;
+      }
+
+      const simpleBadge = document.getElementById('liveSimpleCountBadge');
+      if (simpleBadge && activeObj && Array.isArray(activeObj.songs)) {
+        simpleBadge.textContent = `${activeObj.songs.length}曲`;
+      }
+
+      renderPastSetlistsDrawer();
+    }
+
+    function togglePastSetlistsDrawer(forceState) {
+      const drawer = document.getElementById('pastSetlistsDrawer');
+      const arrow = document.getElementById('pastDrawerArrowBadge');
+      if (!drawer) return;
+      const willOpen = (typeof forceState === 'boolean')
+        ? forceState
+        : drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', !willOpen);
+      if (arrow) {
+        arrow.textContent = willOpen ? '📂 閉じる ▲' : '📂 過去一覧 ▼';
+        arrow.className = willOpen
+          ? 'px-2 py-1 rounded-lg bg-amber-500 text-slate-950 border border-amber-300 text-[11px] font-black whitespace-nowrap shadow'
+          : 'px-2 py-1 rounded-lg bg-slate-800 text-amber-300 border border-amber-500/40 text-[11px] font-extrabold whitespace-nowrap';
+      }
+      if (willOpen) {
+        renderPastSetlistsDrawer();
+      }
+    }
+
+    function renderPastSetlistsDrawer() {
+      const container = document.getElementById('pastSetlistsListContainer');
+      if (!container || !appState.setlists) return;
+
+      const entries = Object.entries(appState.setlists);
+      container.innerHTML = entries.map(([id, obj], idx) => {
+        const isCurrent = (id === appState.activeSetlistId);
+        const songs = Array.isArray(obj.songs) ? obj.songs : [];
+        const previewTitles = songs.slice(0, 4).map(s => s.title).join(' ／ ');
+        const moreCount = songs.length > 4 ? ` …他${songs.length - 4}曲` : '';
+        const previewLine = songs.length
+          ? `♪ ${previewTitles}${moreCount}`
+          : '（まだ曲が登録されていません）';
+
+        return `
+          <button type="button" onclick="selectSetlistFromDrawer('${escapeHtmlSafe(id)}')" class="w-full text-left p-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${isCurrent ? 'bg-cyan-950/75 border-cyan-400 shadow-md' : 'bg-slate-900/90 hover:bg-slate-800 border-slate-700/90'}">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-mono font-black px-1.5 py-0.5 rounded ${isCurrent ? 'bg-cyan-400 text-slate-950' : 'bg-slate-800 text-slate-300 border border-slate-700'} shrink-0">${isCurrent ? '表示中' : `#${idx + 1}`}</span>
+                <span class="text-xs font-extrabold ${isCurrent ? 'text-white' : 'text-slate-100'} truncate">${escapeHtmlSafe(obj.name)}</span>
+              </div>
+              <p class="text-[10px] text-slate-400 truncate mt-1">${escapeHtmlSafe(previewLine)}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[11px] font-mono font-bold ${isCurrent ? 'text-cyan-300' : 'text-slate-300'} bg-slate-950/80 px-2 py-1 rounded-lg border border-slate-800">${songs.length}曲</span>
+              ${!isCurrent ? '<span class="text-[11px] font-extrabold text-amber-300 px-1.5 py-1">開く ▶</span>' : ''}
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectSetlistFromDrawer(id) {
+      changeSetlist(id);
+      togglePastSetlistsDrawer(false);
+      const picked = appState.setlists[id];
+      if (picked) {
+        showFloatingToast(`📋「${picked.name}」(${(picked.songs || []).length}曲) を開きました`);
+      }
+    }
+
+    function duplicateCurrentSetlist() {
+      if (appState.stageLocked) {
+        showFloatingToast('🔒 ロック中です。「🔓 編集可」にしてから複製してください');
+        return;
+      }
+      const cur = appState.setlists[appState.activeSetlistId];
+      if (!cur) return;
+      const newId = 'sl_' + Date.now();
+      const dateStr = new Date().toLocaleDateString('ja-JP');
+      const clonedSongs = (cur.songs || []).map((s, i) => ({
+        ...s,
+        id: 'dup_' + Date.now() + '_' + i
+      }));
+      const newName = `${cur.name} (複製 ${dateStr})`;
+      appState.setlists[newId] = {
+        name: newName,
+        songs: clonedSongs
+      };
+      appState.activeSetlistId = newId;
+      appState.currentLiveSongIdx = 0;
+      syncSetlistSelector();
+      saveState();
+      renderSetlist();
+      updateBannerSong();
+      togglePastSetlistsDrawer(false);
+      showFloatingToast(`📋 過去リストを残したまま「${newName}」を作成しました！`);
     }
 
     function changeSetlist(id) {
@@ -5155,6 +5319,7 @@
       appState.activeSetlistId = id;
       appState.currentLiveSongIdx = 0;
       cancelSetlistNameEdit();
+      syncSetlistSelector();
       saveState();
       renderSetlist();
       updateBannerSong();
@@ -5167,6 +5332,7 @@
         setStatus('🔒 ロック中です。「🔓 編集可」にしてから作成してください', 'text-amber-400');
         return;
       }
+      togglePastSetlistsDrawer(false);
       setlistEditMode = 'create';
       const box = document.getElementById('setlistNameEditBox');
       const lbl = document.getElementById('setlistEditLabel');
@@ -5186,6 +5352,7 @@
       }
       const cur = appState.setlists[appState.activeSetlistId];
       if (!cur) return;
+      togglePastSetlistsDrawer(false);
       setlistEditMode = 'rename';
       const box = document.getElementById('setlistNameEditBox');
       const lbl = document.getElementById('setlistEditLabel');
@@ -6520,6 +6687,7 @@
     /* Override Core Renderers to Sync Master Catalog & Separate Edit (Tab 4) vs Simple LIVE (Tab 5) */
     renderSetlist = function() {
       syncAllSetlistsWithMaster();
+      syncSetlistSelector();
       const container = document.getElementById('setlistSongsContainer');
       const list = appState.setlists[appState.activeSetlistId].songs;
       const showMemo = document.getElementById('showMemoToggle')?.checked;
@@ -6628,7 +6796,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${setlistName}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v5.1 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v5.2 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -8287,7 +8455,7 @@
       if (isInlineMemoEditing) commitInlineDockMemoEdit(false);
     });
 
-    // Boot v5.1 Master Catalog & Start in Simple LIVE Mode (Tab 5)
+    // Boot v5.2 Master Catalog & Start in Simple LIVE Mode (Tab 5)
     window.addEventListener('DOMContentLoaded', () => {
       closeModal('vaultModal');
       initMasterCatalogV3();
