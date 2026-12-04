@@ -91,6 +91,23 @@
       color: #060b16 !important;
       box-shadow: 0 0 22px #10b981, inset 0 0 10px rgba(255, 255, 255, 0.5) !important;
     }
+    /* v5.4 Dark-Stage Low-Glare Mode: ONLY the "1" "2" "3" "4" text glows (zero box/panel flash!) */
+    .beat-dot.text-glow-active {
+      background-color: #0f172a !important;
+      border-color: #1e293b !important;
+      box-shadow: none !important;
+      color: #38bdf8 !important;
+      text-shadow: 0 0 8px rgba(56, 189, 248, 0.85) !important;
+      font-size: 16px !important;
+    }
+    .beat-dot.text-glow-accent {
+      background-color: #0f172a !important;
+      border-color: #1e293b !important;
+      box-shadow: none !important;
+      color: #34d399 !important;
+      text-shadow: 0 0 10px rgba(52, 211, 153, 0.95) !important;
+      font-size: 17px !important;
+    }
     .live-card-flash {
       border-color: #38bdf8 !important;
       box-shadow: 0 0 22px rgba(56, 189, 248, 0.55), inset 0 0 14px rgba(6, 182, 212, 0.28) !important;
@@ -276,7 +293,7 @@
         <div>
           <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5">
             Stick Count Pro
-            <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v5.3</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v5.4</span>
           </h1>
           <p class="text-[11px] text-slate-400 font-medium">Precision Drum Tempo &amp; Live System</p>
         </div>
@@ -297,7 +314,7 @@
       </div>
     </header>
 
-    <!-- ================= 2-ROW MAIN CONTROL PANEL + SETLIST BRANCH (v5.3) ================= -->
+    <!-- ================= 2-ROW MAIN CONTROL PANEL + SETLIST BRANCH (v5.4) ================= -->
     <nav id="mainControlPanel" class="p-1.5 rounded-2xl navy-card space-y-1.5 border border-cyan-500/25">
       <!-- Row 1: Count & Training Modes (4 slots) -->
       <div class="grid grid-cols-4 gap-1">
@@ -895,7 +912,7 @@
       </div>
     </section>
 
-    <!-- ================= TAB 4: LIVE SETLIST & PRO TOOLS (v5.3) ================= -->
+    <!-- ================= TAB 4: LIVE SETLIST & PRO TOOLS (v5.4) ================= -->
     <main id="tab4Content" class="space-y-2.5">
 
       <!-- 1. TOP POSITION: Prominent Setlist Title Card & Instant Past Setlists Drawer (v5.2) -->
@@ -1012,12 +1029,18 @@
           <button type="button" id="liveBlinkToggleBtn" onclick="toggleLiveBlinker()" class="w-full py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-black shadow-md transition">▶️ 点滅スタート</button>
         </div>
 
-        <!-- Stage Controls Row B: 3x Tall 2-Column Prev / Next Song Buttons for Effortless Stage Tapping (v5.1) -->
-        <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" onclick="stepLiveSongInPlace(-1)" class="w-full h-[104px] min-h-[104px] rounded-2xl bg-slate-800/95 hover:bg-slate-700 active:bg-slate-700 active:border-cyan-400 text-white border-2 border-slate-700 shadow-md transition flex items-center justify-center gap-2 text-base font-black tracking-wide">
+        <!-- Stage Controls Row B: Prev Song | 点滅切り替え (Dark-Stage Text-Only Toggle) | Next Song (v5.4) -->
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="stepLiveSongInPlace(-1)" class="w-full h-[104px] min-h-[104px] rounded-2xl bg-slate-800/95 hover:bg-slate-700 active:bg-slate-700 active:border-cyan-400 text-white border-2 border-slate-700 shadow-md transition flex items-center justify-center gap-1.5 text-base font-black tracking-wide">
             <span class="text-cyan-400 text-lg">◀</span><span>前曲</span>
           </button>
-          <button type="button" onclick="stepLiveSongInPlace(1)" class="w-full h-[104px] min-h-[104px] rounded-2xl bg-slate-800/95 hover:bg-slate-700 active:bg-slate-700 active:border-cyan-400 text-white border-2 border-slate-700 shadow-md transition flex items-center justify-center gap-2 text-base font-black tracking-wide">
+
+          <button type="button" id="liveBlinkStyleBtn" onclick="toggleLiveTextOnlyBlink()" class="w-full h-[104px] min-h-[104px] rounded-2xl bg-slate-900/95 hover:bg-slate-800 active:bg-slate-800 text-slate-200 border-2 border-slate-700 shadow-md transition flex flex-col items-center justify-center px-1 gap-1">
+            <span class="text-xs font-extrabold tracking-tight whitespace-nowrap">点滅切り替え</span>
+            <span id="liveBlinkStyleSub" class="text-[10px] font-black px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 whitespace-nowrap">通常発光</span>
+          </button>
+
+          <button type="button" onclick="stepLiveSongInPlace(1)" class="w-full h-[104px] min-h-[104px] rounded-2xl bg-slate-800/95 hover:bg-slate-700 active:bg-slate-700 active:border-cyan-400 text-white border-2 border-slate-700 shadow-md transition flex items-center justify-center gap-1.5 text-base font-black tracking-wide">
             <span>次曲</span><span class="text-cyan-400 text-lg">▶</span>
           </button>
         </div>
@@ -2788,6 +2811,7 @@
       dockBpmSize: 24,
       stageLocked: false,
       liveVisualOnly: true, // LIVEタブでは初期値「光のみ無音点滅」(ワンタップで音あり切替可)
+      liveTextOnlyBlink: false, // 暗転ステージ用：「1・2・3・4」の文字だけ光る減光モード
       focusTarget: 5,
       currentStreak: 0,
       bestStreak: 0,
@@ -3154,8 +3178,8 @@
         const dot = document.getElementById(`beatDot${i}`);
         const dotBpm = document.getElementById(`dotBpm${i}`);
         const liveDot = document.getElementById(`liveBeatDot${i}`);
-        if (dot) dot.classList.remove('active', 'accent-active');
-        if (liveDot) liveDot.classList.remove('active', 'accent-active');
+        if (dot) dot.classList.remove('active', 'accent-active', 'text-glow-active', 'text-glow-accent');
+        if (liveDot) liveDot.classList.remove('active', 'accent-active', 'text-glow-active', 'text-glow-accent');
         if (dotBpm) {
           dotBpm.textContent = "--";
           dotBpm.style.opacity = '0';
@@ -3283,22 +3307,66 @@
       const dot = document.getElementById(`beatDot${num}`);
       if (dot) dot.classList.add(cls);
 
+      const textOnly = !!appState.liveTextOnlyBlink;
+      const liveCls = textOnly
+        ? (isAccent ? 'text-glow-accent' : 'text-glow-active')
+        : cls;
+
       const liveDot = document.getElementById(`liveBeatDot${num}`);
-      if (liveDot) liveDot.classList.add(cls);
+      if (liveDot) liveDot.classList.add(liveCls);
 
       const holdMs = Math.min(220, Math.max(75, Math.round((60000 / appState.targetBpm) * 0.45)));
 
       if (appState.activeTab === 4 || appState.activeTab === 5) {
         const dock = document.getElementById('liveBlinkerDock');
         const activeCard = document.getElementById(`liveSongCard-${appState.currentLiveSongIdx}`);
-        const flashCls = isAccent ? 'live-card-accent-flash' : 'live-card-flash';
-        if (dock) dock.classList.add(flashCls);
-        if (activeCard) activeCard.classList.add(flashCls);
+        // When textOnly ("1-2-3-4" character-only mode) is ON, suppress dock & song-card flashes completely to eliminate stage light spill!
+        if (!textOnly) {
+          const flashCls = isAccent ? 'live-card-accent-flash' : 'live-card-flash';
+          if (dock) dock.classList.add(flashCls);
+          if (activeCard) activeCard.classList.add(flashCls);
+        } else {
+          if (dock) dock.classList.remove('live-card-flash', 'live-card-accent-flash');
+          if (activeCard) activeCard.classList.remove('live-card-flash', 'live-card-accent-flash');
+        }
         setTimeout(() => {
           if (dock) dock.classList.remove('live-card-flash', 'live-card-accent-flash');
           if (activeCard) activeCard.classList.remove('live-card-flash', 'live-card-accent-flash');
-          if (liveDot) liveDot.classList.remove('active', 'accent-active');
+          if (liveDot) liveDot.classList.remove('active', 'accent-active', 'text-glow-active', 'text-glow-accent');
         }, holdMs);
+      }
+    }
+
+    function toggleLiveTextOnlyBlink() {
+      appState.liveTextOnlyBlink = !appState.liveTextOnlyBlink;
+      // Immediately clear any active card/dock glow if switching into low-glare text-only mode mid-beat
+      if (appState.liveTextOnlyBlink) {
+        const dock = document.getElementById('liveBlinkerDock');
+        const activeCard = document.getElementById(`liveSongCard-${appState.currentLiveSongIdx}`);
+        if (dock) dock.classList.remove('live-card-flash', 'live-card-accent-flash');
+        if (activeCard) activeCard.classList.remove('live-card-flash', 'live-card-accent-flash');
+      }
+      syncLiveBlinkStyleUI();
+      saveState();
+      showFloatingToast(
+        appState.liveTextOnlyBlink
+          ? '🌙 暗転モードON：「1・2・3・4」の文字だけ光ります'
+          : '💡 通常点滅モードに戻しました'
+      );
+    }
+
+    function syncLiveBlinkStyleUI() {
+      const btn = document.getElementById('liveBlinkStyleBtn');
+      const sub = document.getElementById('liveBlinkStyleSub');
+      if (!btn || !sub) return;
+      if (appState.liveTextOnlyBlink) {
+        btn.className = 'w-full h-[104px] min-h-[104px] rounded-2xl bg-slate-950 hover:bg-slate-900 active:bg-slate-900 text-amber-200 border-2 border-amber-500/60 shadow-md transition flex flex-col items-center justify-center px-1 gap-1.5';
+        sub.textContent = '🌙 1234文字のみ';
+        sub.className = 'text-[10px] font-black px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/45 whitespace-nowrap';
+      } else {
+        btn.className = 'w-full h-[104px] min-h-[104px] rounded-2xl bg-slate-900/95 hover:bg-slate-800 active:bg-slate-800 text-slate-200 border-2 border-slate-700 shadow-md transition flex flex-col items-center justify-center px-1 gap-1.5';
+        sub.textContent = '💡 通常発光';
+        sub.className = 'text-[10px] font-black px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 whitespace-nowrap';
       }
     }
 
@@ -4912,7 +4980,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v5.3.html';
+      const fileName = customFilename || 'StickCountPro_v5.4.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -5175,6 +5243,7 @@
       setTestQuestionCount(typeof appState.testQuestionCount === 'number' ? appState.testQuestionCount : 10);
       setFocusTarget(appState.focusTarget || 5);
       syncLiveVisualOnlyUI();
+      syncLiveBlinkStyleUI();
       syncLiveBlinkButtonUI();
     }
 
@@ -7009,7 +7078,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${setlistName}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v5.3 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v5.4 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -8676,7 +8745,7 @@
       if (isInlineMemoEditing) commitInlineDockMemoEdit(false);
     });
 
-    // Boot v5.3 Master Catalog & Start in Simple LIVE Mode (Tab 5)
+    // Boot v5.4 Master Catalog & Start in Simple LIVE Mode (Tab 5)
     window.addEventListener('DOMContentLoaded', () => {
       closeModal('vaultModal');
       initMasterCatalogV3();
