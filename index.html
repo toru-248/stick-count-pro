@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja" style="font-size: 100%;">
-<head>
+<html lang="ja" style="font-size: 100%;"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Stick Count Pro</title>
@@ -293,7 +292,7 @@
         <div>
           <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5">
             Stick Count Pro
-            <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v5.4</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v5.5</span>
           </h1>
           <p class="text-[11px] text-slate-400 font-medium">Precision Drum Tempo &amp; Live System</p>
         </div>
@@ -586,39 +585,21 @@
         <div class="space-y-1.5">
           <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
             <!-- LEFT: 🐢 遅い (Slow) -->
-            <button type="button" id="tokkunSlowBtn"
-              onpointerdown="startTokkunSoundHold(event, 'slow')"
-              onpointerup="endTokkunSoundHold(event, 'slow')"
-              onpointerleave="cancelTokkunSoundHold('slow')"
-              onpointercancel="cancelTokkunSoundHold('slow')"
-              oncontextmenu="event.preventDefault(); return false;"
-              class="hold-sound-btn bg-rose-950/55 hover:bg-rose-900/60 border border-rose-500/45 rounded-xl py-1.5 px-1 transition">
+            <button type="button" id="tokkunSlowBtn" onpointerdown="startTokkunSoundHold(event, 'slow')" onpointerup="endTokkunSoundHold(event, 'slow')" onpointerleave="cancelTokkunSoundHold('slow')" onpointercancel="cancelTokkunSoundHold('slow')" oncontextmenu="event.preventDefault(); return false;" class="hold-sound-btn bg-rose-950/55 hover:bg-rose-900/60 border border-rose-500/45 rounded-xl py-1.5 px-1 transition">
               <div class="font-extrabold text-rose-300 leading-tight truncate">🐢 遅い</div>
               <div id="tokkunSlowSoundLabel" class="text-[10px] font-bold text-rose-200/90 truncate mt-0.5">① 低ブザー</div>
               <div class="font-mono font-black text-base text-white leading-tight mt-0.5"><span id="tokkunSlowCount">0</span><span class="text-[9px] text-slate-400 font-normal ml-1">🔊試聴</span></div>
             </button>
 
             <!-- CENTER: ⭕ 適正 (Proper / Bullseye Center) -->
-            <button type="button" id="tokkunPassBtn"
-              onpointerdown="startTokkunSoundHold(event, 'pass')"
-              onpointerup="endTokkunSoundHold(event, 'pass')"
-              onpointerleave="cancelTokkunSoundHold('pass')"
-              onpointercancel="cancelTokkunSoundHold('pass')"
-              oncontextmenu="event.preventDefault(); return false;"
-              class="hold-sound-btn bg-emerald-950/65 hover:bg-emerald-900/70 border-2 border-emerald-400/65 rounded-xl py-1.5 px-1 transition shadow-md shadow-emerald-500/10">
+            <button type="button" id="tokkunPassBtn" onpointerdown="startTokkunSoundHold(event, 'pass')" onpointerup="endTokkunSoundHold(event, 'pass')" onpointerleave="cancelTokkunSoundHold('pass')" onpointercancel="cancelTokkunSoundHold('pass')" oncontextmenu="event.preventDefault(); return false;" class="hold-sound-btn bg-emerald-950/65 hover:bg-emerald-900/70 border-2 border-emerald-400/65 rounded-xl py-1.5 px-1 transition shadow-md shadow-emerald-500/10">
               <div class="font-extrabold text-emerald-300 leading-tight truncate">⭕ 適正</div>
               <div id="tokkunPassSoundLabel" class="text-[10px] font-bold text-emerald-200/95 truncate mt-0.5">① ピンポン</div>
               <div class="font-mono font-black text-base text-white leading-tight mt-0.5"><span id="tokkunPassCount">0</span><span class="text-[9px] text-slate-300 font-normal ml-1">🔊試聴</span></div>
             </button>
 
             <!-- RIGHT: ⚡ 早い (Fast) -->
-            <button type="button" id="tokkunFastBtn"
-              onpointerdown="startTokkunSoundHold(event, 'fast')"
-              onpointerup="endTokkunSoundHold(event, 'fast')"
-              onpointerleave="cancelTokkunSoundHold('fast')"
-              onpointercancel="cancelTokkunSoundHold('fast')"
-              oncontextmenu="event.preventDefault(); return false;"
-              class="hold-sound-btn bg-amber-950/55 hover:bg-amber-900/60 border border-amber-500/45 rounded-xl py-1.5 px-1 transition">
+            <button type="button" id="tokkunFastBtn" onpointerdown="startTokkunSoundHold(event, 'fast')" onpointerup="endTokkunSoundHold(event, 'fast')" onpointerleave="cancelTokkunSoundHold('fast')" onpointercancel="cancelTokkunSoundHold('fast')" oncontextmenu="event.preventDefault(); return false;" class="hold-sound-btn bg-amber-950/55 hover:bg-amber-900/60 border border-amber-500/45 rounded-xl py-1.5 px-1 transition">
               <div class="font-extrabold text-amber-300 leading-tight truncate">⚡ 早い</div>
               <div id="tokkunFastSoundLabel" class="text-[10px] font-bold text-amber-200/90 truncate mt-0.5">① 高ブザー</div>
               <div class="font-mono font-black text-base text-white leading-tight mt-0.5"><span id="tokkunFastCount">0</span><span class="text-[9px] text-slate-400 font-normal ml-1">🔊試聴</span></div>
@@ -884,7 +865,7 @@
 
         <!-- Also Add to Active Setlist Checkbox -->
         <label class="flex items-center gap-2 bg-slate-900/90 px-3 py-2 rounded-xl border border-slate-800 cursor-pointer text-xs font-bold text-slate-200">
-          <input type="checkbox" id="quickAddAlsoSetlist" checked onchange="onQuickAddDraftInput()" class="w-4 h-4 accent-emerald-500 shrink-0">
+          <input type="checkbox" id="quickAddAlsoSetlist" checked="" onchange="onQuickAddDraftInput()" class="w-4 h-4 accent-emerald-500 shrink-0">
           <span class="truncate">現在のLIVEセットリスト（<span id="quickAddTargetSetlistName" class="text-cyan-300">LIVE</span>）にも同時に入れる</span>
         </label>
 
@@ -2150,46 +2131,120 @@
   </div>
 
   <!-- ================= MODAL 5: PHOTO OCR / PDF / TEXT IMPORT (`📷 写真・PDF読込`) ================= -->
-  <div id="importModal" onclick="if(event.target===this)closeModal('importModal')" class="safe-modal-pad hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center px-3">
-    <div class="safe-modal-card navy-card w-full max-w-md rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+  <div id="importModal" onclick="if(event.target===this)closeModal('importModal')" class="safe-modal-pad hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center px-2.5">
+    <div class="safe-modal-card navy-card w-full max-w-md rounded-3xl flex flex-col overflow-hidden shadow-2xl border-2 border-cyan-500/40">
+      <!-- Header -->
       <div class="p-3.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
         <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5 truncate">
-          📷 写真(OCR)・PDF・テキスト読込
+          📷 写真撮影➔PDF化 ＆ DB/新規リスト登録
         </h3>
         <button type="button" onclick="closeModal('importModal')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow shrink-0">← 戻る</button>
       </div>
-      <div class="p-4 space-y-3 overflow-y-auto text-xs">
+
+      <!-- Scrollable Body -->
+      <div class="p-3.5 space-y-3 overflow-y-auto flex-1 text-xs">
+
+        <!-- STEP 1A: Camera / Photo -> Clean Document Scan -> Auto PDF Generation & High-Precision Read -->
         <div class="grid grid-cols-2 gap-2">
-          <label class="cursor-pointer navy-card-alt hover:border-cyan-400 p-3 rounded-2xl text-center space-y-1">
-            <div class="text-xl">📸</div>
-            <div class="font-extrabold text-cyan-300">写真・スクショ読込</div>
-            <div class="text-[10px] text-slate-400">画像から曲名・BPM認識</div>
+          <label class="cursor-pointer bg-gradient-to-b from-cyan-950/90 to-slate-900 hover:border-cyan-400 border-2 border-cyan-500/50 p-2.5 rounded-2xl text-center space-y-1 shadow-md transition">
+            <div class="text-xl">📸➔📄</div>
+            <div class="font-black text-cyan-300 text-[11px] leading-tight">写真を撮ってPDF化読込</div>
+            <div class="text-[9px] text-slate-300 leading-tight">カメラ撮影／写真選択<br>白黒クッキリPDF化＋文字化け除去</div>
             <input type="file" accept="image/*" onchange="handleOcrPhotoFile(event)" class="hidden">
           </label>
-          <label class="cursor-pointer navy-card-alt hover:border-emerald-400 p-3 rounded-2xl text-center space-y-1">
+
+          <label class="cursor-pointer bg-gradient-to-b from-emerald-950/80 to-slate-900 hover:border-emerald-400 border-2 border-emerald-500/45 p-2.5 rounded-2xl text-center space-y-1 shadow-md transition">
             <div class="text-xl">📄</div>
-            <div class="font-extrabold text-emerald-300">PDFファイル読込</div>
-            <div class="text-[10px] text-slate-400">PDFから行順リスト抽出</div>
+            <div class="font-black text-emerald-300 text-[11px] leading-tight">PDFファイル読込</div>
+            <div class="text-[9px] text-slate-300 leading-tight">文字入りPDF／スキャンPDF<br>どちらも自動判別して抽出</div>
             <input type="file" accept="application/pdf,.pdf" onchange="handlePdfSetlistFile(event)" class="hidden">
           </label>
         </div>
 
-        <div id="importOcrStatus" class="hidden bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-[11px] font-bold text-cyan-400"></div>
+        <!-- ZERO-MOJIBAKE iOS NATIVE DOCUMENT SCANNER / LIVE TEXT SHORTCUT -->
+        <div class="bg-indigo-950/55 border border-indigo-400/45 rounded-2xl p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold text-indigo-200">✨ 文字化けゼロ機能（iPhone純正カメラ文字認識）</span>
+            <button type="button" onclick="focusLiveTextScanInput()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-[10px] shrink-0 shadow">
+              📲 カメラ文字入力を開く
+            </button>
+          </div>
+          <p class="text-[10px] text-slate-300 leading-snug">
+            下の入力枠を<strong>1回タップして「テキストをスキャン」マーク</strong>を押して紙を映すと、iPhone本体のAI文字認識で<strong>日本語も英語も100%文字化けなし</strong>で入ります。
+          </p>
+        </div>
 
+        <!-- OCR Language Mode Switch -->
+        <div class="flex items-center justify-between bg-slate-900/90 px-2.5 py-1.5 rounded-xl border border-slate-800">
+          <span class="text-[10px] font-extrabold text-slate-300">🔤 写真の文字種類（文字化け防止）:</span>
+          <div class="flex gap-1 text-[10px] font-extrabold">
+            <button type="button" id="ocrLangBtn-eng" onclick="setImportOcrLang('eng')" class="px-2 py-1 rounded-lg bg-cyan-600 text-white shadow">英語曲メイン(推奨)</button>
+            <button type="button" id="ocrLangBtn-jpn_eng" onclick="setImportOcrLang('jpn+eng')" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-400 border border-slate-700">日本語＋英語</button>
+          </div>
+        </div>
+
+        <!-- Status & Progress Bar + Generated Scanned PDF Download Box -->
+        <div id="importOcrStatus" class="hidden bg-slate-900 border border-cyan-500/40 rounded-xl px-3 py-2 text-[11px] font-bold text-cyan-300 leading-snug"></div>
+
+        <div id="generatedScanPdfBar" class="hidden bg-emerald-950/65 border border-emerald-500/50 rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[11px] font-extrabold text-emerald-300 truncate">📄 写真を高精細A4・PDFに変換しました！</div>
+            <div id="generatedScanPdfName" class="text-[9px] text-slate-300 font-mono truncate">Setlist_Scan.pdf</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="downloadGeneratedScanPdf()" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-[10px] shadow">
+              💾 PDFを保存
+            </button>
+          </div>
+        </div>
+
+        <!-- Editable Raw Text Box -->
         <div class="space-y-1">
           <div class="flex justify-between items-center text-[11px] text-slate-300 font-bold">
-            <span>読み取りテキスト確認・貼り付け (<span id="parsedCountDisplay" class="text-cyan-400 font-mono">0</span> 曲)</span>
-            <button onclick="document.getElementById('importRawText').value=''; parseImportText();" class="text-slate-400 hover:text-rose-400">クリア</button>
+            <span>① 読み取りテキスト（自由修正・貼り付けOK）</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="pasteClipboardToImport()" class="text-cyan-400 hover:underline text-[10px] font-extrabold">📋 貼付</button>
+              <button type="button" onclick="clearImportAll()" class="text-slate-400 hover:text-rose-400 text-[10px]">クリア</button>
+            </div>
           </div>
-          <textarea id="importRawText" rows="5" oninput="parseImportText()" placeholder="写真・PDFを選ぶか、メモの曲リストを1行1曲で貼り付けてください
-例: 01. A Hard Day's Night 139" class="w-full bg-slate-900 text-white p-2.5 rounded-xl border border-slate-700 font-mono text-xs"></textarea>
+          <textarea id="importRawText" rows="3" oninput="parseImportText()" placeholder="写真を撮ると自動で文字が入ります（直接入力・コピペ・iPhoneの『テキストをスキャン』もここへ！）
+例: 01. A Hard Day's Night 139" class="w-full bg-slate-900 text-white p-2.5 rounded-xl border border-slate-700 focus:outline-none focus:border-cyan-400 font-mono text-xs"></textarea>
         </div>
 
-        <div class="grid grid-cols-3 gap-1.5 pt-1 font-bold text-[11px]">
-          <button onclick="executeImport('append')" class="py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white">➕ 追加反映</button>
-          <button onclick="executeImport('replace')" class="py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white">🔄 入れ替え</button>
-          <button onclick="executeImport('new')" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white">✨ 新規リスト</button>
+        <!-- Clean Editable Song Cards Table -->
+        <div id="importPreviewSection" class="hidden space-y-1.5 bg-slate-950/85 p-2.5 rounded-2xl border border-cyan-500/35">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold text-amber-300">② 抽出された曲リスト確認・手直し (<span id="parsedCountDisplay" class="text-white font-mono">0</span>曲)</span>
+            <button type="button" onclick="addBlankRowToImportPreview()" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-[10px] font-bold">＋ 1曲行追加</button>
+          </div>
+          <p class="text-[9px] text-slate-400">※ DB登録済みの曲は自動で正しい曲名・基準BPMに補正済みです（曲名やBPMをタップして直接直せます）</p>
+          <div id="importPreviewCardsList" class="space-y-1.5 max-h-52 overflow-y-auto pr-0.5"></div>
         </div>
+
+        <!-- New Setlist Title Input & Simultaneous DB Registration CTA -->
+        <div class="bg-slate-900/95 p-2.5 rounded-2xl border border-emerald-500/40 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-extrabold text-emerald-300">③ 新しいセットリスト名（未登録曲はDBへ自動採番登録）</label>
+          </div>
+          <input type="text" id="importNewSetlistNameInput" placeholder="例: 2026 12/20 LIVE本番セット" class="w-full bg-slate-950 text-white font-bold text-xs px-3 py-2 rounded-xl border border-emerald-500/45 focus:outline-none focus:border-emerald-400">
+
+          <!-- Primary CTA -->
+          <button type="button" onclick="executeImport('new')" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white font-black text-xs shadow-lg border border-emerald-400/40 transition">
+            ✨ DBに取り込みながら新規セットリストとして登録！
+          </button>
+
+          <!-- Secondary Options -->
+          <div class="grid grid-cols-2 gap-1.5 pt-0.5 font-bold text-[10px]">
+            <button type="button" onclick="executeImport('append')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700">➕ 現在のリスト末尾に追加</button>
+            <button type="button" onclick="executeImport('replace')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">🔄 現在のリストを入れ替え</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom Return Bar -->
+      <div class="p-2.5 bg-slate-900 border-t border-slate-800 shrink-0">
+        <button type="button" onclick="closeModal('importModal')" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-extrabold text-xs border border-slate-600">← 閉じて編集画面へ戻る</button>
       </div>
     </div>
   </div>
@@ -4980,7 +5035,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v5.4.html';
+      const fileName = customFilename || 'StickCountPro_v5.5.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -5974,7 +6029,7 @@
                 </div>
                 <label class="px-2.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-extrabold text-[10px] cursor-pointer shadow shrink-0 transition">
                   📎 資料・動画を追加
-                  <input type="file" accept="image/*,video/*,application/pdf,.pdf" multiple onchange="handleKarteMediaUpload(event)" class="hidden">
+                  <input type="file" accept="image/*,video/*,application/pdf,.pdf" multiple="" onchange="handleKarteMediaUpload(event)" class="hidden">
                 </label>
               </div>
               <div id="karteMediaList" class="space-y-1.5"></div>
@@ -7078,7 +7133,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${setlistName}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v5.4 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v5.5 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -8754,5 +8809,626 @@
     });
   </script>
 
-</body>
-</html>
+
+
+<script data-v55-patch="true">
+    /* ==========================================================================
+       v5.5 UPGRADE PATCH: PHOTO -> CLEAN SCANNED A4 PDF + ZERO-MOJIBAKE OCR + DB SYNC
+       ========================================================================== */
+    var importOcrLangMode = 'eng';
+    var lastGeneratedScanPdfBlob = null;
+    var lastGeneratedScanPdfFilename = 'Setlist_Scan.pdf';
+    var parsedImportSongsCache = [];
+
+    function setImportOcrLang(lang) {
+      importOcrLangMode = (lang === 'jpn+eng') ? 'jpn+eng' : 'eng';
+      const btnEng = document.getElementById('ocrLangBtn-eng');
+      const btnMix = document.getElementById('ocrLangBtn-jpn_eng');
+      if (btnEng && btnMix) {
+        if (importOcrLangMode === 'eng') {
+          btnEng.className = 'px-2 py-1 rounded-lg bg-cyan-600 text-white shadow';
+          btnMix.className = 'px-2 py-1 rounded-lg bg-slate-800 text-slate-400 border border-slate-700';
+        } else {
+          btnMix.className = 'px-2 py-1 rounded-lg bg-cyan-600 text-white shadow';
+          btnEng.className = 'px-2 py-1 rounded-lg bg-slate-800 text-slate-400 border border-slate-700';
+        }
+      }
+    }
+
+    function focusLiveTextScanInput() {
+      const ta = document.getElementById('importRawText');
+      if (!ta) return;
+      ta.focus();
+      if (typeof showFloatingToast === 'function') {
+        showFloatingToast('📲 入力枠をもう1回タップして「テキストをスキャン」を選ぶとカメラが起動します');
+      }
+    }
+
+    async function pasteClipboardToImport() {
+      try {
+        const txt = await navigator.clipboard.readText();
+        if (txt && txt.trim()) {
+          const ta = document.getElementById('importRawText');
+          ta.value = (ta.value ? ta.value + '\n' : '') + txt.trim();
+          parseImportText();
+          if (typeof showFloatingToast === 'function') showFloatingToast('📋 クリップボードから曲リストを貼り付けました！');
+        } else if (typeof showFloatingToast === 'function') {
+          showFloatingToast('ℹ️ クリップボードが空です');
+        }
+      } catch (_) {
+        const ta = document.getElementById('importRawText');
+        if (ta) ta.focus();
+        if (typeof showFloatingToast === 'function') showFloatingToast('📲 テキスト枠を長押しして「ペースト」を押してください');
+      }
+    }
+
+    function clearImportAll() {
+      const ta = document.getElementById('importRawText');
+      if (ta) ta.value = '';
+      parsedImportSongsCache = [];
+      renderImportPreviewCards();
+      document.getElementById('generatedScanPdfBar')?.classList.add('hidden');
+      document.getElementById('importOcrStatus')?.classList.add('hidden');
+    }
+
+    async function preprocessImageToDocumentCanvas(sourceBlobOrCanvas) {
+      let w = 0, h = 0, drawSource = null;
+      if (sourceBlobOrCanvas instanceof HTMLCanvasElement) {
+        drawSource = sourceBlobOrCanvas;
+        w = sourceBlobOrCanvas.width;
+        h = sourceBlobOrCanvas.height;
+      } else if (typeof createImageBitmap === 'function') {
+        drawSource = await createImageBitmap(sourceBlobOrCanvas);
+        w = drawSource.width;
+        h = drawSource.height;
+      } else {
+        drawSource = await new Promise((resolve, reject) => {
+          const img = new Image();
+          const u = URL.createObjectURL(sourceBlobOrCanvas);
+          img.onload = () => { URL.revokeObjectURL(u); resolve(img); };
+          img.onerror = (err) => { URL.revokeObjectURL(u); reject(err); };
+          img.src = u;
+        });
+        w = drawSource.naturalWidth || drawSource.width;
+        h = drawSource.naturalHeight || drawSource.height;
+      }
+
+      const maxDim = 2000;
+      if (Math.max(w, h) > maxDim) {
+        const scale = maxDim / Math.max(w, h);
+        w = Math.round(w * scale);
+        h = Math.round(h * scale);
+      } else if (Math.max(w, h) < 1100) {
+        const scale = 1400 / Math.max(1, Math.max(w, h));
+        w = Math.round(w * scale);
+        h = Math.round(h * scale);
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(drawSource, 0, 0, w, h);
+
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+
+      let sumLum = 0;
+      const lumArr = new Uint8Array(w * h);
+      for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+        const lum = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
+        lumArr[p] = lum;
+        sumLum += lum;
+      }
+      const avgLum = sumLum / Math.max(1, w * h);
+      const isDarkBg = avgLum < 105;
+      const cutoff = isDarkBg ? Math.max(55, avgLum + 28) : Math.min(205, Math.max(128, avgLum * 0.88));
+
+      for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+        let v = lumArr[p];
+        if (isDarkBg) v = 255 - v;
+        let out;
+        if (v > cutoff + 22) {
+          out = 255;
+        } else if (v < cutoff - 28) {
+          out = 0;
+        } else {
+          out = Math.max(0, Math.min(255, Math.round(((v - (cutoff - 28)) / 50) * 255)));
+        }
+        data[i] = out;
+        data[i + 1] = out;
+        data[i + 2] = out;
+        data[i + 3] = 255;
+      }
+      ctx.putImageData(imgData, 0, 0);
+      return canvas;
+    }
+
+    function buildCleanPdfFromCanvas(canvas) {
+      const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.88);
+      const b64 = jpegDataUrl.split(',')[1];
+      const binStr = atob(b64);
+      const imgBytes = new Uint8Array(binStr.length);
+      for (let i = 0; i < binStr.length; i++) imgBytes[i] = binStr.charCodeAt(i);
+
+      const pageW = 595.28;
+      const pageH = 841.89;
+      const margin = 24;
+      const availW = pageW - margin * 2;
+      const availH = pageH - margin * 2;
+      const scale = Math.min(availW / canvas.width, availH / canvas.height);
+      const drawW = (canvas.width * scale).toFixed(2);
+      const drawH = (canvas.height * scale).toFixed(2);
+      const posX = ((pageW - canvas.width * scale) / 2).toFixed(2);
+      const posY = ((pageH - canvas.height * scale) / 2).toFixed(2);
+
+      const contentStream = `q\n${drawW} 0 0 ${drawH} ${posX} ${posY} cm\n/Im0 Do\nQ\n`;
+      const encoder = new TextEncoder();
+      const chunks = [];
+      const offsets = [0];
+      let byteLen = 0;
+      const pushStr = (s) => {
+        const b = encoder.encode(s);
+        chunks.push(b);
+        byteLen += b.length;
+      };
+      const pushBytes = (b) => {
+        chunks.push(b);
+        byteLen += b.length;
+      };
+
+      pushStr('%PDF-1.4\n');
+      offsets.push(byteLen);
+      pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+      offsets.push(byteLen);
+      pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+      offsets.push(byteLen);
+      pushStr(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
+      offsets.push(byteLen);
+      pushStr(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`);
+      pushBytes(imgBytes);
+      pushStr('\nendstream\nendobj\n');
+      offsets.push(byteLen);
+      pushStr(`5 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\nendobj\n`);
+
+      const xrefStart = byteLen;
+      pushStr('xref\n0 6\n0000000000 65535 f \n');
+      for (let i = 1; i <= 5; i++) {
+        pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+      }
+      pushStr(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+
+      return new Blob(chunks, { type: 'application/pdf' });
+    }
+
+    function downloadGeneratedScanPdf() {
+      if (!lastGeneratedScanPdfBlob) return;
+      const url = URL.createObjectURL(lastGeneratedScanPdfBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = lastGeneratedScanPdfFilename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      if (typeof showFloatingToast === 'function') showFloatingToast('💾 変換したセットリストPDFを保存しました！');
+    }
+
+    function cleanOcrMojibakeLine(rawLine) {
+      let s = String(rawLine || '').normalize('NFKC');
+      s = s.replace(/[|｜¦§¶©®™•·∙°¤¢£¥«»„“”‟‹›※〒〓♪♫♬♩♭♯]+/g, ' ');
+      s = s.replace(/[~〜─━ー_＿=＝+＋*＊^＾\\]+/g, ' ');
+      if (importOcrLangMode === 'eng') {
+        s = s.replace(/[ぁ-んァ-ヶ一-龠々〆〤]+/g, ' ');
+      }
+      s = s.replace(/\s{2,}/g, ' ').trim();
+      return s;
+    }
+
+    function editDistanceNorm(a, b) {
+      if (a === b) return 0;
+      if (!a.length) return b.length;
+      if (!b.length) return a.length;
+      const dp = Array.from({ length: a.length + 1 }, (_, i) => i);
+      for (let j = 1; j <= b.length; j++) {
+        let prev = dp[0];
+        dp[0] = j;
+        for (let i = 1; i <= a.length; i++) {
+          const temp = dp[i];
+          dp[i] = a[i - 1] === b[j - 1] ? prev : 1 + Math.min(prev, dp[i], dp[i - 1]);
+          prev = temp;
+        }
+      }
+      return dp[a.length];
+    }
+
+    function findBestFuzzyMasterMatch(rawTitle) {
+      const qKey = normalizeSongKey(rawTitle);
+      if (!qKey || qKey.length < 2) return null;
+      const all = Object.values(appState.masterCatalog || {});
+      const exact = all.find(m => normalizeSongKey(m.title) === qKey);
+      if (exact) return exact;
+
+      if (qKey.length >= 5) {
+        const sub = all.find(m => {
+          const mk = normalizeSongKey(m.title);
+          return mk.length >= 5 && (mk.includes(qKey) || qKey.includes(mk));
+        });
+        if (sub) return sub;
+      }
+
+      let best = null;
+      let bestScore = 0;
+      for (const m of all) {
+        const mk = normalizeSongKey(m.title);
+        if (!mk) continue;
+        const maxLen = Math.max(qKey.length, mk.length);
+        if (maxLen < 4) continue;
+        const dist = editDistanceNorm(qKey, mk);
+        const sim = 1 - dist / maxLen;
+        if (sim > bestScore) {
+          bestScore = sim;
+          best = m;
+        }
+      }
+      return bestScore >= 0.72 ? best : null;
+    }
+
+    async function runSmartOcrOnCanvas(canvas, statusEl) {
+      await loadExternalLibOnce('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js', 'Tesseract');
+      const res = await window.Tesseract.recognize(canvas, importOcrLangMode, {
+        logger: (m) => {
+          if (statusEl && m.status === 'recognizing text' && typeof m.progress === 'number') {
+            statusEl.textContent = `🔍 スキャンPDFから曲名を解析中... ${Math.round(m.progress * 100)}%`;
+          }
+        }
+      });
+
+      const rawLines = (res.data && Array.isArray(res.data.lines) && res.data.lines.length)
+        ? res.data.lines.filter(ln => (ln.confidence ?? 70) >= 32).map(ln => cleanOcrMojibakeLine(ln.text))
+        : String(res.data?.text || '').split(/\r?\n/).map(cleanOcrMojibakeLine);
+
+      return rawLines
+        .filter(ln => ln.length >= 2 && /[A-Za-z0-9ぁ-んァ-ヶ一-龠]/.test(ln))
+        .join('\n')
+        .trim();
+    }
+
+    handleOcrPhotoFile = async function(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const st = document.getElementById('importOcrStatus');
+      if (st) {
+        st.classList.remove('hidden');
+        st.textContent = '📸 写真をスキャン補正し、高精細A4・PDFへ変換しています...';
+      }
+
+      try {
+        const cleanCanvas = await preprocessImageToDocumentCanvas(file);
+        const dateTag = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+        lastGeneratedScanPdfFilename = `Setlist_Scan_${dateTag}.pdf`;
+        lastGeneratedScanPdfBlob = buildCleanPdfFromCanvas(cleanCanvas);
+
+        const pdfBar = document.getElementById('generatedScanPdfBar');
+        const pdfNameEl = document.getElementById('generatedScanPdfName');
+        if (pdfNameEl) pdfNameEl.textContent = `${lastGeneratedScanPdfFilename} (${(lastGeneratedScanPdfBlob.size / 1024).toFixed(0)} KB)`;
+        if (pdfBar) pdfBar.classList.remove('hidden');
+
+        const nameInp = document.getElementById('importNewSetlistNameInput');
+        if (nameInp && !nameInp.value.trim()) {
+          nameInp.value = `スキャンLIVEセット (${new Date().toLocaleDateString('ja-JP')})`;
+        }
+
+        if (st) st.textContent = '📄 PDF変換完了！続けて曲リストを文字化け除去モードで読み取り中...';
+        const cleanedText = await runSmartOcrOnCanvas(cleanCanvas, st);
+
+        document.getElementById('importRawText').value = cleanedText;
+        const songs = parseImportText();
+        if (st) {
+          st.innerHTML = songs.length
+            ? `✅ 写真➔PDF変換＆曲リスト抽出が完了しました！（<strong>${songs.length}曲</strong>検出・下の表で手直しして登録できます）`
+            : '⚠️ 文字が薄いか角度がついています。もう一度明るい場所で撮るか、上の「📲 カメラ文字入力」をお試しください';
+        }
+      } catch (err) {
+        if (st) st.textContent = '⚠️ 読み取りに失敗しました。上の「📲 カメラ文字入力」またはテキスト貼り付けをお試しください';
+      } finally {
+        e.target.value = '';
+      }
+    };
+
+    handlePdfSetlistFile = async function(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const st = document.getElementById('importOcrStatus');
+      if (st) {
+        st.classList.remove('hidden');
+        st.textContent = '📄 PDFからセットリストを解析中...';
+      }
+
+      try {
+        await loadExternalLibOnce('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', 'pdfjsLib');
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        const buf = await file.arrayBuffer();
+        const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+        const lines = [];
+
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          const rowMap = new Map();
+          content.items.forEach(item => {
+            const t = (item.str || '').trim();
+            if (!t) return;
+            const y = Math.round(item.transform[5] / 5) * 5;
+            if (!rowMap.has(y)) rowMap.set(y, []);
+            rowMap.get(y).push({ x: item.transform[4], text: t });
+          });
+          Array.from(rowMap.keys()).sort((a, b) => b - a).forEach(y => {
+            const line = rowMap.get(y).sort((a, b) => a.x - b.x).map(i => i.text).join(' ').trim();
+            if (line) lines.push(line);
+          });
+        }
+
+        let extractedText = lines.join('\n').trim();
+        if (extractedText.replace(/\s+/g, '').length < 4) {
+          if (st) st.textContent = '📄 写真スキャンPDFを検出！画像から曲リストを高精度OCR抽出しています...';
+          const ocrPageTexts = [];
+          const maxPages = Math.min(pdf.numPages, 3);
+          for (let p = 1; p <= maxPages; p++) {
+            const page = await pdf.getPage(p);
+            const viewport = page.getViewport({ scale: 2.2 });
+            const rawCanvas = document.createElement('canvas');
+            rawCanvas.width = viewport.width;
+            rawCanvas.height = viewport.height;
+            await page.render({ canvasContext: rawCanvas.getContext('2d'), viewport }).promise;
+            const cleanCanvas = await preprocessImageToDocumentCanvas(rawCanvas);
+            const pageTxt = await runSmartOcrOnCanvas(cleanCanvas, st);
+            if (pageTxt) ocrPageTexts.push(pageTxt);
+          }
+          extractedText = ocrPageTexts.join('\n').trim();
+        }
+
+        const nameInp = document.getElementById('importNewSetlistNameInput');
+        if (nameInp && !nameInp.value.trim() && file.name) {
+          const baseName = file.name.replace(/\.pdf$/i, '').trim();
+          nameInp.value = baseName || `PDF読込セット (${new Date().toLocaleDateString('ja-JP')})`;
+        }
+
+        document.getElementById('importRawText').value = extractedText;
+        const songs = parseImportText();
+        if (st) st.innerHTML = `✅ PDFからの抽出が完了しました！（<strong>${songs.length}曲</strong>検出・下のボタンでDB＆新規リスト登録できます）`;
+      } catch (err) {
+        if (st) st.textContent = '⚠️ PDF読み込みに失敗しました';
+      } finally {
+        e.target.value = '';
+      }
+    };
+
+    parseImportText = function() {
+      const raw = (document.getElementById('importRawText')?.value || '').trim();
+      if (!raw) {
+        parsedImportSongsCache = [];
+        renderImportPreviewCards();
+        return [];
+      }
+
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const result = [];
+
+      lines.forEach(line => {
+        if (/^(total\s+\d+|set\s*list|セットリスト|stick\s*count\s*pro|page\s*\d+)$/i.test(line)) return;
+        let explicitCode = '';
+        const codeBracket = line.match(/\[\s*(\d{3})\s*\]/);
+        if (codeBracket) explicitCode = codeBracket[1];
+
+        let work = line
+          .replace(/^\s*(?:#?\d{1,2}[\.\)\s:\-、]+|M-?\d{1,2}[\.\)\s:\-]+|\(\d{1,2}\)\s*)/i, '')
+          .replace(/\[\s*\d{3}\s*\]/g, '')
+          .trim();
+        if (!work) return;
+        if ((work.match(/[A-Za-z0-9ぁ-んァ-ヶ一-龠]/g) || []).length < 2) return;
+
+        let beat = '4拍';
+        if (/シャッフル|shuffle/i.test(work)) beat = 'シャッフル';
+        else if (/6\s*\/\s*8/.test(work)) beat = '6/8拍子';
+        else if (/2拍|2\s*\/\s*4/.test(work)) beat = '2拍';
+
+        let bpm = null;
+        const m = work.match(/(?:BPM\s*[:=]?\s*(\d{2,3})|(\d{2,3})\s*BPM|\[\s*(\d{2,3})\s*\]|\s(\d{2,3})$)/i);
+        if (m) {
+          const cand = parseInt(m[1] || m[2] || m[3] || m[4], 10);
+          if (cand >= 40 && cand <= 240) bpm = cand;
+        }
+
+        const parts = work.split(/\s*(?:\/|｜|\||📝)\s*/);
+        let title = parts[0]
+          .replace(/\[\s*\d{2,3}\s*(?:BPM)?\s*\]/gi, '')
+          .replace(/\(?\s*(?:BPM\s*\d{2,3}|\d{2,3}\s*BPM)\s*\)?/gi, '')
+          .replace(/\s+\d{2,3}$/, '')
+          .replace(/\(\s*(?:4拍|2拍|6\/8拍子|シャッフル)\s*\)/g, '')
+          .trim() || work;
+
+        const masterHit = (explicitCode && appState.masterCatalog?.[explicitCode])
+          ? appState.masterCatalog[explicitCode]
+          : findBestFuzzyMasterMatch(title);
+
+        const builtinHit = !masterHit
+          ? BUILTIN_SONG_DB.find(d => normalizeSongKey(d.title) === normalizeSongKey(title))
+          : null;
+
+        const matched = masterHit || builtinHit;
+
+        result.push({
+          id: 'imp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          code: masterHit ? masterHit.code : '',
+          isDbMatched: !!matched,
+          title: matched ? matched.title : title,
+          bpm: bpm ? bpm : (matched ? matched.bpm : 120),
+          beat: beat !== '4拍' ? beat : (matched ? (matched.beat || '4拍') : '4拍'),
+          artist: matched ? (matched.artist || '') : '',
+          album: matched ? (matched.album || '') : '',
+          memo: parts.slice(1).join(' / ') || (matched ? (matched.memo || '') : '')
+        });
+      });
+
+      parsedImportSongsCache = result;
+      renderImportPreviewCards();
+      return result;
+    };
+
+    function renderImportPreviewCards() {
+      const sec = document.getElementById('importPreviewSection');
+      const listEl = document.getElementById('importPreviewCardsList');
+      const cntEl = document.getElementById('parsedCountDisplay');
+      if (cntEl) cntEl.textContent = String(parsedImportSongsCache.length);
+      if (!sec || !listEl) return;
+
+      if (!parsedImportSongsCache.length) {
+        sec.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+      sec.classList.remove('hidden');
+
+      listEl.innerHTML = parsedImportSongsCache.map((s, idx) => `
+        <div class="bg-slate-900 px-2 py-1.5 rounded-xl border ${s.isDbMatched ? 'border-cyan-500/40' : 'border-amber-500/40'} flex items-center gap-1.5">
+          <span class="text-[10px] font-mono font-black text-slate-400 w-5 shrink-0">#${String(idx + 1).padStart(2, '0')}</span>
+          <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold shrink-0 ${s.isDbMatched ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30' : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'}">${s.isDbMatched ? (s.code ? `DB[${s.code}]` : 'DB一致') : '新規DB'}</span>
+          <input type="text" value="${escapeHtmlSafe(s.title)}" oninput="updateImportPreviewRow(${idx}, 'title', this.value)" class="flex-1 min-w-0 bg-slate-950 text-white font-bold text-xs px-2 py-1 rounded-lg border border-slate-700 focus:outline-none focus:border-cyan-400">
+          <input type="number" min="40" max="240" value="${s.bpm || 120}" oninput="updateImportPreviewRow(${idx}, 'bpm', this.value)" class="w-14 bg-slate-950 text-cyan-300 font-mono font-black text-xs text-center py-1 rounded-lg border border-slate-700 focus:outline-none focus:border-cyan-400 shrink-0">
+          <button type="button" onclick="removeImportPreviewRow(${idx})" class="text-slate-400 hover:text-rose-400 px-1 font-bold text-xs shrink-0" title="この行を削除">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function updateImportPreviewRow(idx, field, val) {
+      const item = parsedImportSongsCache[idx];
+      if (!item) return;
+      if (field === 'title') {
+        item.title = String(val || '');
+        const hit = findBestFuzzyMasterMatch(item.title);
+        if (hit && normalizeSongKey(hit.title) === normalizeSongKey(item.title)) {
+          item.code = hit.code;
+          item.isDbMatched = true;
+          item.bpm = hit.bpm;
+        } else {
+          item.code = '';
+          item.isDbMatched = false;
+        }
+      } else if (field === 'bpm') {
+        item.bpm = Math.max(40, Math.min(240, Math.round(Number(val) || 120)));
+      }
+    }
+
+    function removeImportPreviewRow(idx) {
+      parsedImportSongsCache.splice(idx, 1);
+      renderImportPreviewCards();
+    }
+
+    function addBlankRowToImportPreview() {
+      parsedImportSongsCache.push({
+        id: 'imp_' + Date.now(),
+        code: '',
+        isDbMatched: false,
+        title: '',
+        bpm: 120,
+        beat: '4拍',
+        artist: '',
+        album: '',
+        memo: ''
+      });
+      renderImportPreviewCards();
+    }
+
+    executeImport = function(mode) {
+      let songs = parsedImportSongsCache.length ? parsedImportSongsCache : parseImportText();
+      songs = songs
+        .map(s => ({ ...s, title: String(s.title || '').trim() }))
+        .filter(s => s.title.length > 0);
+
+      if (!songs.length) {
+        if (typeof showFloatingToast === 'function') showFloatingToast('⚠️ 取り込む曲がありません。写真・PDFを選ぶか曲名を入力してください');
+        return;
+      }
+
+      let newlyRegisteredCount = 0;
+      let matchedDbCount = 0;
+
+      const finalizedSongs = songs.map((s, idx) => {
+        const safeBpm = Math.max(40, Math.min(240, Math.round(Number(s.bpm) || 120)));
+        let master = (s.code && appState.masterCatalog?.[s.code])
+          ? appState.masterCatalog[s.code]
+          : findMasterByFuzzyTitle(s.title, s.artist);
+
+        if (master) {
+          matchedDbCount++;
+          if (safeBpm && safeBpm !== 120 && safeBpm !== master.bpm) {
+            master.bpm = safeBpm;
+          }
+          if (s.memo && !master.memo) master.memo = s.memo;
+        } else {
+          const newCode = getNextAvailableCode();
+          const normLinks = typeof normalizeRefLinksArray === 'function' ? normalizeRefLinksArray([], '') : [];
+          master = {
+            code: newCode,
+            title: s.title,
+            artist: s.artist || 'Original / Band',
+            album: s.album || '',
+            bpm: safeBpm,
+            beat: s.beat || '4拍',
+            memo: s.memo || '',
+            analysis: '',
+            refUrl: '',
+            refLinks: normLinks
+          };
+          appState.masterCatalog[newCode] = master;
+          newlyRegisteredCount++;
+        }
+
+        return {
+          id: 'imp_' + Date.now() + '_' + idx,
+          code: master.code,
+          title: master.title,
+          bpm: master.bpm,
+          beat: master.beat || '4拍',
+          artist: master.artist || '',
+          album: master.album || '',
+          memo: s.memo || master.memo || '',
+          analysis: master.analysis || '',
+          refUrl: master.refUrl || '',
+          refLinks: master.refLinks || []
+        };
+      });
+
+      let targetLabel = '';
+      if (mode === 'new') {
+        const newId = 'sl_' + Date.now();
+        const customName = (document.getElementById('importNewSetlistNameInput')?.value || '').trim();
+        targetLabel = customName || `読込LIVEセット (${new Date().toLocaleDateString('ja-JP')})`;
+        appState.setlists[newId] = { name: targetLabel, songs: finalizedSongs };
+        appState.activeSetlistId = newId;
+        appState.currentLiveSongIdx = 0;
+      } else if (mode === 'replace') {
+        appState.setlists[appState.activeSetlistId].songs = finalizedSongs;
+        appState.currentLiveSongIdx = 0;
+        targetLabel = appState.setlists[appState.activeSetlistId].name;
+      } else {
+        appState.setlists[appState.activeSetlistId].songs.push(...finalizedSongs);
+        targetLabel = appState.setlists[appState.activeSetlistId].name;
+      }
+
+      syncAllSetlistsWithMaster();
+      syncSetlistSelector();
+      saveState();
+      renderSetlist();
+      if (typeof renderQuickAddDbList === 'function') renderQuickAddDbList();
+      updateBannerSong();
+      closeModal('importModal');
+
+      const dbSummary = newlyRegisteredCount > 0
+        ? `（新規DB登録 ${newlyRegisteredCount}曲 ／ 既存DB一致 ${matchedDbCount}曲）`
+        : `（全${matchedDbCount}曲を既存DBと照合完了）`;
+      if (typeof showFloatingToast === 'function') showFloatingToast(`🎉「${targetLabel}」に${finalizedSongs.length}曲登録しました！${dbSummary}`);
+      setStatus(`🎉「${targetLabel}」を作成し、全${finalizedSongs.length}曲をデータベースと同期しました！`, 'text-emerald-400');
+    };
+</script></body></html>
