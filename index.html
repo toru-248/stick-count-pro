@@ -271,7 +271,7 @@
     }
 
     /* ==========================================================================
-       v5.7 PORTRAIT PRESERVATION & PRO LANDSCAPE 2-SCREEN COCKPIT LAYOUT
+       v5.8 PORTRAIT PRESERVATION, SWIPE-HIDE TOPBAR & EXACT 2-PANE FULL-FIT LAYOUT
        ========================================================================== */
     .portrait-contents {
       display: contents;
@@ -300,7 +300,7 @@
 
     /* ---------- iPhone / iPad LANDSCAPE COCKPIT MODE ---------- */
     @media (orientation: landscape) and (min-width: 560px) {
-      /* 1. Eliminate top portrait dead-space & honor side notch / Dynamic Island safe areas */
+      /* 1. Full viewport lock & clean safe-area insets */
       .ios-top-safe-mask,
       html.ios-standalone .ios-top-safe-mask {
         height: env(safe-area-inset-top, 0px) !important;
@@ -313,10 +313,12 @@
         max-height: 100dvh !important;
         overflow: hidden !important;
         padding-top: max(calc(env(safe-area-inset-top, 0px) + 5px), 6px) !important;
-        padding-bottom: max(calc(env(safe-area-inset-bottom, 0px) + 5px), 6px) !important;
-        padding-left: max(calc(env(safe-area-inset-left, 0px) + 12px), 14px) !important;
-        padding-right: max(calc(env(safe-area-inset-right, 0px) + 12px), 14px) !important;
+        padding-bottom: max(calc(env(safe-area-inset-bottom, 0px) + 4px), 6px) !important;
+        padding-left: max(calc(env(safe-area-inset-left, 0px) + 10px), 12px) !important;
+        padding-right: max(calc(env(safe-area-inset-right, 0px) + 10px), 12px) !important;
       }
+
+      /* Smooth collapsible Top Menu Bar (#topFixedBar) */
       #topFixedBar,
       html.ios-standalone #topFixedBar {
         position: relative !important;
@@ -324,19 +326,38 @@
         padding-top: 0 !important;
         padding-bottom: 6px !important;
         flex-shrink: 0;
+        max-height: 110px;
+        opacity: 1;
+        transform: translateY(0);
+        transition: max-height 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                    opacity 0.18s ease,
+                    padding-bottom 0.22s ease,
+                    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      /* HIDDEN STATE: Triggered when swiping UP on Left Screen (1画面) */
+      html.landscape-topbar-hidden #topFixedBar,
+      html.ios-standalone.landscape-topbar-hidden #topFixedBar {
+        max-height: 0 !important;
+        opacity: 0 !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+        margin: 0 !important;
+        overflow: hidden !important;
+        pointer-events: none !important;
+        transform: translateY(-14px);
       }
 
-      /* 2. Condense Header + 2-Row Main Panel into 1 Slim Horizontal Cockpit Bar */
+      /* 2. Zero-Overlap 1-Line Horizontal Cockpit Bar */
       #landscapeTopRow {
         display: flex !important;
         align-items: center;
-        gap: 6px;
+        gap: 5px;
         background: #0e172a;
-        border: 1px solid rgba(56, 189, 248, 0.25);
-        border-radius: 14px;
-        padding: 4px 8px;
+        border: 1px solid rgba(56, 189, 248, 0.28);
+        border-radius: 13px;
+        padding: 4px 7px;
         box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.45);
-        overflow-x: auto;
+        overflow: hidden;
       }
       #appHeaderCard {
         display: contents !important;
@@ -344,20 +365,21 @@
       #headerBrandCluster {
         order: 1;
         flex-shrink: 0;
-        gap: 6px !important;
-        padding-right: 4px;
-        border-right: 1px solid rgba(148, 163, 184, 0.2);
+        gap: 4px !important;
+        padding-right: 5px;
+        border-right: 1px solid rgba(148, 163, 184, 0.22);
       }
       #headerAppIconImg {
-        width: 28px !important;
-        height: 28px !important;
-        border-radius: 8px !important;
+        width: 26px !important;
+        height: 26px !important;
+        border-radius: 7px !important;
       }
+      /* Keep long title hidden on iPhone landscape so all 7 nav buttons fit with zero overlap! */
       .header-app-name-text,
       .header-app-sub-text {
         display: none !important;
       }
-      @media (min-width: 880px) {
+      @media (min-width: 1060px) {
         .header-app-name-text {
           display: inline !important;
           font-size: 13px !important;
@@ -365,7 +387,7 @@
       }
       #mainControlPanel {
         order: 2;
-        flex: 1;
+        flex: 1 1 0%;
         min-width: 0;
         display: flex !important;
         align-items: center;
@@ -375,6 +397,12 @@
         box-shadow: none !important;
         padding: 0 !important;
         margin: 0 !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        scrollbar-width: none;
+      }
+      #mainControlPanel::-webkit-scrollbar {
+        display: none;
       }
       #mainControlPanel > * + * {
         margin-top: 0 !important;
@@ -382,35 +410,39 @@
       #mainNavRow1 {
         display: flex !important;
         align-items: center;
-        gap: 4px !important;
-        flex: 1.1;
+        gap: 3px !important;
+        flex: 1 0 auto;
       }
       #mainNavRow2 {
         display: flex !important;
         align-items: center;
-        gap: 4px !important;
-        flex: 1.3;
+        gap: 3px !important;
+        flex: 1.2 0 auto;
         margin-top: 0 !important;
         padding-left: 5px;
-        border-left: 1px solid rgba(148, 163, 184, 0.2);
+        border-left: 1px solid rgba(148, 163, 184, 0.22);
       }
       #mainNavRow1 > button,
       #mainNavRow2 > button,
       #mainNavRow2 > label {
-        flex: 1 1 auto;
+        flex: 1 0 auto;
         padding: 5px 6px !important;
-        font-size: 11px !important;
+        font-size: 10.5px !important;
         line-height: 1.15 !important;
-        border-radius: 9px !important;
+        border-radius: 8px !important;
         text-align: center;
         justify-content: center;
+        white-space: nowrap;
       }
       #headerActionsCluster {
         order: 3;
         flex-shrink: 0;
         gap: 4px !important;
         padding-left: 5px;
-        border-left: 1px solid rgba(148, 163, 184, 0.2);
+        border-left: 1px solid rgba(148, 163, 184, 0.22);
+        background: #0e172a;
+        position: relative;
+        z-index: 2;
       }
       .landscape-only-inline:not(.force-hide) {
         display: inline-flex !important;
@@ -418,13 +450,13 @@
         justify-content: center;
       }
       #masterAudioBtn {
-        padding: 4px 8px !important;
-        font-size: 11px !important;
+        padding: 4px 7px !important;
+        font-size: 10.5px !important;
       }
       #headerSettingsBtn {
-        width: 30px !important;
-        height: 30px !important;
-        border-radius: 9px !important;
+        width: 28px !important;
+        height: 28px !important;
+        border-radius: 8px !important;
         font-size: 13px !important;
       }
       #practiceSubBar:not(.hidden) {
@@ -436,39 +468,52 @@
         padding-bottom: 4px !important;
       }
 
-      /* 3. LIVE & EDIT 2-SCREEN SPLIT: Left Fixed Blinker Dock | Right Scrollable Setlist */
+      /* 3. LIVE & EDIT 2-SCREEN EXACT FULL-FIT SPLIT (1画面 & 2画面 100% Matching Frame Height!) */
       main#tab4Content:not(.hidden) {
         display: grid !important;
-        grid-template-columns: minmax(265px, 47fr) minmax(275px, 53fr);
-        grid-template-rows: minmax(0, 1fr);
+        grid-template-columns: minmax(260px, 47fr) minmax(270px, 53fr);
+        grid-template-rows: minmax(0, 1fr) !important;
         gap: 10px !important;
-        flex: 1 1 0%;
-        min-height: 0;
-        overflow: hidden;
+        flex: 1 1 0% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
         margin: 0 !important;
       }
+      /* PANE 1: Fixed Stage Panel (Locked height - never clips top border!) */
       main#tab4Content:not(.hidden) > #liveFixedPane {
         display: flex !important;
         flex-direction: column;
         grid-column: 1;
         grid-row: 1;
-        height: 100%;
-        min-height: 0;
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
+        height: 100% !important;
+        max-height: 100% !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
       }
+      main#tab4Content:not(.hidden) > #liveFixedPane:has(#liveDockMemoEditWrap:not(.hidden)) {
+        overflow-y: auto !important;
+      }
+
+      /* PANE 2: Independent Scrollable Setlist Screen with Matching Full-Height Frame! */
       main#tab4Content:not(.hidden) > #liveScrollPane {
         display: flex !important;
         flex-direction: column;
         gap: 8px;
         grid-column: 2;
         grid-row: 1;
-        height: 100%;
-        min-height: 0;
-        overflow-y: auto;
+        height: 100% !important;
+        max-height: 100% !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
         -webkit-overflow-scrolling: touch;
-        padding-right: 2px;
-        padding-bottom: 18px;
+        background: rgba(14, 23, 42, 0.96);
+        border: 2px solid rgba(6, 182, 212, 0.4);
+        border-radius: 1rem;
+        padding: 8px 9px 12px 9px;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.55);
+        box-sizing: border-box;
       }
       main#tab4Content:not(.hidden) #liveEditToolsGroup {
         display: flex !important;
@@ -476,9 +521,9 @@
         gap: 8px;
       }
 
-      /* Left/Right Swap Option for Drum Stand Placement */
+      /* Left/Right Swap Option */
       html.landscape-swap-panes main#tab4Content:not(.hidden) {
-        grid-template-columns: minmax(275px, 53fr) minmax(265px, 47fr);
+        grid-template-columns: minmax(270px, 53fr) minmax(260px, 47fr);
       }
       html.landscape-swap-panes main#tab4Content:not(.hidden) > #liveScrollPane {
         grid-column: 1;
@@ -487,51 +532,99 @@
         grid-column: 2;
       }
 
-      /* Auto-fit #liveBlinkerDock cleanly inside the Fixed Pane height without clipping! */
+      /* Exact Flex-Fit inside #liveBlinkerDock (Fits even at MAX 58px BPM & expands smoothly when TopBar hides!) */
       #liveBlinkerDock,
       html.ios-standalone #liveBlinkerDock {
         position: relative !important;
         top: auto !important;
         order: 0 !important;
-        flex: 1 1 auto;
+        flex: 1 1 0% !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        min-height: 0 !important;
         display: flex !important;
-        flex-direction: column;
-        justify-content: space-between;
-        padding: 9px 11px !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        padding: 8px 11px !important;
         gap: 5px !important;
         margin: 0 !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+      }
+      html.landscape-topbar-hidden #liveBlinkerDock {
+        padding: 10px 12px !important;
+        gap: 6px !important;
       }
       #liveBlinkerDock > * + * {
         margin-top: 0 !important;
       }
       #liveBlinkerDock > div:first-child {
-        min-height: 26px !important;
+        min-height: 0 !important;
         padding-top: 0 !important;
         padding-bottom: 0 !important;
+        flex-shrink: 0;
+      }
+      #liveDockTitle {
+        -webkit-line-clamp: 1 !important;
+      }
+      html.landscape-topbar-hidden #liveDockTitle {
+        -webkit-line-clamp: 2 !important;
       }
       #liveBlinkerDock > div:nth-child(2) {
-        min-height: 30px !important;
+        min-height: 0 !important;
         padding-top: 4px !important;
+        flex-shrink: 0;
+      }
+      #liveBlinkerDock > div:nth-child(3) {
+        flex-shrink: 0;
       }
       #liveBeatDot1, #liveBeatDot2, #liveBeatDot3, #liveBeatDot4 {
-        height: 26px !important;
+        height: 25px !important;
+        transition: height 0.2s ease, background-color 0.04s ease-out, box-shadow 0.04s ease-out;
+      }
+      html.landscape-topbar-hidden #liveBeatDot1,
+      html.landscape-topbar-hidden #liveBeatDot2,
+      html.landscape-topbar-hidden #liveBeatDot3,
+      html.landscape-topbar-hidden #liveBeatDot4 {
+        height: 30px !important;
+      }
+      #liveBlinkerDock > div:nth-child(4) {
+        flex-shrink: 0;
       }
       #liveBlinkToggleBtn {
-        padding-top: 7px !important;
-        padding-bottom: 7px !important;
+        padding-top: 6px !important;
+        padding-bottom: 6px !important;
+        transition: padding 0.2s ease;
       }
+      html.landscape-topbar-hidden #liveBlinkToggleBtn {
+        padding-top: 9px !important;
+        padding-bottom: 9px !important;
+      }
+      /* Critical Safari Grid Override: override Tailwind h-[104px] min-h-[104px] so Row B dynamically absorbs exact remaining height! */
       #liveDockRowB {
-        flex: 1 1 56px;
-        min-height: 50px;
-        max-height: 92px;
+        flex: 1 1 0% !important;
+        min-height: 42px !important;
+        max-height: none !important;
+        grid-template-rows: minmax(0, 1fr) !important;
       }
       #liveDockRowB > button {
         height: 100% !important;
-        min-height: 50px !important;
+        min-height: 0 !important;
+        max-height: 100% !important;
       }
+      #liveBlinkerDock > div:last-child {
+        flex-shrink: 0;
+        padding-top: 1px !important;
+      }
+
+      /* Harmonize #setlistHeaderCard inside #liveScrollPane's outer frame */
       #setlistHeaderCard {
         order: 0 !important;
         padding: 8px 10px !important;
+        border-width: 1px !important;
+        border-color: rgba(56, 189, 248, 0.32) !important;
+        background: #111c33 !important;
+        flex-shrink: 0;
       }
       #activeSetlistTriggerBtn {
         padding-top: 6px !important;
@@ -545,11 +638,12 @@
       #practiceSplitWrapper.is-practice-active {
         display: grid !important;
         grid-template-columns: minmax(260px, 48fr) minmax(270px, 52fr);
-        grid-template-rows: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) !important;
         gap: 10px;
-        flex: 1 1 0%;
-        min-height: 0;
-        overflow: hidden;
+        flex: 1 1 0% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
       }
       #practiceSplitWrapper.is-practice-active > #practiceLeftCol {
         display: flex !important;
@@ -559,7 +653,7 @@
         min-height: 0;
         height: 100%;
         overflow-y: auto;
-        padding-bottom: 8px;
+        padding-bottom: 4px;
       }
       #practiceSplitWrapper.is-practice-active > #sharedPadSection:not(.hidden) {
         display: flex !important;
@@ -569,28 +663,30 @@
         grid-row: 1;
         min-height: 0;
         height: 100%;
-        overflow-y: auto;
+        overflow: hidden;
         gap: 6px !important;
-        padding-bottom: 6px;
+        padding-bottom: 2px;
       }
       #practiceSplitWrapper.is-practice-active > #sharedPadSection > * + * {
         margin-top: 0 !important;
       }
       #practiceSplitWrapper.is-practice-active #tapPad {
-        flex: 1 1 108px;
+        flex: 1 1 0% !important;
         height: auto !important;
-        min-height: 104px !important;
-        max-height: 155px !important;
-        padding-top: 8px !important;
-        padding-bottom: 8px !important;
+        min-height: 84px !important;
+        max-height: none !important;
+        padding-top: 6px !important;
+        padding-bottom: 6px !important;
       }
       #practiceSplitWrapper.is-practice-active #statusBanner {
-        height: 34px !important;
-        min-height: 34px !important;
-        max-height: 34px !important;
+        height: 32px !important;
+        min-height: 32px !important;
+        max-height: 32px !important;
+        flex-shrink: 0;
       }
       #practiceSplitWrapper.is-practice-active #metroControlsCard {
-        padding: 8px 10px !important;
+        padding: 7px 10px !important;
+        flex-shrink: 0;
       }
       html.landscape-swap-panes #practiceSplitWrapper.is-practice-active > #practiceLeftCol {
         grid-column: 2;
@@ -607,10 +703,10 @@
         grid-column: 1 / -1 !important;
       }
 
-      /* Special Tab 8 (🎵 曲出し) Landscape Layout: Left = Header + Tap Pad (Fixed) | Right = Matched DB Songs (Scrollable!) */
+      /* Special Tab 8 (🎵 曲出し) Landscape Layout: Left = Header + Tap Pad (Fixed) | Right = Matched DB Songs (Full-Fit Frame!) */
       #appRoot[data-active-tab="8"] #practiceSplitWrapper.is-practice-active {
-        grid-template-columns: minmax(265px, 46fr) minmax(275px, 54fr);
-        grid-template-rows: auto minmax(0, 1fr);
+        grid-template-columns: minmax(265px, 47fr) minmax(275px, 53fr);
+        grid-template-rows: auto minmax(0, 1fr) !important;
         gap: 6px 10px;
       }
       #appRoot[data-active-tab="8"] #practiceSplitWrapper.is-practice-active > #practiceLeftCol {
@@ -631,18 +727,14 @@
         grid-row: 2;
         height: 100%;
       }
-      #appRoot[data-active-tab="8"] #practiceSplitWrapper.is-practice-active #tapPad {
-        min-height: 86px !important;
-        max-height: 126px !important;
-      }
       #appRoot[data-active-tab="8"] #songFinderResultBox {
         display: flex !important;
         flex-direction: column;
         grid-column: 2;
         grid-row: 1 / span 2;
-        height: 100%;
-        min-height: 0;
-        overflow: hidden;
+        height: 100% !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
         margin: 0 !important;
       }
       #appRoot[data-active-tab="8"] #sfMatchedSongsList {
@@ -663,11 +755,12 @@
       #tab6Content:not(.hidden) {
         display: grid !important;
         grid-template-columns: 1fr 1fr;
-        grid-template-rows: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) !important;
         gap: 10px !important;
-        flex: 1 1 0%;
-        min-height: 0;
-        overflow: hidden;
+        flex: 1 1 0% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
         margin-top: 0 !important;
       }
       #tab6Content:not(.hidden) > #tab6LeftPane {
@@ -677,7 +770,7 @@
         height: 100%;
         min-height: 0;
         overflow-y: auto;
-        padding-bottom: 16px;
+        padding-bottom: 12px;
       }
       #tab6Content:not(.hidden) > #tab6RightPane {
         display: flex !important;
@@ -699,7 +792,7 @@
         min-height: 0;
       }
 
-      /* 6. SCREENSHOT 3 (#mediaViewerModal) & ALL MODALS: FULL-WIDTH LANDSCAPE STRETCH! */
+      /* 6. MODALS & KARTE VIEWER: FULL-WIDTH LANDSCAPE STRETCH */
       .safe-modal-pad,
       html.ios-standalone .safe-modal-pad {
         padding-top: max(calc(env(safe-area-inset-top, 0px) + 8px), 8px) !important;
@@ -759,7 +852,7 @@
           <div id="headerTitleBlock">
             <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5">
               <span class="header-app-name-text">Stick Count Pro</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v5.7</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v5.8</span>
             </h1>
             <p class="header-app-sub-text text-[11px] text-slate-400 font-medium">Precision Drum Tempo &amp; Live System</p>
           </div>
@@ -1530,7 +1623,7 @@
             <button onclick="openCurrentLiveSongInPractice()" class="edit-only-el hidden px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 font-bold">
               🎯 練習
             </button>
-            <button type="button" onclick="scrollStageTop()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-extrabold" title="一番上のメニュー・セットリスト選択へ戻る">
+            <button type="button" id="stageTopOrMenuBtn" onclick="scrollStageTop()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-extrabold transition" title="一番上のメニュー・セットリスト選択へ戻る">
               ⬆️ 上へ
             </button>
           </div>
@@ -5090,7 +5183,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v5.7.html';
+      const fileName = customFilename || 'StickCountPro_v5.8.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -7194,7 +7287,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${setlistName}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v5.7 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v5.8 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -9498,12 +9591,126 @@
 
 
     /* ==========================================================================
-       17. v5.7 LANDSCAPE 2-SCREEN COCKPIT & FULL-WIDE KARTE VIEWER CONTROLLER
+       17. v5.8 LANDSCAPE SWIPE-HIDE TOPBAR & EXACT 2-SCREEN FULL-FIT CONTROLLER
        ========================================================================== */
+    let isLandscapeTopBarHidden = false;
+
+    function isLandscapeCockpitActive() {
+      return !!(window.matchMedia && window.matchMedia('(orientation: landscape) and (min-width: 560px)').matches);
+    }
+
+    function syncStageTopOrMenuBtnUI() {
+      const btn = document.getElementById('stageTopOrMenuBtn');
+      if (!btn) return;
+      if (isLandscapeCockpitActive() && isLandscapeTopBarHidden) {
+        btn.textContent = '▼ メニュー';
+        btn.className = 'px-2 py-1 rounded-lg bg-cyan-950/90 hover:bg-cyan-900 text-cyan-300 border border-cyan-500/50 font-extrabold transition shadow-sm';
+        btn.title = '隠れている一番上のメニューバーを再表示する';
+      } else {
+        btn.textContent = '⬆️ 上へ';
+        btn.className = 'px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-extrabold transition';
+        btn.title = '一番上のメニュー・セットリスト選択へ戻る';
+      }
+    }
+
+    function setLandscapeTopBarHidden(hide, showHintToast = false) {
+      isLandscapeTopBarHidden = !!hide;
+      document.documentElement.classList.toggle('landscape-topbar-hidden', isLandscapeTopBarHidden);
+      syncStageTopOrMenuBtnUI();
+      if (showHintToast && isLandscapeCockpitActive()) {
+        const toast = document.getElementById('appToastBanner');
+        if (toast) {
+          toast.textContent = isLandscapeTopBarHidden
+            ? '🔼 上メニューを隠して全画面フィット！（左画面を下になぞるか「▼メニュー」で再表示）'
+            : '🔽 上メニューを再表示しました';
+          toast.classList.remove('hidden');
+          if (toastTimerId) clearTimeout(toastTimerId);
+          toastTimerId = setTimeout(() => toast.classList.add('hidden'), 1500);
+        }
+      }
+    }
+
     function scrollStageTop() {
+      if (isLandscapeCockpitActive() && isLandscapeTopBarHidden) {
+        setLandscapeTopBarHidden(false, false);
+      }
       const sp = document.getElementById('liveScrollPane');
       if (sp) sp.scrollTo({ top: 0, behavior: 'smooth' });
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Attach smooth vertical swipe gesture on Left Screen (#liveFixedPane & Practice fixed pane + #topFixedBar)
+    function attachLandscapeSwipeHideGesture(el, options = {}) {
+      if (!el || el._v58SwipeBound) return;
+      el._v58SwipeBound = true;
+
+      let startX = 0;
+      let startY = 0;
+      let tracking = false;
+      let gestureTriggered = false;
+      let suppressClickUntil = 0;
+
+      // Prevent accidental button click right after a vertical swipe gesture
+      el.addEventListener('click', (ev) => {
+        if (performance.now() < suppressClickUntil) {
+          ev.preventDefault();
+          ev.stopPropagation();
+        }
+      }, true);
+
+      el.addEventListener('touchstart', (ev) => {
+        if (!isLandscapeCockpitActive()) {
+          tracking = false;
+          return;
+        }
+        if (ev.touches.length !== 1) {
+          tracking = false;
+          return;
+        }
+        const tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') {
+          tracking = false;
+          return;
+        }
+        // In Practice TapPad, don't hijack drum 4-count taps unless swiping outside #tapPad
+        if (options.skipTapPad && ev.target && ev.target.closest('#tapPad')) {
+          tracking = false;
+          return;
+        }
+        startX = ev.touches[0].clientX;
+        startY = ev.touches[0].clientY;
+        tracking = true;
+        gestureTriggered = false;
+      }, { passive: true });
+
+      el.addEventListener('touchmove', (ev) => {
+        if (!tracking || !isLandscapeCockpitActive() || ev.touches.length !== 1) return;
+        const dx = ev.touches[0].clientX - startX;
+        const dy = ev.touches[0].clientY - startY;
+
+        // Require clear vertical finger stroke
+        if (Math.abs(dy) > 15 && Math.abs(dy) > Math.abs(dx) * 1.2) {
+          // If pane itself is scrollable and scrolled down, allow normal scrolling first
+          if (!options.alwaysIntercept && el.scrollHeight > el.clientHeight + 6) {
+            if (dy < 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 4) return;
+            if (dy > 0 && el.scrollTop > 4) return;
+          }
+          if (ev.cancelable) ev.preventDefault();
+          if (!gestureTriggered) {
+            gestureTriggered = true;
+            suppressClickUntil = performance.now() + 340;
+            if (dy < -15 && !isLandscapeTopBarHidden) {
+              setLandscapeTopBarHidden(true, true);
+            } else if (dy > 15 && isLandscapeTopBarHidden) {
+              setLandscapeTopBarHidden(false, false);
+            }
+          }
+        }
+      }, { passive: false });
+
+      el.addEventListener('touchend', () => {
+        tracking = false;
+      }, { passive: true });
     }
 
     function applyLandscapePaneOrderUI() {
@@ -9541,6 +9748,7 @@
         const isWideReport = (tabNum === 3 && typeof testFinished !== 'undefined' && testFinished);
         pracWrap.classList.toggle('is-test-report-wide', isWideReport);
       }
+      syncStageTopOrMenuBtnUI();
     }
 
     const _origSwitchTabV56 = switchTab;
@@ -9589,6 +9797,7 @@
       syncMediaViewerLayoutBtn();
     };
 
+    window.addEventListener('resize', syncStageTopOrMenuBtnUI);
     window.addEventListener('orientationchange', () => {
       setTimeout(() => {
         syncStickyHeaderOffset();
@@ -9599,6 +9808,10 @@
     window.addEventListener('DOMContentLoaded', () => {
       applyLandscapePaneOrderUI();
       syncLandscapeWrapperStates();
+      attachLandscapeSwipeHideGesture(document.getElementById('liveFixedPane'), { alwaysIntercept: true });
+      attachLandscapeSwipeHideGesture(document.getElementById('topFixedBar'), { alwaysIntercept: true });
+      attachLandscapeSwipeHideGesture(document.getElementById('practiceLeftCol'), { skipTapPad: true });
+      attachLandscapeSwipeHideGesture(document.getElementById('sharedPadSection'), { skipTapPad: true });
     });
 
   </script>
