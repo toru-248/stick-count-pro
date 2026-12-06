@@ -269,6 +269,470 @@
     .listening-pulse {
       animation: shazamPulseRing 1.25s infinite;
     }
+
+    /* ==========================================================================
+       v5.7 PORTRAIT PRESERVATION & PRO LANDSCAPE 2-SCREEN COCKPIT LAYOUT
+       ========================================================================== */
+    .portrait-contents {
+      display: contents;
+    }
+    main#tab4Content:not(.hidden) {
+      display: flex;
+      flex-direction: column;
+      gap: 0.625rem;
+    }
+    main#tab4Content:not(.hidden) > #liveScrollPane > #setlistHeaderCard {
+      order: 1;
+      margin-top: 0 !important;
+    }
+    main#tab4Content:not(.hidden) > #liveFixedPane > #liveBlinkerDock {
+      order: 2;
+      margin-top: 0 !important;
+    }
+    main#tab4Content:not(.hidden) > #liveScrollPane > #liveEditToolsGroup > * {
+      order: 3;
+      margin-top: 0 !important;
+    }
+    main#tab4Content:not(.hidden) > #liveScrollPane > #liveEditToolsGroup > #setlistSongsContainer {
+      order: 4;
+      margin-top: 0 !important;
+    }
+
+    /* ---------- iPhone / iPad LANDSCAPE COCKPIT MODE ---------- */
+    @media (orientation: landscape) and (min-width: 560px) {
+      /* 1. Eliminate top portrait dead-space & honor side notch / Dynamic Island safe areas */
+      .ios-top-safe-mask,
+      html.ios-standalone .ios-top-safe-mask {
+        height: env(safe-area-inset-top, 0px) !important;
+      }
+      #appRoot {
+        max-width: 100% !important;
+        width: 100% !important;
+        height: 100dvh !important;
+        min-height: 100dvh !important;
+        max-height: 100dvh !important;
+        overflow: hidden !important;
+        padding-top: max(calc(env(safe-area-inset-top, 0px) + 5px), 6px) !important;
+        padding-bottom: max(calc(env(safe-area-inset-bottom, 0px) + 5px), 6px) !important;
+        padding-left: max(calc(env(safe-area-inset-left, 0px) + 12px), 14px) !important;
+        padding-right: max(calc(env(safe-area-inset-right, 0px) + 12px), 14px) !important;
+      }
+      #topFixedBar,
+      html.ios-standalone #topFixedBar {
+        position: relative !important;
+        top: auto !important;
+        padding-top: 0 !important;
+        padding-bottom: 6px !important;
+        flex-shrink: 0;
+      }
+
+      /* 2. Condense Header + 2-Row Main Panel into 1 Slim Horizontal Cockpit Bar */
+      #landscapeTopRow {
+        display: flex !important;
+        align-items: center;
+        gap: 6px;
+        background: #0e172a;
+        border: 1px solid rgba(56, 189, 248, 0.25);
+        border-radius: 14px;
+        padding: 4px 8px;
+        box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.45);
+        overflow-x: auto;
+      }
+      #appHeaderCard {
+        display: contents !important;
+      }
+      #headerBrandCluster {
+        order: 1;
+        flex-shrink: 0;
+        gap: 6px !important;
+        padding-right: 4px;
+        border-right: 1px solid rgba(148, 163, 184, 0.2);
+      }
+      #headerAppIconImg {
+        width: 28px !important;
+        height: 28px !important;
+        border-radius: 8px !important;
+      }
+      .header-app-name-text,
+      .header-app-sub-text {
+        display: none !important;
+      }
+      @media (min-width: 880px) {
+        .header-app-name-text {
+          display: inline !important;
+          font-size: 13px !important;
+        }
+      }
+      #mainControlPanel {
+        order: 2;
+        flex: 1;
+        min-width: 0;
+        display: flex !important;
+        align-items: center;
+        gap: 4px !important;
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      #mainControlPanel > * + * {
+        margin-top: 0 !important;
+      }
+      #mainNavRow1 {
+        display: flex !important;
+        align-items: center;
+        gap: 4px !important;
+        flex: 1.1;
+      }
+      #mainNavRow2 {
+        display: flex !important;
+        align-items: center;
+        gap: 4px !important;
+        flex: 1.3;
+        margin-top: 0 !important;
+        padding-left: 5px;
+        border-left: 1px solid rgba(148, 163, 184, 0.2);
+      }
+      #mainNavRow1 > button,
+      #mainNavRow2 > button,
+      #mainNavRow2 > label {
+        flex: 1 1 auto;
+        padding: 5px 6px !important;
+        font-size: 11px !important;
+        line-height: 1.15 !important;
+        border-radius: 9px !important;
+        text-align: center;
+        justify-content: center;
+      }
+      #headerActionsCluster {
+        order: 3;
+        flex-shrink: 0;
+        gap: 4px !important;
+        padding-left: 5px;
+        border-left: 1px solid rgba(148, 163, 184, 0.2);
+      }
+      .landscape-only-inline:not(.force-hide) {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+      }
+      #masterAudioBtn {
+        padding: 4px 8px !important;
+        font-size: 11px !important;
+      }
+      #headerSettingsBtn {
+        width: 30px !important;
+        height: 30px !important;
+        border-radius: 9px !important;
+        font-size: 13px !important;
+      }
+      #practiceSubBar:not(.hidden) {
+        margin-top: 4px !important;
+        padding: 3px 5px !important;
+      }
+      #practiceSubBar > button {
+        padding-top: 4px !important;
+        padding-bottom: 4px !important;
+      }
+
+      /* 3. LIVE & EDIT 2-SCREEN SPLIT: Left Fixed Blinker Dock | Right Scrollable Setlist */
+      main#tab4Content:not(.hidden) {
+        display: grid !important;
+        grid-template-columns: minmax(265px, 47fr) minmax(275px, 53fr);
+        grid-template-rows: minmax(0, 1fr);
+        gap: 10px !important;
+        flex: 1 1 0%;
+        min-height: 0;
+        overflow: hidden;
+        margin: 0 !important;
+      }
+      main#tab4Content:not(.hidden) > #liveFixedPane {
+        display: flex !important;
+        flex-direction: column;
+        grid-column: 1;
+        grid-row: 1;
+        height: 100%;
+        min-height: 0;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      main#tab4Content:not(.hidden) > #liveScrollPane {
+        display: flex !important;
+        flex-direction: column;
+        gap: 8px;
+        grid-column: 2;
+        grid-row: 1;
+        height: 100%;
+        min-height: 0;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-right: 2px;
+        padding-bottom: 18px;
+      }
+      main#tab4Content:not(.hidden) #liveEditToolsGroup {
+        display: flex !important;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      /* Left/Right Swap Option for Drum Stand Placement */
+      html.landscape-swap-panes main#tab4Content:not(.hidden) {
+        grid-template-columns: minmax(275px, 53fr) minmax(265px, 47fr);
+      }
+      html.landscape-swap-panes main#tab4Content:not(.hidden) > #liveScrollPane {
+        grid-column: 1;
+      }
+      html.landscape-swap-panes main#tab4Content:not(.hidden) > #liveFixedPane {
+        grid-column: 2;
+      }
+
+      /* Auto-fit #liveBlinkerDock cleanly inside the Fixed Pane height without clipping! */
+      #liveBlinkerDock,
+      html.ios-standalone #liveBlinkerDock {
+        position: relative !important;
+        top: auto !important;
+        order: 0 !important;
+        flex: 1 1 auto;
+        display: flex !important;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 9px 11px !important;
+        gap: 5px !important;
+        margin: 0 !important;
+      }
+      #liveBlinkerDock > * + * {
+        margin-top: 0 !important;
+      }
+      #liveBlinkerDock > div:first-child {
+        min-height: 26px !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+      }
+      #liveBlinkerDock > div:nth-child(2) {
+        min-height: 30px !important;
+        padding-top: 4px !important;
+      }
+      #liveBeatDot1, #liveBeatDot2, #liveBeatDot3, #liveBeatDot4 {
+        height: 26px !important;
+      }
+      #liveBlinkToggleBtn {
+        padding-top: 7px !important;
+        padding-bottom: 7px !important;
+      }
+      #liveDockRowB {
+        flex: 1 1 56px;
+        min-height: 50px;
+        max-height: 92px;
+      }
+      #liveDockRowB > button {
+        height: 100% !important;
+        min-height: 50px !important;
+      }
+      #setlistHeaderCard {
+        order: 0 !important;
+        padding: 8px 10px !important;
+      }
+      #activeSetlistTriggerBtn {
+        padding-top: 6px !important;
+        padding-bottom: 6px !important;
+      }
+      .live-song-scroll-target {
+        scroll-margin-top: 8px !important;
+      }
+
+      /* 4. PRACTICE & COUNT-TO-SONG (🎵 曲出し) 2-SCREEN LANDSCAPE SPLIT */
+      #practiceSplitWrapper.is-practice-active {
+        display: grid !important;
+        grid-template-columns: minmax(260px, 48fr) minmax(270px, 52fr);
+        grid-template-rows: minmax(0, 1fr);
+        gap: 10px;
+        flex: 1 1 0%;
+        min-height: 0;
+        overflow: hidden;
+      }
+      #practiceSplitWrapper.is-practice-active > #practiceLeftCol {
+        display: flex !important;
+        flex-direction: column;
+        grid-column: 1;
+        grid-row: 1;
+        min-height: 0;
+        height: 100%;
+        overflow-y: auto;
+        padding-bottom: 8px;
+      }
+      #practiceSplitWrapper.is-practice-active > #sharedPadSection:not(.hidden) {
+        display: flex !important;
+        flex-direction: column;
+        justify-content: space-between;
+        grid-column: 2;
+        grid-row: 1;
+        min-height: 0;
+        height: 100%;
+        overflow-y: auto;
+        gap: 6px !important;
+        padding-bottom: 6px;
+      }
+      #practiceSplitWrapper.is-practice-active > #sharedPadSection > * + * {
+        margin-top: 0 !important;
+      }
+      #practiceSplitWrapper.is-practice-active #tapPad {
+        flex: 1 1 108px;
+        height: auto !important;
+        min-height: 104px !important;
+        max-height: 155px !important;
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+      }
+      #practiceSplitWrapper.is-practice-active #statusBanner {
+        height: 34px !important;
+        min-height: 34px !important;
+        max-height: 34px !important;
+      }
+      #practiceSplitWrapper.is-practice-active #metroControlsCard {
+        padding: 8px 10px !important;
+      }
+      html.landscape-swap-panes #practiceSplitWrapper.is-practice-active > #practiceLeftCol {
+        grid-column: 2;
+      }
+      html.landscape-swap-panes #practiceSplitWrapper.is-practice-active > #sharedPadSection:not(.hidden) {
+        grid-column: 1;
+      }
+
+      /* Full-wide Test Scorecard when Test Drill finishes */
+      #practiceSplitWrapper.is-practice-active.is-test-report-wide {
+        grid-template-columns: 1fr !important;
+      }
+      #practiceSplitWrapper.is-practice-active.is-test-report-wide > #practiceLeftCol {
+        grid-column: 1 / -1 !important;
+      }
+
+      /* Special Tab 8 (🎵 曲出し) Landscape Layout: Left = Header + Tap Pad (Fixed) | Right = Matched DB Songs (Scrollable!) */
+      #appRoot[data-active-tab="8"] #practiceSplitWrapper.is-practice-active {
+        grid-template-columns: minmax(265px, 46fr) minmax(275px, 54fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        gap: 6px 10px;
+      }
+      #appRoot[data-active-tab="8"] #practiceSplitWrapper.is-practice-active > #practiceLeftCol {
+        grid-column: 1;
+        grid-row: 1;
+        height: auto;
+        overflow: visible;
+        padding-bottom: 0;
+      }
+      #appRoot[data-active-tab="8"] #tab8Content {
+        margin-bottom: 0 !important;
+      }
+      #appRoot[data-active-tab="8"] #tab8Content > .navy-card {
+        padding: 8px 10px !important;
+      }
+      #appRoot[data-active-tab="8"] #practiceSplitWrapper.is-practice-active > #sharedPadSection:not(.hidden) {
+        grid-column: 1;
+        grid-row: 2;
+        height: 100%;
+      }
+      #appRoot[data-active-tab="8"] #practiceSplitWrapper.is-practice-active #tapPad {
+        min-height: 86px !important;
+        max-height: 126px !important;
+      }
+      #appRoot[data-active-tab="8"] #songFinderResultBox {
+        display: flex !important;
+        flex-direction: column;
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+        margin: 0 !important;
+      }
+      #appRoot[data-active-tab="8"] #sfMatchedSongsList {
+        max-height: none !important;
+        flex: 1 1 0%;
+        min-height: 0;
+        overflow-y: auto;
+      }
+      html.landscape-swap-panes #appRoot[data-active-tab="8"] #practiceSplitWrapper.is-practice-active > #practiceLeftCol,
+      html.landscape-swap-panes #appRoot[data-active-tab="8"] #practiceSplitWrapper.is-practice-active > #sharedPadSection:not(.hidden) {
+        grid-column: 2;
+      }
+      html.landscape-swap-panes #appRoot[data-active-tab="8"] #songFinderResultBox {
+        grid-column: 1;
+      }
+
+      /* 5. TAB 6 (➕ 曲追加) 2-SCREEN LANDSCAPE SPLIT */
+      #tab6Content:not(.hidden) {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: minmax(0, 1fr);
+        gap: 10px !important;
+        flex: 1 1 0%;
+        min-height: 0;
+        overflow: hidden;
+        margin-top: 0 !important;
+      }
+      #tab6Content:not(.hidden) > #tab6LeftPane {
+        display: flex !important;
+        flex-direction: column;
+        gap: 10px;
+        height: 100%;
+        min-height: 0;
+        overflow-y: auto;
+        padding-bottom: 16px;
+      }
+      #tab6Content:not(.hidden) > #tab6RightPane {
+        display: flex !important;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+        margin-top: 0 !important;
+      }
+      #tab6Content:not(.hidden) > #tab6RightPane > .navy-card {
+        flex: 1 1 0%;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      #tab6Content:not(.hidden) #quickAddDbListContainer {
+        max-height: none !important;
+        flex: 1 1 0%;
+        min-height: 0;
+      }
+
+      /* 6. SCREENSHOT 3 (#mediaViewerModal) & ALL MODALS: FULL-WIDTH LANDSCAPE STRETCH! */
+      .safe-modal-pad,
+      html.ios-standalone .safe-modal-pad {
+        padding-top: max(calc(env(safe-area-inset-top, 0px) + 8px), 8px) !important;
+        padding-bottom: max(calc(env(safe-area-inset-bottom, 0px) + 8px), 8px) !important;
+        padding-left: max(calc(env(safe-area-inset-left, 0px) + 14px), 16px) !important;
+        padding-right: max(calc(env(safe-area-inset-right, 0px) + 14px), 16px) !important;
+      }
+      .safe-modal-card {
+        max-height: calc(100dvh - 18px) !important;
+        max-width: min(880px, 100%) !important;
+        width: 100% !important;
+      }
+      #mediaViewerInner {
+        max-width: 100% !important;
+        width: 100% !important;
+      }
+      #mediaViewerBottomBar {
+        display: none !important;
+      }
+      #mediaViewerBody.landscape-two-col {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        align-items: start;
+      }
+      #mediaViewerBody.landscape-two-col > * {
+        margin-top: 0 !important;
+      }
+      .safe-toast-pos {
+        top: max(calc(env(safe-area-inset-top, 0px) + 10px), 12px) !important;
+      }
+    }
+
   </style>
   <script>
     if (window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)) {
@@ -283,54 +747,61 @@
   <!-- Mobile App Wrapper (Max Width 480px) -->
   <div id="appRoot" class="w-full max-w-[480px] min-h-screen shrink-0 flex flex-col px-3 pt-0 pb-12 relative">
 
-    <!-- Sticky Safe-Area Top Header & Navigation Wrapper (v4.3) -->
+    <!-- Sticky Safe-Area Top Header & Navigation Wrapper (v5.7 Portrait + Landscape Cockpit) -->
     <div id="topFixedBar" class="safe-top-pad">
-    <!-- ================= HEADER CARD ================= -->
-    <header class="navy-card rounded-2xl p-3 mb-2 flex items-center justify-between">
-      <!-- App Title & Icon -->
-      <div class="flex items-center gap-2.5">
-        <img id="headerAppIconImg" src="" alt="Stick Count Pro Icon" class="w-11 h-11 rounded-xl shadow-lg shadow-cyan-500/30 border border-cyan-500/40 object-cover shrink-0">
-        <div>
-          <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5">
-            Stick Count Pro
-            <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v5.6</span>
-          </h1>
-          <p class="text-[11px] text-slate-400 font-medium">Precision Drum Tempo &amp; Live System</p>
-        </div>
-      </div>
-
-      <!-- Action Buttons Right -->
-      <div class="flex items-center gap-1.5 shrink-0">
-        <!-- Master Mute Toggle Pill -->
-        <button id="masterAudioBtn" onclick="toggleMasterAudio()" class="px-2.5 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1 whitespace-nowrap shrink-0 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 glow-emerald">
-          <span id="masterAudioIcon">🔊</span>
-          <span id="masterAudioText">音ON</span>
-        </button>
-
-        <!-- Settings Button (Enlarged Hit Area & Lowered Safe Position) -->
-        <button type="button" onclick="openModal('settingsModal')" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-600 flex items-center justify-center text-base shadow-sm active:bg-slate-700 transition shrink-0" title="設定">
-          ⚙️
-        </button>
-      </div>
-    </header>
-
-    <!-- ================= STREAMLINED 2-ROW MAIN PANEL + 1-TAP DIRECT ACTIONS (v5.6) ================= -->
     <input type="file" id="directCameraCaptureInput" accept="image/*" capture="environment" onchange="handleDirectCameraCapture(event)" class="hidden">
-    <nav id="mainControlPanel" class="p-1.5 rounded-2xl navy-card space-y-1.5 border border-cyan-500/25">
-      <!-- Row 1: 3 Primary Views (LIVE / セトリ編集 / カウント練習) -->
-      <div class="grid grid-cols-3 gap-1.5">
-        <button type="button" id="tabBtn5" onclick="switchTab(5)" class="py-2 px-1.5 text-xs font-extrabold rounded-xl transition text-white bg-cyan-600 border border-cyan-400/60 shadow-md whitespace-nowrap">🎸 LIVE</button>
-        <button type="button" id="tabBtn4" onclick="switchTab(4)" class="py-2 px-1.5 text-xs font-extrabold rounded-xl transition text-slate-300 bg-slate-900/75 hover:text-white border border-slate-800 whitespace-nowrap">✏️ セトリ編集</button>
-        <button type="button" id="mainBtnPractice" onclick="openPracticeGroup()" class="py-2 px-1.5 text-xs font-extrabold rounded-xl transition text-slate-300 bg-slate-900/75 hover:text-white border border-slate-800 whitespace-nowrap">🥁 カウント練習</button>
-      </div>
-      <!-- Row 2: 4 One-Tap Direct Tools (カメラ取込 / 曲出し / 曲追加 / 曲DB) -->
-      <div class="grid grid-cols-4 gap-1">
-        <label for="directCameraCaptureInput" id="quickBtnCamera" class="cursor-pointer py-1.5 px-1 text-[11px] font-extrabold rounded-xl transition text-cyan-200 bg-cyan-950/55 hover:bg-cyan-900/65 active:scale-95 border border-cyan-500/35 text-center whitespace-nowrap flex items-center justify-center gap-0.5 shadow-sm">📸 カメラ取込</label>
-        <button type="button" id="quickBtnSongFinder" onclick="switchTab(8)" class="py-1.5 px-1 text-[11px] font-extrabold rounded-xl transition text-fuchsia-200 bg-fuchsia-950/45 hover:bg-fuchsia-900/60 active:scale-95 border border-fuchsia-500/35 whitespace-nowrap">🎵 曲出し</button>
-        <button type="button" id="tabBtn6" onclick="switchTab(6)" class="py-1.5 px-1 text-[11px] font-extrabold rounded-xl transition text-slate-300 bg-slate-900/70 hover:text-white border border-slate-800 whitespace-nowrap">➕ 曲追加</button>
-        <button type="button" id="quickBtnVault" onclick="openMasterVaultModal()" class="py-1.5 px-1 text-[11px] font-extrabold rounded-xl transition text-indigo-200 bg-indigo-950/45 hover:bg-indigo-900/60 border border-indigo-500/35 whitespace-nowrap">🗂️ 曲DB</button>
-      </div>
-    </nav>
+    <div id="landscapeTopRow" class="portrait-contents">
+      <!-- ================= HEADER CARD ================= -->
+      <header id="appHeaderCard" class="navy-card rounded-2xl p-3 mb-2 flex items-center justify-between">
+        <!-- App Title & Icon -->
+        <div id="headerBrandCluster" class="flex items-center gap-2.5">
+          <img id="headerAppIconImg" src="" alt="Stick Count Pro Icon" class="w-11 h-11 rounded-xl shadow-lg shadow-cyan-500/30 border border-cyan-500/40 object-cover shrink-0">
+          <div id="headerTitleBlock">
+            <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5">
+              <span class="header-app-name-text">Stick Count Pro</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v5.7</span>
+            </h1>
+            <p class="header-app-sub-text text-[11px] text-slate-400 font-medium">Precision Drum Tempo &amp; Live System</p>
+          </div>
+        </div>
+
+        <!-- Action Buttons Right -->
+        <div id="headerActionsCluster" class="flex items-center gap-1.5 shrink-0">
+          <!-- Landscape-only 1-Tap Left/Right Split Swap Button -->
+          <button type="button" id="landscapeSwapBtn" onclick="toggleLandscapePaneOrder()" class="landscape-only-inline hidden px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/40 text-[10px] font-extrabold whitespace-nowrap shrink-0 active:scale-95 transition" title="横向き時の固定画面とスクロール画面の左右を入れ替え">
+            ⇄ 左固定
+          </button>
+
+          <!-- Master Mute Toggle Pill -->
+          <button id="masterAudioBtn" onclick="toggleMasterAudio()" class="px-2.5 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1 whitespace-nowrap shrink-0 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 glow-emerald">
+            <span id="masterAudioIcon">🔊</span>
+            <span id="masterAudioText">音ON</span>
+          </button>
+
+          <!-- Settings Button -->
+          <button type="button" id="headerSettingsBtn" onclick="openModal('settingsModal')" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-600 flex items-center justify-center text-base shadow-sm active:bg-slate-700 transition shrink-0" title="設定">
+            ⚙️
+          </button>
+        </div>
+      </header>
+
+      <!-- ================= STREAMLINED 2-ROW MAIN PANEL + 1-TAP DIRECT ACTIONS (v5.7) ================= -->
+      <nav id="mainControlPanel" class="p-1.5 rounded-2xl navy-card space-y-1.5 border border-cyan-500/25">
+        <!-- Row 1: 3 Primary Views (LIVE / セトリ編集 / カウント練習) -->
+        <div id="mainNavRow1" class="grid grid-cols-3 gap-1.5">
+          <button type="button" id="tabBtn5" onclick="switchTab(5)" class="py-2 px-1.5 text-xs font-extrabold rounded-xl transition text-white bg-cyan-600 border border-cyan-400/60 shadow-md whitespace-nowrap">🎸 LIVE</button>
+          <button type="button" id="tabBtn4" onclick="switchTab(4)" class="py-2 px-1.5 text-xs font-extrabold rounded-xl transition text-slate-300 bg-slate-900/75 hover:text-white border border-slate-800 whitespace-nowrap">✏️ セトリ編集</button>
+          <button type="button" id="mainBtnPractice" onclick="openPracticeGroup()" class="py-2 px-1.5 text-xs font-extrabold rounded-xl transition text-slate-300 bg-slate-900/75 hover:text-white border border-slate-800 whitespace-nowrap">🥁 カウント練習</button>
+        </div>
+        <!-- Row 2: 4 One-Tap Direct Tools (カメラ取込 / 曲出し / 曲追加 / 曲DB) -->
+        <div id="mainNavRow2" class="grid grid-cols-4 gap-1">
+          <label for="directCameraCaptureInput" id="quickBtnCamera" class="cursor-pointer py-1.5 px-1 text-[11px] font-extrabold rounded-xl transition text-cyan-200 bg-cyan-950/55 hover:bg-cyan-900/65 active:scale-95 border border-cyan-500/35 text-center whitespace-nowrap flex items-center justify-center gap-0.5 shadow-sm">📸 カメラ取込</label>
+          <button type="button" id="quickBtnSongFinder" onclick="switchTab(8)" class="py-1.5 px-1 text-[11px] font-extrabold rounded-xl transition text-fuchsia-200 bg-fuchsia-950/45 hover:bg-fuchsia-900/60 active:scale-95 border border-fuchsia-500/35 whitespace-nowrap">🎵 曲出し</button>
+          <button type="button" id="tabBtn6" onclick="switchTab(6)" class="py-1.5 px-1 text-[11px] font-extrabold rounded-xl transition text-slate-300 bg-slate-900/70 hover:text-white border border-slate-800 whitespace-nowrap">➕ 曲追加</button>
+          <button type="button" id="quickBtnVault" onclick="openMasterVaultModal()" class="py-1.5 px-1 text-[11px] font-extrabold rounded-xl transition text-indigo-200 bg-indigo-950/45 hover:bg-indigo-900/60 border border-indigo-500/35 whitespace-nowrap">🗂️ 曲DB</button>
+        </div>
+      </nav>
+    </div>
 
     <!-- Practice Sub-Mode Bar (Visible ONLY inside カウント練習 / 曲出し modes: Tabs 1, 7, 2, 3, 8) -->
     <div id="practiceSubBar" class="hidden mt-1.5 p-1 rounded-xl navy-card-alt border border-cyan-500/30 grid grid-cols-5 gap-1">
@@ -342,6 +813,9 @@
     </div>
     </div>
 
+    <!-- v5.7 Landscape 2-Screen Practice & Song-Finder Split Wrapper -->
+    <div id="practiceSplitWrapper" class="portrait-contents">
+      <div id="practiceLeftCol" class="portrait-contents">
     <!-- ================= TAB 1: NORMAL PRACTICE ================= -->
     <section id="tab1Content" class="space-y-2.5 mb-2.5 hidden">
 
@@ -675,6 +1149,8 @@
       </div>
     </section>
 
+      </div>
+
     <!-- ================= SHARED TAP PAD & STICK ENGINE (VISIBLE IN TABS 1, 2, 3, 7) ================= -->
     <section id="sharedPadSection" class="space-y-2.5 hidden">
       <!-- 4-Dot Beat LED Visual Indicator -->
@@ -723,20 +1199,6 @@
           <p id="padResultDiff" class="text-xs font-bold text-emerald-400 leading-snug">+0.2 BPM 誤差</p>
         </div>
       </div>
-
-      <!-- TAB 8: Instant Matched DB Songs Output Box (Zero-scroll immediate reveal!) -->
-      <div id="songFinderResultBox" class="hidden navy-card rounded-2xl p-3 space-y-2 border-2 border-fuchsia-500/45 bg-gradient-to-b from-slate-900 to-navy-950 shadow-xl">
-        <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-1.5">
-          <span id="sfResultHeading" class="text-xs font-black text-fuchsia-300 truncate">🎵 カウントBPMに合うデータベース曲</span>
-          <span id="sfResultCountBadge" class="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-500/40 shrink-0">0曲</span>
-        </div>
-        <div id="sfPromptJudgeBanner" class="hidden rounded-xl p-2 text-xs font-bold leading-snug"></div>
-        <div id="sfMatchedSongsList" class="space-y-1.5 max-h-[290px] overflow-y-auto pr-0.5"></div>
-        <div class="text-[10px] text-slate-400 text-center font-bold pt-0.5">
-          💡 そのまま次の曲を頭に描いて 1-2-3-4 と叩くと連続で曲出しできます！
-        </div>
-      </div>
-
       <!-- Quick Stick Mic Bar (Direct access & live sensitivity meter) -->
       <div class="navy-card rounded-xl px-3 py-2 space-y-1.5">
         <div class="flex items-center justify-between gap-2 text-xs">
@@ -784,8 +1246,29 @@
       </div>
     </section>
 
+      <!-- TAB 8: Instant Matched DB Songs Output Box (Right Scrollable Pane in Landscape!) -->
+      <div id="songFinderResultBox" class="hidden navy-card rounded-2xl p-3 space-y-2 border-2 border-fuchsia-500/45 bg-gradient-to-b from-slate-900 to-navy-950 shadow-xl">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-1.5 shrink-0">
+          <span id="sfResultHeading" class="text-xs font-black text-fuchsia-300 truncate">🎵 カウントBPMに合うデータベース曲</span>
+          <span id="sfResultCountBadge" class="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-500/40 shrink-0">待機中</span>
+        </div>
+        <div id="sfPromptJudgeBanner" class="hidden rounded-xl p-2 text-xs font-bold leading-snug shrink-0"></div>
+        <div id="sfMatchedSongsList" class="space-y-1.5 max-h-[290px] overflow-y-auto pr-0.5 flex-1 min-h-0">
+          <div class="py-6 px-3 text-center text-xs text-slate-300 space-y-1.5 bg-slate-950/60 rounded-xl border border-slate-800/80">
+            <div class="text-xl">🥢 ➔ 🎵</div>
+            <div class="font-extrabold text-fuchsia-200">頭に好きな曲を描いて 1・2・3・4！</div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">カウントしたBPMに合う曲が、ここにデータベースから一覧表示されます</p>
+          </div>
+        </div>
+        <div class="text-[10px] text-slate-400 text-center font-bold pt-0.5 shrink-0">
+          💡 そのまま次の曲を頭に描いて 1-2-3-4 と叩くと連続で曲出しできます！
+        </div>
+      </div>
+    </div>
+
     <!-- ================= TAB 6: DIRECT SONG ADD, APPLE PRO BANNER & SHAZAM/AI RECOGNIZER (v4.6) ================= -->
     <section id="tab6Content" class="hidden space-y-3">
+      <div id="tab6LeftPane" class="portrait-contents space-y-3">
 
       <!-- 1. APPLE PRO BANNER (Placed directly underneath ➕ 曲追加 as requested!) -->
       <button type="button" onclick="openModal('playlistModal')" class="w-full py-3.5 px-4 rounded-2xl text-white font-extrabold flex items-center justify-between shadow-xl transition active:opacity-90" style="background: linear-gradient(90deg, #9f1239 0%, #881337 40%, #312e81 100%); border: 1px solid rgba(244, 63, 94, 0.45);">
@@ -954,6 +1437,8 @@
         <div id="quickAddSavedToast" class="hidden bg-emerald-950/80 border border-emerald-500/50 rounded-xl px-3 py-2 text-xs font-extrabold text-emerald-300 text-center"></div>
       </div>
 
+      </div>
+      <div id="tab6RightPane" class="portrait-contents">
       <!-- Registered Master Database List (Instant Auto-Save BPM & Setlist Add) -->
       <div class="navy-card rounded-2xl p-3 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
@@ -967,12 +1452,95 @@
         <p class="text-[10px] text-slate-400">※ BPMの「− / ＋」を押すと、その場でデータベースと全セットリストへ<strong>自動保存</strong>されます。</p>
         <div id="quickAddDbListContainer" class="space-y-1.5 max-h-[360px] overflow-y-auto pr-0.5"></div>
       </div>
+      </div>
     </section>
 
-    <!-- ================= TAB 4: LIVE SETLIST & PRO TOOLS (v5.5) ================= -->
-    <main id="tab4Content" class="space-y-2.5">
+    <!-- ================= TAB 4: LIVE SETLIST & PRO TOOLS (v5.7) ================= -->
+    <main id="tab4Content" class="portrait-flex-col space-y-2.5">
+      <!-- PANE 1 (LEFT FIXED IN LANDSCAPE / STICKY DOCK IN PORTRAIT) -->
+      <div id="liveFixedPane" class="portrait-contents">
+        <!-- 2. LIVE STAGE TEMPO BLINKER DOCK (v5.1 Pinned cleanly at the TOP of the screen when scrolling!) -->
+      <section id="liveBlinkerDock" class="navy-card rounded-2xl p-3.5 space-y-2.5 stage-dock-sticky border-2 border-cyan-500/40 bg-navy-900/98 backdrop-blur-md shadow-2xl transition-colors">
+        <!-- Row 1: Dedicated Full-Width Song Title Row -->
+        <div class="w-full min-h-[36px] flex items-center gap-2 py-0.5">
+          <span id="liveDockNum" class="font-mono font-black px-2 py-0.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shrink-0" style="font-size: 12px; line-height: 1.2;">#01</span>
+          <span id="liveDockTitle" class="font-extrabold text-white dock-title-clamp-2 min-w-0 flex-1" style="font-size: 16px; line-height: 1.32;">A Hard Day's Night</span>
+        </div>
 
-      <!-- 1. TOP POSITION: Prominent Setlist Title Card & Instant Past Setlists Drawer (v5.2) -->
+        <!-- Row 2: Dedicated BPM & Editable Stage Memo Row Below -->
+        <div class="w-full min-h-[44px] flex items-center justify-between gap-3 pt-1.5 border-t border-slate-800/85">
+          <div class="min-w-0 flex-1">
+            <div id="liveDockSub" onclick="handleDockMemoTap(event)" title="編集モード時：タップでメモ編集" class="text-slate-300/90 line-clamp-2 leading-snug transition" style="font-size: 11px;">📝 ジャーン！の1発後、安定した8ビート</div>
+            <div id="liveDockMemoEditWrap" ondblclick="onInlineMemoDblClick(event)" onpointerdown="onInlineMemoPointerDown(event)" class="hidden space-y-1">
+              <textarea id="liveDockMemoInput" rows="2" placeholder="ステージメモを入力..." class="w-full bg-slate-950 text-white font-bold rounded-xl px-2.5 py-1.5 border-2 border-amber-400/80 focus:outline-none focus:border-amber-300 leading-snug shadow-inner resize-none" style="font-size: 16px;"></textarea>
+              <div class="flex items-center justify-between text-[10px] font-extrabold text-amber-300 px-0.5 select-none">
+                <span>✏️ 追記・書き換え中</span>
+                <span class="bg-amber-500/20 border border-amber-400/40 rounded px-1.5 py-0.5">ダブルタップで保存終了</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-end gap-1.5 shrink-0 pl-1">
+            <button type="button" id="liveDockBpmMinus" onclick="quickNudgeLiveSongBpm(-1)" class="w-7 h-7 rounded-lg bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-cyan-300 border border-slate-700 font-black text-sm flex items-center justify-center" title="BPMを-1微調整(自動保存)">−</button>
+            <div class="flex items-baseline gap-1">
+              <span id="liveDockBpm" class="font-black font-mono text-cyan-400 block" style="font-size: 28px; line-height: 1.02;">139</span>
+              <span id="liveDockBpmUnit" class="font-extrabold text-slate-400 block" style="font-size: 11px;">BPM</span>
+            </div>
+            <button type="button" id="liveDockBpmPlus" onclick="quickNudgeLiveSongBpm(1)" class="w-7 h-7 rounded-lg bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-cyan-300 border border-slate-700 font-black text-sm flex items-center justify-center" title="BPMを+1微調整(自動保存)">＋</button>
+          </div>
+        </div>
+
+        <!-- 4 Bright Stage Beat Lamps -->
+        <div class="grid grid-cols-4 gap-2">
+          <div id="liveBeatDot1" class="beat-dot h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-black text-slate-300">1</div>
+          <div id="liveBeatDot2" class="beat-dot h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-black text-slate-400">2</div>
+          <div id="liveBeatDot3" class="beat-dot h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-black text-slate-400">3</div>
+          <div id="liveBeatDot4" class="beat-dot h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-black text-slate-400">4</div>
+        </div>
+
+        <!-- Stage Controls Row A: Full-Width Blink Start / Stop Button ONLY (v5.0) -->
+        <div>
+          <button type="button" id="liveBlinkToggleBtn" onclick="toggleLiveBlinker()" class="w-full py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-black shadow-md transition">▶️ 点滅スタート</button>
+        </div>
+
+        <!-- Stage Controls Row B: Prev Song | 点滅切り替え (Dark-Stage Text-Only Toggle) | Next Song (v5.7 Flex-Fit) -->
+        <div id="liveDockRowB" class="dock-stage-row-b grid grid-cols-3 gap-2">
+          <button type="button" onclick="stepLiveSongInPlace(-1)" class="w-full h-[104px] min-h-[104px] rounded-2xl bg-slate-800/95 hover:bg-slate-700 active:bg-slate-700 active:border-cyan-400 text-white border-2 border-slate-700 shadow-md transition flex items-center justify-center gap-1.5 text-base font-black tracking-wide">
+            <span class="text-cyan-400 text-lg">◀</span><span>前曲</span>
+          </button>
+
+          <button type="button" id="liveBlinkStyleBtn" onclick="toggleLiveTextOnlyBlink()" class="w-full h-[104px] min-h-[104px] rounded-2xl bg-slate-900/95 hover:bg-slate-800 active:bg-slate-800 text-slate-200 border-2 border-slate-700 shadow-md transition flex flex-col items-center justify-center px-1 gap-1">
+            <span class="text-xs font-extrabold tracking-tight whitespace-nowrap">点滅切り替え</span>
+            <span id="liveBlinkStyleSub" class="text-[10px] font-black px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 whitespace-nowrap">通常発光</span>
+          </button>
+
+          <button type="button" onclick="stepLiveSongInPlace(1)" class="w-full h-[104px] min-h-[104px] rounded-2xl bg-slate-800/95 hover:bg-slate-700 active:bg-slate-700 active:border-cyan-400 text-white border-2 border-slate-700 shadow-md transition flex items-center justify-center gap-1.5 text-base font-black tracking-wide">
+            <span>次曲</span><span class="text-cyan-400 text-lg">▶</span>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-1 pt-0.5 text-[11px]">
+          <button id="liveVisualOnlyBtn" onclick="toggleLiveVisualOnly()" class="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold truncate min-w-0 whitespace-nowrap">💡 無音(光のみ): ON</button>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="liveQuickSizeBtn" onclick="cycleDockTextSize()" class="live-only-el px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-extrabold active:scale-95 transition" title="曲名とBPMの文字サイズを切り替え">
+              🔎 標準
+            </button>
+            <button onclick="openCurrentSongKarteViewer()" class="px-2 py-1 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 border border-indigo-400/40 font-bold">
+              📂 譜面・動画
+            </button>
+            <button onclick="openCurrentLiveSongInPractice()" class="edit-only-el hidden px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 font-bold">
+              🎯 練習
+            </button>
+            <button type="button" onclick="scrollStageTop()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-extrabold" title="一番上のメニュー・セットリスト選択へ戻る">
+              ⬆️ 上へ
+            </button>
+          </div>
+        </div>
+      </section>
+      </div>
+
+      <!-- PANE 2 (RIGHT INDEPENDENT SCROLL IN LANDSCAPE / NORMAL FLOW IN PORTRAIT) -->
+      <div id="liveScrollPane" class="portrait-contents">
+        <!-- 1. TOP POSITION: Prominent Setlist Title Card & Instant Past Setlists Drawer (v5.2) -->
       <section id="setlistHeaderCard" class="navy-card rounded-2xl p-3 space-y-2.5 border-2 border-cyan-500/40 relative z-20 shadow-lg">
         <!-- Hidden native select kept synced for compatibility -->
         <select id="setlistSelector" onchange="changeSetlist(this.value)" class="hidden"><option value="default">2026 11/28 LIVE (ロング版)</option></select>
@@ -1050,85 +1618,8 @@
         </div>
       </section>
 
-      <!-- 2. LIVE STAGE TEMPO BLINKER DOCK (v5.1 Pinned cleanly at the TOP of the screen when scrolling!) -->
-      <section id="liveBlinkerDock" class="navy-card rounded-2xl p-3.5 space-y-2.5 stage-dock-sticky border-2 border-cyan-500/40 bg-navy-900/98 backdrop-blur-md shadow-2xl transition-colors">
-        <!-- Row 1: Dedicated Full-Width Song Title Row -->
-        <div class="w-full min-h-[36px] flex items-center gap-2 py-0.5">
-          <span id="liveDockNum" class="font-mono font-black px-2 py-0.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shrink-0" style="font-size: 12px; line-height: 1.2;">#01</span>
-          <span id="liveDockTitle" class="font-extrabold text-white dock-title-clamp-2 min-w-0 flex-1" style="font-size: 16px; line-height: 1.32;">A Hard Day's Night</span>
-        </div>
-
-        <!-- Row 2: Dedicated BPM & Editable Stage Memo Row Below -->
-        <div class="w-full min-h-[44px] flex items-center justify-between gap-3 pt-1.5 border-t border-slate-800/85">
-          <div class="min-w-0 flex-1">
-            <div id="liveDockSub" onclick="handleDockMemoTap(event)" title="編集モード時：タップでメモ編集" class="text-slate-300/90 line-clamp-2 leading-snug transition" style="font-size: 11px;">📝 ジャーン！の1発後、安定した8ビート</div>
-            <div id="liveDockMemoEditWrap" ondblclick="onInlineMemoDblClick(event)" onpointerdown="onInlineMemoPointerDown(event)" class="hidden space-y-1">
-              <textarea id="liveDockMemoInput" rows="2" placeholder="ステージメモを入力..." class="w-full bg-slate-950 text-white font-bold rounded-xl px-2.5 py-1.5 border-2 border-amber-400/80 focus:outline-none focus:border-amber-300 leading-snug shadow-inner resize-none" style="font-size: 16px;"></textarea>
-              <div class="flex items-center justify-between text-[10px] font-extrabold text-amber-300 px-0.5 select-none">
-                <span>✏️ 追記・書き換え中</span>
-                <span class="bg-amber-500/20 border border-amber-400/40 rounded px-1.5 py-0.5">ダブルタップで保存終了</span>
-              </div>
-            </div>
-          </div>
-          <div class="flex items-center justify-end gap-1.5 shrink-0 pl-1">
-            <button type="button" id="liveDockBpmMinus" onclick="quickNudgeLiveSongBpm(-1)" class="w-7 h-7 rounded-lg bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-cyan-300 border border-slate-700 font-black text-sm flex items-center justify-center" title="BPMを-1微調整(自動保存)">−</button>
-            <div class="flex items-baseline gap-1">
-              <span id="liveDockBpm" class="font-black font-mono text-cyan-400 block" style="font-size: 28px; line-height: 1.02;">139</span>
-              <span id="liveDockBpmUnit" class="font-extrabold text-slate-400 block" style="font-size: 11px;">BPM</span>
-            </div>
-            <button type="button" id="liveDockBpmPlus" onclick="quickNudgeLiveSongBpm(1)" class="w-7 h-7 rounded-lg bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-cyan-300 border border-slate-700 font-black text-sm flex items-center justify-center" title="BPMを+1微調整(自動保存)">＋</button>
-          </div>
-        </div>
-
-        <!-- 4 Bright Stage Beat Lamps -->
-        <div class="grid grid-cols-4 gap-2">
-          <div id="liveBeatDot1" class="beat-dot h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-black text-slate-300">1</div>
-          <div id="liveBeatDot2" class="beat-dot h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-black text-slate-400">2</div>
-          <div id="liveBeatDot3" class="beat-dot h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-black text-slate-400">3</div>
-          <div id="liveBeatDot4" class="beat-dot h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-black text-slate-400">4</div>
-        </div>
-
-        <!-- Stage Controls Row A: Full-Width Blink Start / Stop Button ONLY (v5.0) -->
-        <div>
-          <button type="button" id="liveBlinkToggleBtn" onclick="toggleLiveBlinker()" class="w-full py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-black shadow-md transition">▶️ 点滅スタート</button>
-        </div>
-
-        <!-- Stage Controls Row B: Prev Song | 点滅切り替え (Dark-Stage Text-Only Toggle) | Next Song (v5.4) -->
-        <div class="grid grid-cols-3 gap-2">
-          <button type="button" onclick="stepLiveSongInPlace(-1)" class="w-full h-[104px] min-h-[104px] rounded-2xl bg-slate-800/95 hover:bg-slate-700 active:bg-slate-700 active:border-cyan-400 text-white border-2 border-slate-700 shadow-md transition flex items-center justify-center gap-1.5 text-base font-black tracking-wide">
-            <span class="text-cyan-400 text-lg">◀</span><span>前曲</span>
-          </button>
-
-          <button type="button" id="liveBlinkStyleBtn" onclick="toggleLiveTextOnlyBlink()" class="w-full h-[104px] min-h-[104px] rounded-2xl bg-slate-900/95 hover:bg-slate-800 active:bg-slate-800 text-slate-200 border-2 border-slate-700 shadow-md transition flex flex-col items-center justify-center px-1 gap-1">
-            <span class="text-xs font-extrabold tracking-tight whitespace-nowrap">点滅切り替え</span>
-            <span id="liveBlinkStyleSub" class="text-[10px] font-black px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 whitespace-nowrap">通常発光</span>
-          </button>
-
-          <button type="button" onclick="stepLiveSongInPlace(1)" class="w-full h-[104px] min-h-[104px] rounded-2xl bg-slate-800/95 hover:bg-slate-700 active:bg-slate-700 active:border-cyan-400 text-white border-2 border-slate-700 shadow-md transition flex items-center justify-center gap-1.5 text-base font-black tracking-wide">
-            <span>次曲</span><span class="text-cyan-400 text-lg">▶</span>
-          </button>
-        </div>
-
-        <div class="flex items-center justify-between gap-1 pt-0.5 text-[11px]">
-          <button id="liveVisualOnlyBtn" onclick="toggleLiveVisualOnly()" class="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold truncate min-w-0 whitespace-nowrap">💡 無音(光のみ): ON</button>
-          <div class="flex items-center gap-1 shrink-0">
-            <button id="liveQuickSizeBtn" onclick="cycleDockTextSize()" class="live-only-el px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-extrabold active:scale-95 transition" title="曲名とBPMの文字サイズを切り替え">
-              🔎 標準
-            </button>
-            <button onclick="openCurrentSongKarteViewer()" class="px-2 py-1 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 border border-indigo-400/40 font-bold">
-              📂 譜面・動画
-            </button>
-            <button onclick="openCurrentLiveSongInPractice()" class="edit-only-el hidden px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 font-bold">
-              🎯 練習
-            </button>
-            <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-extrabold" title="一番上のメニュー・セットリスト選択へ戻る">
-              ⬆️ 上へ
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- EDIT MODE PANEL: Stage Dock Song Title & BPM Size Customizer (v4.1) -->
+        <div id="liveEditToolsGroup" class="portrait-contents space-y-2.5">
+          <!-- EDIT MODE PANEL: Stage Dock Song Title & BPM Size Customizer (v4.1) -->
       <section class="edit-only-el hidden navy-card rounded-2xl p-3 space-y-2.5 border border-cyan-500/30">
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-extrabold text-cyan-300 flex items-center gap-1">🔎 上パネルの「曲名・BPM」サイズ変更</span>
@@ -1209,6 +1700,8 @@
 
       <!-- LIVE SONG LIST CONTAINER -->
       <section id="setlistSongsContainer" class="space-y-2"></section>
+        </div>
+      </div>
     </main>
 
   </div>
@@ -4597,7 +5090,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v5.5.html';
+      const fileName = customFilename || 'StickCountPro_v5.7.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -5646,25 +6139,28 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 9: SONG KARTE VIEWER (VIDEO / SCORE / PDF / ANALYSIS) ================= -->
+  <!-- ================= MODAL 9: SONG KARTE VIEWER (FULL-WIDE LANDSCAPE SUPPORT v5.7) ================= -->
   <div id="mediaViewerModal" class="safe-modal-pad hidden fixed inset-0 z-[90] bg-black/95 backdrop-blur-md flex flex-col p-3">
-    <div class="w-full max-w-lg mx-auto flex flex-col h-full">
-      <div class="flex items-center justify-between pb-2.5 border-b border-slate-800 shrink-0 gap-2">
-        <div class="min-w-0">
+    <div id="mediaViewerInner" class="w-full max-w-lg mx-auto flex flex-col h-full min-h-0">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-800 shrink-0 gap-2">
+        <div class="min-w-0 flex-1">
           <div id="mediaViewerTitle" class="text-sm font-extrabold text-white truncate">楽曲カルテ・資料ビューア</div>
-          <div id="mediaViewerSub" class="text-[10px] text-cyan-400 font-mono font-bold"></div>
+          <div id="mediaViewerSub" class="text-[10px] text-cyan-400 font-mono font-bold truncate"></div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="mediaViewerLayoutBtn" onclick="toggleMediaViewerWideColumns()" class="landscape-only-inline hidden px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 text-[11px] font-extrabold">
+            ↔️ 2列表示
+          </button>
           <button type="button" id="mediaViewerEditBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-xs font-bold">
             ✏️ 編集
           </button>
-          <button type="button" onclick="closeMediaViewer()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow">
+          <button type="button" onclick="closeMediaViewer()" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow">
             ← 戻る
           </button>
         </div>
       </div>
-      <div id="mediaViewerBody" class="flex-1 overflow-y-auto space-y-3 py-3"></div>
-      <div class="pt-2 border-t border-slate-800 shrink-0">
+      <div id="mediaViewerBody" class="flex-1 min-h-0 overflow-y-auto space-y-3 py-2.5"></div>
+      <div id="mediaViewerBottomBar" class="pt-2 border-t border-slate-800 shrink-0">
         <button type="button" onclick="closeMediaViewer()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-extrabold text-xs border border-slate-600">← カルテを閉じて元の画面へ戻る</button>
       </div>
     </div>
@@ -6455,7 +6951,7 @@
       document.getElementById('mediaViewerSub').textContent = `💿 ${m.artist || ''} ｜ 基準 ${m.bpm} BPM (${m.beat || '4拍'})`;
 
       const editBtn = document.getElementById('mediaViewerEditBtn');
-      editBtn.classList.toggle('hidden', appState.activeTab === 5);
+      editBtn.classList.toggle('hidden', !!appState.stageLocked);
       editBtn.onclick = () => {
         closeMediaViewer();
         openMasterVaultModal();
@@ -6522,7 +7018,7 @@
         html += `
           <div class="navy-card-alt p-4 rounded-2xl text-center space-y-2 text-xs">
             <p class="text-slate-400">📎 練習風景の動画・写真譜面・PDFはまだ添付されていません。</p>
-            ${appState.activeTab !== 5 ? `
+            ${!appState.stageLocked ? `
             <button type="button" onclick="closeMediaViewer(); openMasterVaultModal(); openSongKarteEditor('${m.code}');" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-extrabold text-xs">
               📎 この曲に動画・写真譜面・PDFを追加する
             </button>` : ''}
@@ -6698,7 +7194,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${setlistName}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v5.6 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v5.7 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -8998,6 +9494,111 @@
       renderQuickSetlistChips();
       syncLiveBpmNudgeVisibility();
       refreshSongFinderHeaderUI();
+    });
+
+
+    /* ==========================================================================
+       17. v5.7 LANDSCAPE 2-SCREEN COCKPIT & FULL-WIDE KARTE VIEWER CONTROLLER
+       ========================================================================== */
+    function scrollStageTop() {
+      const sp = document.getElementById('liveScrollPane');
+      if (sp) sp.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function applyLandscapePaneOrderUI() {
+      const swapped = !!appState.landscapeSwapPanes;
+      document.documentElement.classList.toggle('landscape-swap-panes', swapped);
+      const btn = document.getElementById('landscapeSwapBtn');
+      if (btn) {
+        btn.textContent = swapped ? '⇄ 右固定' : '⇄ 左固定';
+        btn.className = swapped
+          ? 'landscape-only-inline hidden px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/50 text-[10px] font-extrabold whitespace-nowrap shrink-0 active:scale-95 transition'
+          : 'landscape-only-inline hidden px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/40 text-[10px] font-extrabold whitespace-nowrap shrink-0 active:scale-95 transition';
+      }
+    }
+
+    function toggleLandscapePaneOrder() {
+      appState.landscapeSwapPanes = !appState.landscapeSwapPanes;
+      applyLandscapePaneOrderUI();
+      saveState();
+      showFloatingToast(
+        appState.landscapeSwapPanes
+          ? '⇄ 横向き配置：「左スクロール ／ 右固定」に切り替えました'
+          : '⇄ 横向き配置：「左固定 ／ 右スクロール」に戻しました'
+      );
+    }
+
+    function syncLandscapeWrapperStates() {
+      const tabNum = appState.activeTab;
+      const root = document.getElementById('appRoot');
+      if (root) root.setAttribute('data-active-tab', String(tabNum));
+
+      const pracWrap = document.getElementById('practiceSplitWrapper');
+      if (pracWrap) {
+        const inPrac = [1, 2, 3, 7, 8].includes(tabNum);
+        pracWrap.classList.toggle('is-practice-active', inPrac);
+        const isWideReport = (tabNum === 3 && typeof testFinished !== 'undefined' && testFinished);
+        pracWrap.classList.toggle('is-test-report-wide', isWideReport);
+      }
+    }
+
+    const _origSwitchTabV56 = switchTab;
+    switchTab = function(tabNum) {
+      _origSwitchTabV56(tabNum);
+      syncLandscapeWrapperStates();
+    };
+
+    const _origFinishTestDrillV56 = finishTestDrill;
+    finishTestDrill = function() {
+      _origFinishTestDrillV56();
+      syncLandscapeWrapperStates();
+    };
+
+    const _origStartTestDrillV56 = startTestDrill;
+    startTestDrill = function(customPool = null) {
+      _origStartTestDrillV56(customPool);
+      syncLandscapeWrapperStates();
+    };
+
+    // Full-Wide vs 2-Column toggle inside Song Karte Viewer (#mediaViewerModal)
+    let mediaViewerTwoCol = false;
+    function syncMediaViewerLayoutBtn() {
+      const body = document.getElementById('mediaViewerBody');
+      const btn = document.getElementById('mediaViewerLayoutBtn');
+      if (!body || !btn) return;
+      const childCount = body.children.length;
+      btn.classList.toggle('force-hide', childCount < 2);
+      body.classList.toggle('landscape-two-col', mediaViewerTwoCol && childCount >= 2);
+      btn.textContent = mediaViewerTwoCol ? '↔️ 1画面ワイド' : '↔️ 2列並び';
+    }
+
+    function toggleMediaViewerWideColumns() {
+      mediaViewerTwoCol = !mediaViewerTwoCol;
+      syncMediaViewerLayoutBtn();
+      showFloatingToast(
+        mediaViewerTwoCol
+          ? '↔️ カルテを左右2列並びで表示しています'
+          : '↔️ カルテを1画面横ワイド表示に伸ばしました'
+      );
+    }
+
+    const _origOpenSongMediaViewerV56 = openSongMediaViewer;
+    openSongMediaViewer = async function(code) {
+      await _origOpenSongMediaViewerV56(code);
+      syncMediaViewerLayoutBtn();
+    };
+
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => {
+        syncStickyHeaderOffset();
+        syncLandscapeWrapperStates();
+      }, 120);
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyLandscapePaneOrderUI();
+      syncLandscapeWrapperStates();
     });
 
   </script>
