@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Stick Count Pro</title>
+  <title>Stick Count Pro v7.0</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Stick Count">
@@ -902,7 +902,7 @@
           <div id="headerTitleBlock">
             <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5">
               <span class="header-app-name-text">Stick Count Pro</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v5.9</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v7.0</span>
             </h1>
             <p class="header-app-sub-text text-[11px] text-slate-400 font-medium">Precision Drum Tempo &amp; Live System</p>
           </div>
@@ -1422,7 +1422,7 @@
             <p class="text-[10px] text-rose-200/85 font-normal">Apple Musicマッチ &amp; 波形自動BPM解析</p>
           </div>
         </div>
-        <span class="bg-amber-400 text-slate-950 text-[10px] font-black px-2.5 py-0.5 rounded-full shadow-md shrink-0">PRO</span>
+        <span class="bg-cyan-400 text-slate-950 text-[10px] font-black px-2.5 py-0.5 rounded-full shadow-md shrink-0">AI解析</span>
       </button>
 
       <!-- 2. HYBRID SHAZAMKIT (1st Choice) + IN-APP AI LISTEN (2nd Choice) + APPLE WAVEFORM BPM CARD -->
@@ -1998,6 +1998,56 @@
             <button onclick="setUiScale('normal')" id="scaleBtn-normal" class="py-1.5 bg-cyan-600 text-white rounded-xl font-bold border border-cyan-500 shadow-sm">標準 100%</button>
             <button onclick="setUiScale('large')" id="scaleBtn-large" class="py-1.5 bg-slate-900 text-slate-300 rounded-xl font-bold border border-slate-700">大 107%</button>
           </div>
+        </div>
+
+        <!-- Card 6: LIVE Stage Screen Wake Lock (v7.0 Commercial Stage Reliability) -->
+        <div class="navy-card-alt p-3 rounded-2xl space-y-2 border border-emerald-500/30">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="font-extrabold text-emerald-300">💡 ステージ常時点灯（スリープ防止）</div>
+              <p class="text-[10px] text-slate-400 mt-0.5">LIVE画面や点滅動作中にiPhoneの画面が自動で暗転・ロックされるのを防ぎます</p>
+            </div>
+            <button type="button" id="wakeLockToggleBtn" onclick="toggleKeepAwakeSetting()" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/45 font-extrabold text-[11px] shrink-0">
+              ● ON
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 7: Monitor Testing, Feedback Report & Clean Reset (v7.0 Release Edition) -->
+        <div class="navy-card-alt p-3 rounded-2xl space-y-2.5 border border-indigo-500/35">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-indigo-300">🧪 モニター検証・診断＆データ初期化</span>
+            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v7.0 製品版</span>
+          </div>
+          <p class="text-[10px] text-slate-300 leading-relaxed">
+            モニターの方からの動作確認レポート作成や、テスト・出荷用の初期データ切替が行えます。
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="shareMonitorDiagnosticReport()" class="py-2 px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-[11px] shadow">
+              📋 動作確認レポート共有
+            </button>
+            <button type="button" onclick="openModal('privacyLegalModal')" class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 font-extrabold text-[11px]">
+              🛡️ 規約・プライバシー
+            </button>
+          </div>
+          <details class="pt-1 border-t border-slate-800 text-[10px]">
+            <summary class="cursor-pointer text-slate-400 hover:text-slate-200 font-bold py-0.5 select-none">
+              ▸ データの初期化メニュー（モニター配布・商用クリーン初期化用）
+            </summary>
+            <div class="grid grid-cols-1 gap-1.5 pt-2">
+              <button type="button" onclick="resetAppForCleanMonitor('commercial')" class="py-2 px-2 rounded-xl bg-emerald-950/70 hover:bg-emerald-900/80 text-emerald-200 border border-emerald-500/40 font-bold text-[10px]">
+                🎸 商用フリー練習曲セット（8曲）で初期化（審査・一般配布向け）
+              </button>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" onclick="resetAppForCleanMonitor('blank')" class="py-2 px-2 rounded-xl bg-amber-950/70 hover:bg-amber-900/80 text-amber-200 border border-amber-500/40 font-bold text-[10px]">
+                  📄 白紙セトリで初期化
+                </button>
+                <button type="button" onclick="resetAppForCleanMonitor('sample')" class="py-2 px-2 rounded-xl bg-rose-950/70 hover:bg-rose-900/80 text-rose-200 border border-rose-500/40 font-bold text-[10px]">
+                  🔄 標準22曲に初期化
+                </button>
+              </div>
+            </div>
+          </details>
         </div>
 
       </div>
@@ -4181,12 +4231,12 @@
           <div class="flex-1 min-w-0 pr-2">
             <div class="flex items-center gap-2">
               <span class="text-xs font-mono font-bold ${isCurrent ? 'text-slate-950 bg-cyan-400' : 'text-cyan-400 bg-cyan-950 border border-cyan-800'} px-1.5 py-0.5 rounded">#${String(idx + 1).padStart(2, '0')}</span>
-              <span class="text-sm font-bold text-white truncate">${song.title}</span>
+              <span class="text-sm font-bold text-white truncate">${escapeHtmlSafe(song.title)}</span>
               <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-medium">${song.beat || '4拍'}</span>
             </div>
 
             ${showArtist && song.artist ? `<p class="text-[10px] text-slate-400 mt-0.5 truncate">💿 ${song.artist} — ${song.album || ''}</p>` : ''}
-            ${showMemo && song.memo ? `<p class="text-[11px] text-slate-300 mt-0.5 truncate">📝 ${song.memo}</p>` : ''}
+            ${showMemo && song.memo ? `<p class="text-[11px] text-slate-300 mt-0.5 truncate">📝 ${escapeHtmlSafe(song.memo)}</p>` : ''}
           </div>
 
           <div class="flex items-center gap-1.5 flex-shrink-0">
@@ -4329,7 +4379,7 @@
       container.innerHTML = `
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
-            <h1 class="text-xl font-black uppercase tracking-tight">${setlistName}</h1>
+            <h1 class="text-xl font-black uppercase tracking-tight">${escapeHtmlSafe(setlistName)}</h1>
             <p class="text-xs font-bold text-gray-600">Stick Count Pro - Live Stage Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
@@ -4388,6 +4438,7 @@
 
       container.innerHTML = `<div class="text-center py-4 text-rose-300 font-bold animate-pulse">iTunes API 照会中...</div>`;
 
+      window._matchedSetlistTracksCache = [];
       let html = '';
       for (let s of songs) {
         try {
@@ -4395,16 +4446,25 @@
           const data = await res.json();
           if (data.results && data.results.length > 0) {
             const track = data.results[0];
+            const cIdx = window._matchedSetlistTracksCache.length;
+            window._matchedSetlistTracksCache.push({
+              previewUrl: track.previewUrl || '',
+              title: s.title || track.trackName || '',
+              bpm: Number(s.bpm) || 120,
+              artist: track.artistName || s.artist || '',
+              album: track.collectionName || s.album || '',
+              trackViewUrl: track.trackViewUrl || ''
+            });
             html += `
               <div class="navy-card p-2.5 rounded-xl flex items-center justify-between text-xs">
                 <div class="flex items-center gap-2 truncate">
-                  <img src="${track.artworkUrl60}" class="w-8 h-8 rounded shrink-0">
+                  <img src="${escapeHtmlSafe(track.artworkUrl60 || '')}" class="w-8 h-8 rounded shrink-0">
                   <div class="truncate">
-                    <div class="font-bold text-white truncate">${s.title}</div>
-                    <div class="text-[10px] text-slate-400 truncate">${track.artistName}</div>
+                    <div class="font-bold text-white truncate">${escapeHtmlSafe(s.title)}</div>
+                    <div class="text-[10px] text-slate-400 truncate">${escapeHtmlSafe(track.artistName || '')}</div>
                   </div>
                 </div>
-                <button onclick="playPreviewTrack('${track.previewUrl}', '${s.title}', ${s.bpm})" class="px-2.5 py-1 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-lg shrink-0">
+                <button type="button" onclick="playMatchedSetlistTrack(${cIdx})" class="px-2.5 py-1 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-lg shrink-0">
                   ▶ 試聴
                 </button>
               </div>
@@ -4563,13 +4623,15 @@
     /* Song Database Modal Functions */
     function renderSongDbList(songs) {
       const container = document.getElementById('dbSongsList');
-      container.innerHTML = songs.map(s => `
+      if (!container) return;
+      window._legacyDbSongsCache = songs || [];
+      container.innerHTML = window._legacyDbSongsCache.map((s, idx) => `
         <div class="navy-card p-2.5 rounded-xl flex items-center justify-between text-xs">
           <div>
-            <div class="font-bold text-white">${s.title}</div>
-            <div class="text-[10px] text-slate-400">${s.artist || 'Beatles'} • ${s.album || ''} (${s.beat || '4拍'})</div>
+            <div class="font-bold text-white">${escapeHtmlSafe(s.title)}</div>
+            <div class="text-[10px] text-slate-400">${escapeHtmlSafe(s.artist || 'Beatles')} • ${escapeHtmlSafe(s.album || '')} (${escapeHtmlSafe(s.beat || '4拍')})</div>
           </div>
-          <button onclick="addDbSongToSetlist('${s.title}', ${s.bpm}, '${s.beat || '4拍'}', '${s.artist || ''}', '${s.album || ''}')" class="px-2.5 py-1 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-lg">
+          <button type="button" onclick="const _s=window._legacyDbSongsCache[${idx}]; if(_s) addDbSongToSetlist(_s.title, _s.bpm, _s.beat||'4拍', _s.artist||'', _s.album||'');" class="px-2.5 py-1 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-lg">
             + ${s.bpm} BPM
           </button>
         </div>
@@ -5237,7 +5299,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v5.9.html';
+      const fileName = customFilename || 'StickCountPro_v7.0.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -6313,6 +6375,50 @@
     </div>
   </div>
 
+
+  <!-- ================= MODAL 10: PRIVACY POLICY, TERMS & PRODUCT INFO (v7.0 App Store Ready) ================= -->
+  <div id="privacyLegalModal" onclick="if(event.target===this)closeModal('privacyLegalModal')" class="safe-modal-pad hidden fixed inset-0 z-[95] bg-black/85 backdrop-blur-sm flex items-center justify-center px-3">
+    <div class="safe-modal-card navy-card w-full max-w-md rounded-3xl flex flex-col overflow-hidden shadow-2xl border-2 border-cyan-500/40">
+      <div class="p-3.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+        <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5 truncate">
+          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v7.0)
+        </h3>
+        <button type="button" onclick="closeModal('privacyLegalModal')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow shrink-0">← 戻る</button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto text-xs text-slate-200 leading-relaxed">
+        <div class="navy-card-alt p-3 rounded-2xl space-y-1.5">
+          <div class="font-extrabold text-cyan-300">1. 端末内データの保存とプライバシー保護</div>
+          <p class="text-[11px] text-slate-300">
+            Stick Count Pro で作成・登録されたセットリスト、楽曲データベース、BPM設定、メモ、および添付された譜面画像・PDF・練習動画は、すべてお客様の端末内ストレージ（LocalStorage / IndexedDB）にのみ安全に保存されます。開発者のサーバーへ自動的に収集・送信されることはありません。
+          </p>
+        </div>
+        <div class="navy-card-alt p-3 rounded-2xl space-y-1.5">
+          <div class="font-extrabold text-emerald-300">2. マイク・カメラ権限の利用目的</div>
+          <ul class="list-disc pl-4 space-y-1 text-[11px] text-slate-300">
+            <li><strong>マイク権限：</strong>ドラムスティックの打音カウントによるリアルタイムBPM計測、および「曲追加」画面でお客様が明示的にボタンを押した際の楽曲認識・BPM波形解析にのみ使用します。バックグラウンドでの録音や無断送信は一切行いません。</li>
+            <li><strong>カメラ／写真権限：</strong>紙のセットリストを撮影してPDF化・文字認識（OCR）するため、および楽曲カルテへ譜面写真や練習動画を添付するためにのみ使用します。</li>
+          </ul>
+        </div>
+        <div class="navy-card-alt p-3 rounded-2xl space-y-1.5">
+          <div class="font-extrabold text-amber-300">3. 外部API連携について</div>
+          <p class="text-[11px] text-slate-300">
+            楽曲検索・試聴機能では Apple iTunes Search API、任意の音声楽曲認識機能では Apple ShazamKit または AudD API、任意のクラウドバックアップ機能ではお客様ご自身の GitHub アカウント API と直接通信します。
+          </p>
+        </div>
+        <div class="navy-card-alt p-3 rounded-2xl space-y-1.5">
+          <div class="font-extrabold text-indigo-300">4. 免責事項・製品情報</div>
+          <p class="text-[11px] text-slate-300">
+            重要な本番前には「☁️ バックアップ」機能よりデータの控えを保存することを推奨いたします。ステージ演奏時の音量および端末の固定・落下防止には十分ご注意ください。<br>
+            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v7.0 (Commercial Release Edition)</span>
+          </p>
+        </div>
+      </div>
+      <div class="p-2.5 bg-slate-900 border-t border-slate-800 shrink-0">
+        <button type="button" onclick="closeModal('privacyLegalModal')" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-extrabold text-xs border border-slate-600">閉じる</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     /* ==========================================================================
        13. v3.0 MASTER SONG VAULT, CODE NO SWITCH, DUPLICATE GUARD & MEDIA DB
@@ -7155,8 +7261,8 @@
             <span class="font-extrabold text-amber-300">🧠 曲の自己分析・考え方・イメージ記録</span>
             <span class="text-[10px] font-mono text-cyan-300 bg-cyan-950 px-2 py-0.5 rounded border border-cyan-800">${m.bpm} BPM</span>
           </div>
-          ${m.memo ? `<div class="text-[11px] text-cyan-200 bg-slate-900/90 px-2.5 py-1.5 rounded-xl border border-slate-800">📝 ステージ合図: ${m.memo}</div>` : ''}
-          <p class="text-slate-200 whitespace-pre-wrap leading-relaxed text-xs">${m.analysis ? m.analysis : '（まだ自己分析メモが書かれていません。右上の「✏️ 編集」から、曲への考え方やイメージ・練習メモを記録できます）'}</p>
+          ${m.memo ? `<div class="text-[11px] text-cyan-200 bg-slate-900/90 px-2.5 py-1.5 rounded-xl border border-slate-800">📝 ステージ合図: ${escapeHtmlSafe(m.memo)}</div>` : ''}
+          <p class="text-slate-200 whitespace-pre-wrap leading-relaxed text-xs">${m.analysis ? escapeHtmlSafe(m.analysis) : '（まだ自己分析メモが書かれていません。右上の「✏️ 編集」から、曲への考え方やイメージ・練習メモを記録できます）'}</p>
         </div>
         ${linksHtml}
       `;
@@ -7259,12 +7365,12 @@
               <div class="flex items-center gap-1.5">
                 <span class="text-xs font-mono font-bold ${isCurrent ? 'text-slate-950 bg-cyan-400' : 'text-cyan-400 bg-cyan-950 border border-cyan-800'} px-1.5 py-0.5 rounded shrink-0">#${String(idx + 1).padStart(2, '0')}</span>
                 ${showCode && song.code ? `<span class="text-[11px] font-mono font-black px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-300 border border-amber-400/50 shrink-0">[${song.code}]</span>` : ''}
-                <span class="text-sm font-bold text-white truncate">${song.title}</span>
+                <span class="text-sm font-bold text-white truncate">${escapeHtmlSafe(song.title)}</span>
                 <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-medium shrink-0">${song.beat || '4拍'}</span>
               </div>
 
-              ${showArtist && song.artist ? `<p class="text-[10px] text-slate-400 mt-0.5 truncate">💿 ${song.artist}${song.album ? ' — ' + song.album : ''}</p>` : ''}
-              ${showMemo && song.memo ? `<p class="text-[11px] text-slate-300 mt-0.5 truncate">📝 ${song.memo}</p>` : ''}
+              ${showArtist && song.artist ? `<p class="text-[10px] text-slate-400 mt-0.5 truncate">💿 ${escapeHtmlSafe(song.artist)}${song.album ? ' — ' + escapeHtmlSafe(song.album) : ''}</p>` : ''}
+              ${showMemo && song.memo ? `<p class="text-[11px] text-slate-300 mt-0.5 truncate">📝 ${escapeHtmlSafe(song.memo)}</p>` : ''}
             </div>
 
             <div class="flex items-center flex-shrink-0">
@@ -7282,12 +7388,12 @@
             <div class="flex items-center gap-1.5">
               <span class="text-xs font-mono font-bold ${isCurrent ? 'text-slate-950 bg-cyan-400' : 'text-cyan-400 bg-cyan-950 border border-cyan-800'} px-1.5 py-0.5 rounded shrink-0">#${String(idx + 1).padStart(2, '0')}</span>
               ${showCode && song.code ? `<span class="text-[11px] font-mono font-black px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-300 border border-amber-400/50 shrink-0">[${song.code}]</span>` : ''}
-              <span class="text-sm font-bold text-white truncate">${song.title}</span>
+              <span class="text-sm font-bold text-white truncate">${escapeHtmlSafe(song.title)}</span>
               <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-medium shrink-0">${song.beat || '4拍'}</span>
             </div>
 
-            ${showArtist && song.artist ? `<p class="text-[10px] text-slate-400 mt-0.5 truncate">💿 ${song.artist}${song.album ? ' — ' + song.album : ''}</p>` : ''}
-            ${showMemo ? `<p onclick="event.stopPropagation(); selectSongAndOpenInlineMemo(${idx})" class="text-[11px] ${song.memo ? 'text-slate-200' : 'text-amber-300/75'} mt-1 truncate hover:text-amber-300 underline decoration-dotted decoration-amber-400/40 underline-offset-2" title="タップして上パネルでメモ編集">📝 ${song.memo ? song.memo : 'タップでメモ追加...'}</p>` : ''}
+            ${showArtist && song.artist ? `<p class="text-[10px] text-slate-400 mt-0.5 truncate">💿 ${escapeHtmlSafe(song.artist)}${song.album ? ' — ' + escapeHtmlSafe(song.album) : ''}</p>` : ''}
+            ${showMemo ? `<p onclick="event.stopPropagation(); selectSongAndOpenInlineMemo(${idx})" class="text-[11px] ${song.memo ? 'text-slate-200' : 'text-amber-300/75'} mt-1 truncate hover:text-amber-300 underline decoration-dotted decoration-amber-400/40 underline-offset-2" title="タップして上パネルでメモ編集">📝 ${song.memo ? escapeHtmlSafe(song.memo) : 'タップでメモ追加...'}</p>` : ''}
           </div>
 
           <div class="flex items-center gap-1 flex-shrink-0">
@@ -7340,8 +7446,8 @@
       container.innerHTML = `
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
-            <h1 class="text-xl font-black uppercase tracking-tight">${setlistName}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v5.9 - Master Synced Live Sheet</p>
+            <h1 class="text-xl font-black uppercase tracking-tight">${escapeHtmlSafe(setlistName)}</h1>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v7.0 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -7352,12 +7458,12 @@
               <div class="flex-1 pr-2">
                 <div class="font-bold text-sm">
                   <span class="font-mono mr-1">${String(i + 1).padStart(2, '0')}.</span>
-                  ${printCode && song.code ? `<span class="font-mono text-xs border border-black px-1 mr-1">[${song.code}]</span>` : ''}
-                  ${song.title}
+                  ${printCode && song.code ? `<span class="font-mono text-xs border border-black px-1 mr-1">[${escapeHtmlSafe(song.code)}]</span>` : ''}
+                  ${escapeHtmlSafe(song.title)}
                   <span class="text-xs font-normal text-gray-600">(${song.beat || '4拍'})</span>
                 </div>
-                ${printArtist && song.artist ? `<div class="text-[10px] text-gray-600">💿 ${song.artist}${song.album ? ' — ' + song.album : ''}</div>` : ''}
-                ${printMemo && song.memo ? `<div class="text-[11px] text-gray-800 font-medium">📝 ${song.memo}</div>` : ''}
+                ${printArtist && song.artist ? `<div class="text-[10px] text-gray-600">💿 ${escapeHtmlSafe(song.artist)}${song.album ? ' — ' + escapeHtmlSafe(song.album) : ''}</div>` : ''}
+                ${printMemo && song.memo ? `<div class="text-[11px] text-gray-800 font-medium">📝 ${escapeHtmlSafe(song.memo)}</div>` : ''}
               </div>
               <div class="text-base font-black font-mono tracking-tight shrink-0">
                 [ ${song.bpm} BPM ]
@@ -8136,9 +8242,9 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5">
                 <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono font-black text-[10px] shrink-0">[${m.code}]</span>
-                <span class="font-bold text-white truncate">${m.title}</span>
+                <span class="font-bold text-white truncate">${escapeHtmlSafe(m.title)}</span>
               </div>
-              <div class="text-[10px] text-slate-400 truncate mt-0.5">${m.artist || ''} ${m.memo ? '｜ 📝' + m.memo : ''}</div>
+              <div class="text-[10px] text-slate-400 truncate mt-0.5">${escapeHtmlSafe(m.artist || '')} ${m.memo ? '｜ 📝' + escapeHtmlSafe(m.memo) : ''}</div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
               <button type="button" onclick="quickAdjustMasterBpm('${m.code}', -1)" class="w-6 h-7 rounded bg-slate-800 text-cyan-400 font-black border border-slate-700">−</button>
@@ -9909,6 +10015,249 @@
       attachLandscapeSwipeHideGesture(document.getElementById('topFixedBar'), { alwaysIntercept: true });
       attachLandscapeSwipeHideGesture(document.getElementById('practiceLeftCol'), { skipTapPad: true });
       attachLandscapeSwipeHideGesture(document.getElementById('sharedPadSection'), { skipTapPad: true });
+    });
+
+
+    /* ==========================================================================
+       18. v7.0 COMMERCIAL RELEASE & MONITOR QA MODULE:
+           - SCREEN WAKE LOCK (NO SLEEP ON LIVE STAGE)
+           - iOS SAFARI / PWA AUDIO INTERRUPTION AUTO-RECOVERY
+           - COMPLETE JA/EN BILINGUAL UI & SAFE TRACK PLAYBACK
+           - MONITOR DIAGNOSTIC REPORT & COMMERCIAL-SAFE PRESET RESET
+       ========================================================================== */
+    const COMMERCIAL_CLEAN_SETLIST = [
+      { id: 'c1', code: '001', title: 'Opening 8-Beat Rock', bpm: 138, beat: '4拍', artist: 'Stick Count Studio', album: 'Stage Essentials', memo: '1発キメの後、タイトな8ビートでスタート' },
+      { id: 'c2', code: '002', title: 'Mid-Groove Funk 16th', bpm: 108, beat: '4拍', artist: 'Stick Count Studio', album: 'Stage Essentials', memo: 'ゴーストノート重視・重心を低くキープ' },
+      { id: 'c3', code: '003', title: 'Up-Tempo Shuffle Drive', bpm: 154, beat: 'シャッフル', artist: 'Stick Count Studio', album: 'Stage Essentials', memo: '3連シャッフル！右手の脱力と一定の粒立ち' },
+      { id: 'c4', code: '004', title: 'Standard Medium Pop', bpm: 120, beat: '4拍', artist: 'Stick Count Studio', album: 'Stage Essentials', memo: '時計の秒針の倍（基準120BPMアンカー曲）' },
+      { id: 'c5', code: '005', title: 'Acoustic 6/8 Ballad', bpm: 72, beat: '6/8拍子', artist: 'Stick Count Studio', album: 'Stage Essentials', memo: '6/8拍子・リムショットで優しく歌に寄り添う' },
+      { id: 'c6', code: '006', title: 'Driving Punk 2-Beat', bpm: 176, beat: '2拍', artist: 'Stick Count Studio', album: 'Stage Essentials', memo: '高速アップテンポ！カウント走りすぎ注意' },
+      { id: 'c7', code: '007', title: 'Soulful Pocket Groove', bpm: 92, beat: '4拍', artist: 'Stick Count Studio', album: 'Stage Essentials', memo: '2拍・4拍のスネアを気持ち後ろ目にタメる' },
+      { id: 'c8', code: '008', title: 'Grand Finale Anthem', bpm: 128, beat: '4拍', artist: 'Stick Count Studio', album: 'Stage Essentials', memo: '後半サビのシンバルレガートまでダイナミクス温存' }
+    ];
+
+    if (typeof appState.keepScreenAwake !== 'boolean') {
+      appState.keepScreenAwake = true;
+    }
+
+    function playMatchedSetlistTrack(cacheIdx) {
+      const item = window._matchedSetlistTracksCache && window._matchedSetlistTracksCache[cacheIdx];
+      if (!item) return;
+      playPreviewTrack(item.previewUrl, item.title, item.bpm, item.artist, item.album, item.trackViewUrl);
+    }
+
+    // --- 18A. Screen Wake Lock (Prevents iPhone auto-lock during LIVE performance) ---
+    let activeWakeLockSentinel = null;
+
+    async function requestStageWakeLock() {
+      if (!appState.keepScreenAwake) return;
+      if (!('wakeLock' in navigator)) return;
+      if (document.visibilityState !== 'visible') return;
+      if (activeWakeLockSentinel && !activeWakeLockSentinel.released) return;
+      try {
+        activeWakeLockSentinel = await navigator.wakeLock.request('screen');
+        activeWakeLockSentinel.addEventListener('release', () => {
+          syncWakeLockButtonUI();
+        });
+      } catch (_) {}
+      syncWakeLockButtonUI();
+    }
+
+    async function releaseStageWakeLock() {
+      if (activeWakeLockSentinel) {
+        try { await activeWakeLockSentinel.release(); } catch (_) {}
+        activeWakeLockSentinel = null;
+      }
+      syncWakeLockButtonUI();
+    }
+
+    function syncWakeLockButtonUI() {
+      const btn = document.getElementById('wakeLockToggleBtn');
+      if (!btn) return;
+      if (appState.keepScreenAwake) {
+        btn.textContent = '● ON';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/45 font-extrabold text-[11px] shrink-0 glow-emerald';
+      } else {
+        btn.textContent = '● OFF';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-slate-800 text-slate-400 border border-slate-700 font-extrabold text-[11px] shrink-0';
+      }
+    }
+
+    async function toggleKeepAwakeSetting() {
+      appState.keepScreenAwake = !appState.keepScreenAwake;
+      saveState();
+      if (appState.keepScreenAwake) {
+        await requestStageWakeLock();
+        showFloatingToast('💡 ステージ常時点灯（スリープ防止）をONにしました');
+      } else {
+        await releaseStageWakeLock();
+        showFloatingToast('🌙 ステージ常時点灯をOFFにしました');
+      }
+    }
+
+    // --- 18B. iOS AudioContext Interruption & Foreground Auto-Recovery ---
+    function recoverAudioAndWakeLockOnForeground() {
+      if (document.visibilityState === 'visible') {
+        if (audioCtx && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
+          audioCtx.resume().catch(() => {});
+        }
+        if (appState.keepScreenAwake) {
+          requestStageWakeLock();
+        }
+      }
+    }
+
+    document.addEventListener('visibilitychange', recoverAudioAndWakeLockOnForeground);
+    window.addEventListener('pageshow', recoverAudioAndWakeLockOnForeground);
+    document.addEventListener('touchend', () => {
+      if (audioCtx && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
+        audioCtx.resume().catch(() => {});
+      }
+      if (appState.keepScreenAwake && (!activeWakeLockSentinel || activeWakeLockSentinel.released)) {
+        requestStageWakeLock();
+      }
+    }, { passive: true });
+
+    // --- 18C. Complete Bilingual UI Support (v7.0 Cockpit Navigation) ---
+    changeLanguage = function(lang) {
+      appState.language = (lang === 'en') ? 'en' : 'ja';
+      const isEn = appState.language === 'en';
+      const sel = document.getElementById('langSelect');
+      if (sel) sel.value = appState.language;
+
+      const setTxt = (id, jaTxt, enTxt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = isEn ? enTxt : jaTxt;
+      };
+
+      setTxt('tabBtn5', '🎸 LIVE', '🎸 LIVE');
+      setTxt('tabBtn4', '✏️ セトリ編集', '✏️ Edit List');
+      setTxt('mainBtnPractice', '🥁 カウント練習', '🥁 Practice');
+      setTxt('quickBtnCamera', '📸 カメラ取込', '📸 Scan');
+      setTxt('quickBtnSongFinder', '🎵 曲出し', '🎵 Matcher');
+      setTxt('tabBtn6', '➕ 曲追加', '➕ Add Song');
+      setTxt('quickBtnVault', '🗂️ 曲DB', '🗂️ Song DB');
+
+      setTxt('tabBtn1', '🎯 通常', '🎯 Normal');
+      setTxt('tabBtn7', '🥁 特訓', '🥁 Drill');
+      setTxt('tabBtn2', '🔥 集中', '🔥 Focus');
+      setTxt('tabBtn3', '🎲 テスト', '🎲 Test');
+      setTxt('tabBtn8', '🎵 曲出し', '🎵 Matcher');
+
+      const mTxt = document.getElementById('masterAudioText');
+      if (mTxt) {
+        mTxt.textContent = appState.masterAudio
+          ? (isEn ? 'Audio ON' : '音ON')
+          : (isEn ? 'Muted' : '消音');
+      }
+      saveState();
+    };
+
+    // --- 18D. Monitor Testing Diagnostic Report & Safe Factory/Commercial/Blank Reset ---
+    async function shareMonitorDiagnosticReport() {
+      const setlistCount = Object.keys(appState.setlists || {}).length;
+      const activeSongsCount = (appState.setlists?.[appState.activeSetlistId]?.songs || []).length;
+      const dbSongsCount = Object.keys(appState.masterCatalog || {}).length;
+      const isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+      const isLandscape = isLandscapeCockpitActive();
+
+      const report = [
+        '【Stick Count Pro v7.0 モニター動作確認レポート】',
+        `・日時: ${new Date().toLocaleString('ja-JP')}`,
+        `・端末画面: ${window.innerWidth}x${window.innerHeight} (${isLandscape ? '横向き2画面モード' : '縦向きモード'})`,
+        `・起動形態: ${isStandalone ? 'ホーム画面アプリ(PWA)' : 'ブラウザ起動'}`,
+        `・Audio状態: ${audioCtx ? audioCtx.state : '未初期化(タップ前)'} / 音設定:${appState.masterAudio ? 'ON' : 'OFF'}`,
+        `・マイク検知: ${isMicActive ? 'ON' : 'OFF'} (感度:${appState.micThreshold})`,
+        `・スリープ防止: ${('wakeLock' in navigator) ? (appState.keepScreenAwake ? '対応・ON' : '対応・OFF') : 'ブラウザ非対応'}`,
+        `・登録データ: セトリ ${setlistCount}件 (現在 ${activeSongsCount}曲) / 曲DB ${dbSongsCount}曲`,
+        '・気づいた点・ご感想: ',
+        ''
+      ].join('\n');
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'Stick Count Pro v7.0 モニターレポート', text: report });
+          showFloatingToast('📤 モニターレポート共有シートを開きました');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      copyToClipboard(report);
+      showFloatingToast('📋 モニター診断レポートをコピーしました（LINEやメールに貼付可）');
+    }
+
+    function resetAppForCleanMonitor(resetMode) {
+      let msg = '';
+      if (resetMode === 'blank') {
+        msg = '【確認】現在のデータを「白紙スターター状態（サンプル1曲のみ）」に初期化しますか？\n※必要な場合は先に「☁️ バックアップ」からコピー保存してください。';
+      } else if (resetMode === 'commercial') {
+        msg = '【確認】現在のデータを「商用フリー練習曲セット（オリジナル8曲）」に初期化しますか？\n※一般モニター配布やApp Store審査提出に最適なクリーン状態です。';
+      } else {
+        msg = '【確認】全セットリストと設定を「標準22曲サンプル状態」にリセットしますか？\n※必要な場合は先に「☁️ バックアップ」からコピー保存してください。';
+      }
+      if (!window.confirm(msg)) return;
+
+      stopMetronomeAndReset();
+      if (resetMode === 'blank') {
+        appState.setlists = {
+          'default': {
+            name: `新規LIVEセット (${new Date().toLocaleDateString('ja-JP')})`,
+            songs: [
+              { id: 's_starter_1', code: '001', title: 'Sample Song 1', bpm: 120, beat: '4拍', artist: 'My Band', album: '', memo: '「➕曲追加」や「📸カメラ取込」から曲を追加できます' }
+            ]
+          }
+        };
+        appState.activeSetlistId = 'default';
+        appState.currentLiveSongIdx = 0;
+        appState.masterCatalog = {
+          '001': { code: '001', title: 'Sample Song 1', bpm: 120, beat: '4拍', artist: 'My Band', album: '', memo: '「➕曲追加」や「📸カメラ取込」から曲を追加できます', analysis: '', refUrl: '', refLinks: [] }
+        };
+      } else if (resetMode === 'commercial') {
+        const cleanSongs = JSON.parse(JSON.stringify(COMMERCIAL_CLEAN_SETLIST));
+        appState.setlists = {
+          'default': {
+            name: 'Stage Essentials Setlist (8曲)',
+            songs: cleanSongs
+          }
+        };
+        appState.activeSetlistId = 'default';
+        appState.currentLiveSongIdx = 0;
+        appState.masterCatalog = {};
+        cleanSongs.forEach(s => {
+          appState.masterCatalog[s.code] = { ...s, analysis: '', refUrl: '', refLinks: [] };
+        });
+      } else {
+        try { localStorage.removeItem('stick_count_pro_v2_state'); } catch (_) {}
+        appState.setlists = {
+          'default': { name: '2026 11/28 LIVE (ロング版)', songs: JSON.parse(JSON.stringify(DEFAULT_SETLIST)) }
+        };
+        appState.activeSetlistId = 'default';
+        appState.currentLiveSongIdx = 0;
+        appState.masterCatalog = {};
+        initMasterCatalogV3();
+      }
+
+      saveState();
+      syncSetlistSelector();
+      renderSetlist();
+      if (typeof renderQuickAddDbList === 'function') renderQuickAddDbList();
+      updateBannerSong();
+      closeModal('settingsModal');
+      switchTab(5);
+      showFloatingToast(
+        resetMode === 'blank'
+          ? '📄 白紙スターター状態に初期化しました'
+          : (resetMode === 'commercial' ? '🎸 商用フリー練習曲セット（8曲）に初期化しました' : '🔄 標準22曲サンプル状態に初期化しました')
+      );
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      syncWakeLockButtonUI();
+      if (appState.language === 'en') {
+        changeLanguage('en');
+      }
+      requestStageWakeLock();
     });
 
   </script>
