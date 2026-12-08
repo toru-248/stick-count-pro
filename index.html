@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Stick Count Pro v7.0</title>
+  <title>Stick Count Pro v7.1</title>
+  <meta id="appThemeColorMeta" name="theme-color" content="#060b16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Stick Count">
@@ -19,16 +20,32 @@
         extend: {
           colors: {
             navy: {
-              950: '#060b16',
-              900: '#0e172a',
-              850: '#131f38',
-              800: '#1e293b',
-              700: '#334155'
+              950: 'rgb(var(--c-navy-950) / <alpha-value>)',
+              900: 'rgb(var(--c-navy-900) / <alpha-value>)',
+              850: 'rgb(var(--c-navy-850) / <alpha-value>)',
+              800: 'rgb(var(--c-slate-800) / <alpha-value>)',
+              700: 'rgb(var(--c-slate-700) / <alpha-value>)'
+            },
+            slate: {
+              950: 'rgb(var(--c-slate-950) / <alpha-value>)',
+              900: 'rgb(var(--c-slate-900) / <alpha-value>)',
+              850: 'rgb(var(--c-slate-850) / <alpha-value>)',
+              800: 'rgb(var(--c-slate-800) / <alpha-value>)',
+              700: 'rgb(var(--c-slate-700) / <alpha-value>)',
+              600: 'rgb(var(--c-slate-600) / <alpha-value>)'
             },
             cyan: {
-              400: '#38bdf8',
-              500: '#06b6d4',
-              600: '#0284c7'
+              50:  'rgb(var(--c-pri-200) / <alpha-value>)',
+              100: 'rgb(var(--c-pri-200) / <alpha-value>)',
+              200: 'rgb(var(--c-pri-200) / <alpha-value>)',
+              300: 'rgb(var(--c-pri-300) / <alpha-value>)',
+              400: 'rgb(var(--c-pri-400) / <alpha-value>)',
+              500: 'rgb(var(--c-pri-500) / <alpha-value>)',
+              600: 'rgb(var(--c-pri-600) / <alpha-value>)',
+              700: 'rgb(var(--c-pri-700) / <alpha-value>)',
+              800: 'rgb(var(--c-pri-800) / <alpha-value>)',
+              900: 'rgb(var(--c-pri-900) / <alpha-value>)',
+              950: 'rgb(var(--c-pri-950) / <alpha-value>)'
             }
           }
         }
@@ -37,36 +54,230 @@
   </script>
 
   <style>
-    /* Global & Reset Styles */
-    :root {
+    /* Global & 5-Color Theme Palette Variables (v7.1) */
+    :root,
+    html[data-theme="navy"] {
       font-size: 100%;
+      --c-navy-950: 6 11 22;
+      --c-navy-900: 14 23 42;
+      --c-navy-850: 19 31 56;
+      --c-slate-950: 4 9 20;
+      --c-slate-900: 15 23 42;
+      --c-slate-850: 22 34 59;
+      --c-slate-800: 30 41 59;
+      --c-slate-700: 51 65 85;
+      --c-slate-600: 71 85 105;
+      --c-pri-200: 186 230 253;
+      --c-pri-300: 125 211 252;
+      --c-pri-400: 56 189 248;
+      --c-pri-500: 6 182 212;
+      --c-pri-600: 2 132 199;
+      --c-pri-700: 14 116 144;
+      --c-pri-800: 21 94 117;
+      --c-pri-900: 22 78 99;
+      --c-pri-950: 8 51 68;
+      --theme-header-sub-bg: #111c33;
+      --theme-pad-inner: #1e293b;
+      --theme-pad-outer: #0e172a;
+      --theme-pad-act-inner: #1e3a5f;
+      --theme-pad-act-outer: #0f2744;
+      --theme-flash-bg: #162a4a;
+      --theme-beat1-bg: #10b981;
+      --theme-beat1-border: #a7f3d0;
+      --theme-beat1-glow: 16 185 129;
+      --theme-beat1-text: #34d399;
+      --theme-beat1-card-bg: #0f352e;
     }
+
+    /* ② サクラローズ (Sakura Rose - 上品で華やかな大人ピンク) */
+    html[data-theme="sakura"] {
+      --c-navy-950: 19 9 16;
+      --c-navy-900: 33 15 28;
+      --c-navy-850: 43 21 37;
+      --c-slate-950: 15 6 13;
+      --c-slate-900: 30 14 26;
+      --c-slate-850: 45 21 39;
+      --c-slate-800: 54 27 46;
+      --c-slate-700: 82 44 70;
+      --c-slate-600: 109 62 94;
+      --c-pri-200: 252 231 243;
+      --c-pri-300: 249 168 212;
+      --c-pri-400: 244 114 182;
+      --c-pri-500: 236 72 153;
+      --c-pri-600: 190 24 93;
+      --c-pri-700: 157 23 77;
+      --c-pri-800: 131 24 67;
+      --c-pri-900: 112 26 60;
+      --c-pri-950: 74 14 38;
+      --theme-header-sub-bg: #281322;
+      --theme-pad-inner: #381b30;
+      --theme-pad-outer: #210f1c;
+      --theme-pad-act-inner: #592248;
+      --theme-pad-act-outer: #2f1227;
+      --theme-flash-bg: #421a35;
+      --theme-beat1-bg: #10b981;
+      --theme-beat1-border: #a7f3d0;
+      --theme-beat1-glow: 16 185 129;
+      --theme-beat1-text: #34d399;
+      --theme-beat1-card-bg: #10362e;
+    }
+
+    /* ③ フォレストミント (Forest Mint - 目に優しいボタニカル緑) */
+    html[data-theme="mint"] {
+      --c-navy-950: 5 18 15;
+      --c-navy-900: 11 32 27;
+      --c-navy-850: 16 43 36;
+      --c-slate-950: 3 14 11;
+      --c-slate-900: 10 29 24;
+      --c-slate-850: 17 44 37;
+      --c-slate-800: 22 53 45;
+      --c-slate-700: 38 82 70;
+      --c-slate-600: 56 110 95;
+      --c-pri-200: 204 251 241;
+      --c-pri-300: 153 246 228;
+      --c-pri-400: 45 212 191;
+      --c-pri-500: 20 184 166;
+      --c-pri-600: 15 118 110;
+      --c-pri-700: 17 94 89;
+      --c-pri-800: 19 78 74;
+      --c-pri-900: 19 68 64;
+      --c-pri-950: 6 44 40;
+      --theme-header-sub-bg: #0e2620;
+      --theme-pad-inner: #16382f;
+      --theme-pad-outer: #0b201b;
+      --theme-pad-act-inner: #1d5245;
+      --theme-pad-act-outer: #0f2e27;
+      --theme-flash-bg: #143d34;
+      --theme-beat1-bg: #f59e0b;
+      --theme-beat1-border: #fde68a;
+      --theme-beat1-glow: 245 158 11;
+      --theme-beat1-text: #fbbf24;
+      --theme-beat1-card-bg: #38280d;
+    }
+
+    /* ④ ヴィンテージアンバー (Vintage Amber - 木目＆真空管ゴールド) */
+    html[data-theme="amber"] {
+      --c-navy-950: 19 11 6;
+      --c-navy-900: 34 21 11;
+      --c-navy-850: 45 28 15;
+      --c-slate-950: 14 8 4;
+      --c-slate-900: 30 18 10;
+      --c-slate-850: 44 27 15;
+      --c-slate-800: 56 35 20;
+      --c-slate-700: 84 54 32;
+      --c-slate-600: 112 74 46;
+      --c-pri-200: 254 243 199;
+      --c-pri-300: 253 230 138;
+      --c-pri-400: 251 191 36;
+      --c-pri-500: 245 158 11;
+      --c-pri-600: 180 83 9;
+      --c-pri-700: 146 64 14;
+      --c-pri-800: 120 53 15;
+      --c-pri-900: 99 44 13;
+      --c-pri-950: 66 28 7;
+      --theme-header-sub-bg: #28190d;
+      --theme-pad-inner: #3a2414;
+      --theme-pad-outer: #22150b;
+      --theme-pad-act-inner: #593518;
+      --theme-pad-act-outer: #301c0d;
+      --theme-flash-bg: #452912;
+      --theme-beat1-bg: #10b981;
+      --theme-beat1-border: #a7f3d0;
+      --theme-beat1-glow: 16 185 129;
+      --theme-beat1-text: #34d399;
+      --theme-beat1-card-bg: #0f352e;
+    }
+
+    /* ⑤ トワイライトラベンダー (Twilight Lavender - 気品と透明感のパープル) */
+    html[data-theme="lavender"] {
+      --c-navy-950: 12 8 23;
+      --c-navy-900: 23 16 42;
+      --c-navy-850: 32 23 56;
+      --c-slate-950: 9 5 18;
+      --c-slate-900: 21 14 38;
+      --c-slate-850: 31 22 55;
+      --c-slate-800: 41 29 71;
+      --c-slate-700: 65 48 107;
+      --c-slate-600: 90 69 140;
+      --c-pri-200: 237 233 254;
+      --c-pri-300: 221 214 254;
+      --c-pri-400: 167 139 250;
+      --c-pri-500: 139 92 246;
+      --c-pri-600: 109 40 217;
+      --c-pri-700: 91 33 182;
+      --c-pri-800: 76 29 149;
+      --c-pri-900: 62 24 122;
+      --c-pri-950: 40 14 82;
+      --theme-header-sub-bg: #1c1432;
+      --theme-pad-inner: #2a1e4a;
+      --theme-pad-outer: #17102a;
+      --theme-pad-act-inner: #3f2b70;
+      --theme-pad-act-outer: #21153d;
+      --theme-flash-bg: #2f1f54;
+      --theme-beat1-bg: #10b981;
+      --theme-beat1-border: #a7f3d0;
+      --theme-beat1-glow: 16 185 129;
+      --theme-beat1-text: #34d399;
+      --theme-beat1-card-bg: #0f352e;
+    }
+
     body {
-      background-color: #060b16;
+      background-color: rgb(var(--c-navy-950));
       color: #f8fafc;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       -webkit-user-select: none;
       touch-action: manipulation;
+      transition: background-color 0.2s ease;
     }
     input, textarea {
       user-select: text !important;
       -webkit-user-select: text !important;
     }
-    
+    input[type="range"] {
+      accent-color: rgb(var(--c-pri-500));
+    }
+
+    /* Soft Light-Orange Prev / Next Song Buttons (v7.1 薄いオレンジ色) */
+    .soft-orange-nav-btn {
+      background: linear-gradient(180deg, #fad2a8 0%, #f3ad6f 100%) !important;
+      border: 2px solid #fed7aa !important;
+      color: #261206 !important;
+      box-shadow: 0 4px 14px -2px rgba(251, 146, 60, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.48) !important;
+    }
+    .soft-orange-nav-btn:hover {
+      filter: brightness(1.04);
+    }
+    .soft-orange-nav-btn:active {
+      background: linear-gradient(180deg, #f5be86 0%, #ea964f 100%) !important;
+      border-color: #ffedd5 !important;
+    }
+    .soft-orange-nav-btn .nav-arrow-icon {
+      color: #9a3412 !important;
+    }
+    .soft-orange-nav-sm {
+      background: linear-gradient(180deg, #fad2a8 0%, #f3ad6f 100%) !important;
+      border: 1px solid #fed7aa !important;
+      color: #261206 !important;
+      box-shadow: 0 2px 6px rgba(251, 146, 60, 0.2) !important;
+    }
+    .soft-orange-nav-sm:active {
+      background: linear-gradient(180deg, #f5be86 0%, #ea964f 100%) !important;
+    }
+
     /* Sleek Border & Glow Effects */
     .navy-card {
-      background: #0e172a;
-      border: 1px solid rgba(56, 189, 248, 0.18);
+      background: rgb(var(--c-navy-900));
+      border: 1px solid rgb(var(--c-pri-400) / 0.20);
       box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
     }
     .navy-card-alt {
-      background: #131f38;
-      border: 1px solid rgba(56, 189, 248, 0.15);
+      background: rgb(var(--c-navy-850));
+      border: 1px solid rgb(var(--c-pri-400) / 0.16);
     }
     .glow-cyan {
-      box-shadow: 0 0 15px rgba(6, 182, 212, 0.35);
+      box-shadow: 0 0 15px rgb(var(--c-pri-500) / 0.35);
     }
     .glow-emerald {
       box-shadow: 0 0 15px rgba(16, 185, 129, 0.35);
@@ -80,57 +291,57 @@
       transition: background-color 0.04s ease-out, border-color 0.04s ease-out, box-shadow 0.04s ease-out, color 0.04s ease-out;
     }
     .beat-dot.active {
-      background-color: #06b6d4 !important;
-      border-color: #bae6fd !important;
-      color: #060b16 !important;
-      box-shadow: 0 0 18px #06b6d4, inset 0 0 8px rgba(255, 255, 255, 0.45) !important;
+      background-color: rgb(var(--c-pri-500)) !important;
+      border-color: rgb(var(--c-pri-200)) !important;
+      color: rgb(var(--c-navy-950)) !important;
+      box-shadow: 0 0 18px rgb(var(--c-pri-500)), inset 0 0 8px rgba(255, 255, 255, 0.45) !important;
     }
     .beat-dot.accent-active {
-      background-color: #10b981 !important;
-      border-color: #a7f3d0 !important;
-      color: #060b16 !important;
-      box-shadow: 0 0 22px #10b981, inset 0 0 10px rgba(255, 255, 255, 0.5) !important;
+      background-color: var(--theme-beat1-bg) !important;
+      border-color: var(--theme-beat1-border) !important;
+      color: rgb(var(--c-navy-950)) !important;
+      box-shadow: 0 0 22px var(--theme-beat1-bg), inset 0 0 10px rgba(255, 255, 255, 0.5) !important;
     }
     /* v5.4 Dark-Stage Low-Glare Mode: ONLY the "1" "2" "3" "4" text glows (zero box/panel flash!) */
     .beat-dot.text-glow-active {
-      background-color: #0f172a !important;
-      border-color: #1e293b !important;
+      background-color: rgb(var(--c-slate-900)) !important;
+      border-color: rgb(var(--c-slate-800)) !important;
       box-shadow: none !important;
-      color: #38bdf8 !important;
-      text-shadow: 0 0 8px rgba(56, 189, 248, 0.85) !important;
+      color: rgb(var(--c-pri-400)) !important;
+      text-shadow: 0 0 8px rgb(var(--c-pri-400) / 0.85) !important;
       font-size: 16px !important;
     }
     .beat-dot.text-glow-accent {
-      background-color: #0f172a !important;
-      border-color: #1e293b !important;
+      background-color: rgb(var(--c-slate-900)) !important;
+      border-color: rgb(var(--c-slate-800)) !important;
       box-shadow: none !important;
-      color: #34d399 !important;
-      text-shadow: 0 0 10px rgba(52, 211, 153, 0.95) !important;
+      color: var(--theme-beat1-text) !important;
+      text-shadow: 0 0 10px rgb(var(--theme-beat1-glow) / 0.95) !important;
       font-size: 17px !important;
     }
     .live-card-flash {
-      border-color: #38bdf8 !important;
-      box-shadow: 0 0 22px rgba(56, 189, 248, 0.55), inset 0 0 14px rgba(6, 182, 212, 0.28) !important;
-      background-color: #162a4a !important;
+      border-color: rgb(var(--c-pri-400)) !important;
+      box-shadow: 0 0 22px rgb(var(--c-pri-400) / 0.55), inset 0 0 14px rgb(var(--c-pri-500) / 0.28) !important;
+      background-color: var(--theme-flash-bg) !important;
     }
     .live-card-accent-flash {
-      border-color: #34d399 !important;
-      box-shadow: 0 0 26px rgba(16, 185, 129, 0.65), inset 0 0 18px rgba(16, 185, 129, 0.35) !important;
-      background-color: #0f352e !important;
+      border-color: var(--theme-beat1-text) !important;
+      box-shadow: 0 0 26px rgb(var(--theme-beat1-glow) / 0.65), inset 0 0 18px rgb(var(--theme-beat1-glow) / 0.35) !important;
+      background-color: var(--theme-beat1-card-bg) !important;
     }
 
     /* Tap Pad Touch Feedback (Locked Geometry - No Vertical Bounce) */
     .tap-pad {
-      background: radial-gradient(circle, #1e293b 0%, #0e172a 100%);
-      border: 2px solid rgba(56, 189, 248, 0.3);
+      background: radial-gradient(circle, var(--theme-pad-inner) 0%, var(--theme-pad-outer) 100%);
+      border: 2px solid rgb(var(--c-pri-400) / 0.32);
       touch-action: none;
       contain: layout paint;
       transition: border-color 0.06s ease, box-shadow 0.06s ease;
     }
     .tap-pad:active, .tap-pad.flash-active {
-      border-color: #38bdf8;
-      box-shadow: inset 0 0 28px rgba(56, 189, 248, 0.32), 0 0 16px rgba(6, 182, 212, 0.28);
-      background: radial-gradient(circle, #1e3a5f 0%, #0f2744 100%);
+      border-color: rgb(var(--c-pri-400));
+      box-shadow: inset 0 0 28px rgb(var(--c-pri-400) / 0.32), 0 0 16px rgb(var(--c-pri-500) / 0.28);
+      background: radial-gradient(circle, var(--theme-pad-act-inner) 0%, var(--theme-pad-act-outer) 100%);
     }
 
     /* Spacious full-width stage title clamp with generous line-height & descender clearance (v4.8) */
@@ -150,10 +361,10 @@
       height: 5px;
     }
     ::-webkit-scrollbar-track {
-      background: #060b16;
+      background: rgb(var(--c-navy-950));
     }
     ::-webkit-scrollbar-thumb {
-      background: #334155;
+      background: rgb(var(--c-slate-700));
       border-radius: 4px;
     }
 
@@ -187,7 +398,7 @@
       overflow-x: clip;
     }
     .safe-top-pad {
-      background-color: #060b16;
+      background-color: rgb(var(--c-navy-950));
       padding-top: max(calc(env(safe-area-inset-top, 0px) + 12px), 16px);
       padding-bottom: 8px;
     }
@@ -203,7 +414,7 @@
       left: 0;
       right: 0;
       height: env(safe-area-inset-top, 0px);
-      background-color: #060b16;
+      background-color: rgb(var(--c-navy-950));
       z-index: 42;
       pointer-events: none;
     }
@@ -360,8 +571,8 @@
         display: flex !important;
         align-items: center;
         gap: 5px;
-        background: #0e172a;
-        border: 1px solid rgba(56, 189, 248, 0.28);
+        background: rgb(var(--c-navy-900));
+        border: 1px solid rgb(var(--c-pri-400) / 0.30);
         border-radius: 13px;
         padding: 4px 7px;
         margin: 0 !important;
@@ -448,7 +659,7 @@
         gap: 4px !important;
         padding-left: 5px;
         border-left: 1px solid rgba(148, 163, 184, 0.22);
-        background: #0e172a;
+        background: rgb(var(--c-navy-900));
         position: relative;
         z-index: 2;
       }
@@ -530,8 +741,8 @@
         overflow-y: auto !important;
         overflow-x: hidden !important;
         -webkit-overflow-scrolling: touch;
-        background: #0e172a !important;
-        border: 2px solid rgba(6, 182, 212, 0.45) !important;
+        background: rgb(var(--c-navy-900)) !important;
+        border: 2px solid rgb(var(--c-pri-500) / 0.48) !important;
         border-radius: 16px !important;
         padding: 8px 9px 10px 9px !important;
         box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.55) !important;
@@ -576,8 +787,8 @@
         padding: 8px 11px !important;
         gap: 4px !important;
         margin: 0 !important;
-        background: #0e172a !important;
-        border: 2px solid rgba(6, 182, 212, 0.45) !important;
+        background: rgb(var(--c-navy-900)) !important;
+        border: 2px solid rgb(var(--c-pri-500) / 0.48) !important;
         border-radius: 16px !important;
         box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.55) !important;
         box-sizing: border-box !important;
@@ -656,8 +867,8 @@
         margin: 0 !important;
         padding: 8px 10px !important;
         border-width: 1px !important;
-        border-color: rgba(56, 189, 248, 0.32) !important;
-        background: #111c33 !important;
+        border-color: rgb(var(--c-pri-400) / 0.34) !important;
+        background: var(--theme-header-sub-bg) !important;
         flex-shrink: 0;
       }
       #activeSetlistTriggerBtn {
@@ -881,6 +1092,18 @@
     if (window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)) {
       document.documentElement.classList.add('ios-standalone');
     }
+    try {
+      var _earlyTheme = localStorage.getItem('stick_count_pro_theme') || '';
+      if (!_earlyTheme) {
+        var _rawSt = localStorage.getItem('stick_count_pro_v2_state');
+        if (_rawSt) _earlyTheme = (JSON.parse(_rawSt) || {}).colorTheme || '';
+      }
+      var _validThemes = { navy: '#060b16', sakura: '#130910', mint: '#05120f', amber: '#130b06', lavender: '#0c0817' };
+      var _picked = _validThemes[_earlyTheme] ? _earlyTheme : 'navy';
+      document.documentElement.setAttribute('data-theme', _picked);
+      var _tm = document.getElementById('appThemeColorMeta');
+      if (_tm) _tm.setAttribute('content', _validThemes[_picked]);
+    } catch (_) {}
   </script>
 </head>
 
@@ -902,7 +1125,7 @@
           <div id="headerTitleBlock">
             <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5">
               <span class="header-app-name-text">Stick Count Pro</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v7.0</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v7.1</span>
             </h1>
             <p class="header-app-sub-text text-[11px] text-slate-400 font-medium">Precision Drum Tempo &amp; Live System</p>
           </div>
@@ -974,8 +1197,8 @@
         </div>
         <div class="flex items-center gap-1 flex-shrink-0">
           <button onclick="openCurrentSongKarteViewer()" class="px-2 py-1 bg-indigo-600/40 hover:bg-indigo-600 text-indigo-200 border border-indigo-400/40 rounded-lg text-xs font-bold active:scale-95 transition" title="譜面・動画・分析メモを開く">📂 カルテ</button>
-          <button onclick="stepLiveSong(-1)" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-bold active:scale-95 transition">◀ 前</button>
-          <button onclick="stepLiveSong(1)" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-bold active:scale-95 transition">次 ▶</button>
+          <button onclick="stepLiveSong(-1)" class="soft-orange-nav-sm px-2.5 py-1 rounded-lg text-xs font-extrabold active:scale-95 transition">◀ 前</button>
+          <button onclick="stepLiveSong(1)" class="soft-orange-nav-sm px-2.5 py-1 rounded-lg text-xs font-extrabold active:scale-95 transition">次 ▶</button>
         </div>
       </div>
 
@@ -1057,8 +1280,8 @@
         <div class="flex justify-between items-center text-[11px] text-slate-400 font-semibold">
           <span>最高記録: <strong id="bestStreakDisplay" class="text-white">0</strong> 連続</span>
           <div class="flex items-center gap-3">
-            <button onclick="stepLiveSong(-1)" class="text-cyan-400 hover:underline">◀ 前曲</button>
-            <button onclick="stepLiveSong(1)" class="text-cyan-400 hover:underline">次曲 ▶</button>
+            <button onclick="stepLiveSong(-1)" class="text-orange-300 font-extrabold hover:underline">◀ 前曲</button>
+            <button onclick="stepLiveSong(1)" class="text-orange-300 font-extrabold hover:underline">次曲 ▶</button>
             <button onclick="resetFocusStreak()" class="text-slate-500 underline hover:text-slate-300">リセット</button>
           </div>
         </div>
@@ -1180,8 +1403,8 @@
             <span id="tokkunSongName" class="text-xs font-extrabold text-white truncate">A Hard Day's Night</span>
           </div>
           <div class="flex items-center gap-1 shrink-0">
-            <button type="button" onclick="stepTokkunSong(-1)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-bold">◀ 前</button>
-            <button type="button" onclick="stepTokkunSong(1)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-bold">次 ▶</button>
+            <button type="button" onclick="stepTokkunSong(-1)" class="soft-orange-nav-sm px-2.5 py-1 rounded-lg text-[11px] font-extrabold active:scale-95 transition">◀ 前</button>
+            <button type="button" onclick="stepTokkunSong(1)" class="soft-orange-nav-sm px-2.5 py-1 rounded-lg text-[11px] font-extrabold active:scale-95 transition">次 ▶</button>
           </div>
         </div>
 
@@ -1645,10 +1868,10 @@
           <button type="button" id="liveBlinkToggleBtn" onclick="toggleLiveBlinker()" class="w-full py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-black shadow-md transition">▶️ 点滅スタート</button>
         </div>
 
-        <!-- Stage Controls Row B: Prev Song | 点滅切り替え (Dark-Stage Text-Only Toggle) | Next Song (v5.7 Flex-Fit) -->
+        <!-- Stage Controls Row B: Soft-Orange Prev Song | 点滅切り替え (Dark-Stage Text-Only Toggle) | Soft-Orange Next Song (v7.1) -->
         <div id="liveDockRowB" class="dock-stage-row-b grid grid-cols-3 gap-2">
-          <button type="button" onclick="stepLiveSongInPlace(-1)" class="w-full h-[104px] min-h-[104px] rounded-2xl bg-slate-800/95 hover:bg-slate-700 active:bg-slate-700 active:border-cyan-400 text-white border-2 border-slate-700 shadow-md transition flex items-center justify-center gap-1.5 text-base font-black tracking-wide">
-            <span class="text-cyan-400 text-lg">◀</span><span>前曲</span>
+          <button type="button" id="livePrevSongBtn" onclick="stepLiveSongInPlace(-1)" class="soft-orange-nav-btn w-full h-[104px] min-h-[104px] rounded-2xl transition active:scale-[0.985] flex items-center justify-center gap-1.5 text-base font-black tracking-wide">
+            <span class="nav-arrow-icon text-lg">◀</span><span id="livePrevSongLabel">前曲</span>
           </button>
 
           <button type="button" id="liveBlinkStyleBtn" onclick="toggleLiveTextOnlyBlink()" class="w-full h-[104px] min-h-[104px] rounded-2xl bg-slate-900/95 hover:bg-slate-800 active:bg-slate-800 text-slate-200 border-2 border-slate-700 shadow-md transition flex flex-col items-center justify-center px-1 gap-1">
@@ -1656,8 +1879,8 @@
             <span id="liveBlinkStyleSub" class="text-[10px] font-black px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 whitespace-nowrap">通常発光</span>
           </button>
 
-          <button type="button" onclick="stepLiveSongInPlace(1)" class="w-full h-[104px] min-h-[104px] rounded-2xl bg-slate-800/95 hover:bg-slate-700 active:bg-slate-700 active:border-cyan-400 text-white border-2 border-slate-700 shadow-md transition flex items-center justify-center gap-1.5 text-base font-black tracking-wide">
-            <span>次曲</span><span class="text-cyan-400 text-lg">▶</span>
+          <button type="button" id="liveNextSongBtn" onclick="stepLiveSongInPlace(1)" class="soft-orange-nav-btn w-full h-[104px] min-h-[104px] rounded-2xl transition active:scale-[0.985] flex items-center justify-center gap-1.5 text-base font-black tracking-wide">
+            <span id="liveNextSongLabel">次曲</span><span class="nav-arrow-icon text-lg">▶</span>
           </button>
         </div>
 
@@ -1790,6 +2013,36 @@
             <button type="button" onclick="adjustDockBpmSize(4)" class="w-7 h-7 rounded-lg bg-slate-800 text-cyan-400 font-black border border-slate-700 shrink-0">＋</button>
           </div>
         </div>
+
+        <!-- Quick 5-Color Theme Bar in Edit Mode (v7.1 Live Preview) -->
+        <div class="pt-2 border-t border-slate-800/80 space-y-1.5">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-extrabold text-cyan-300">🎨 全体カラー着せ替え（5色）</span>
+            <span id="editActiveThemeLabel" class="text-[10px] font-bold text-slate-300">① ネイビーブルー</span>
+          </div>
+          <div class="grid grid-cols-5 gap-1.5 text-[10px] font-extrabold">
+            <button type="button" data-theme-pick="navy" onclick="setAppColorTheme('navy')" class="theme-pick-chip py-1.5 px-1 rounded-xl border flex flex-col items-center gap-1 transition" style="background:#0e172a; border-color:#38bdf8; color:#f8fafc;">
+              <span class="w-4 h-4 rounded-full border border-white/40 block" style="background:linear-gradient(135deg,#38bdf8,#0284c7);"></span>
+              <span class="truncate">ネイビー</span>
+            </button>
+            <button type="button" data-theme-pick="sakura" onclick="setAppColorTheme('sakura')" class="theme-pick-chip py-1.5 px-1 rounded-xl border flex flex-col items-center gap-1 transition" style="background:#210f1c; border-color:rgba(244,114,182,0.35); color:#fbcfe8;">
+              <span class="w-4 h-4 rounded-full border border-white/40 block" style="background:linear-gradient(135deg,#f9a8d4,#db2777);"></span>
+              <span class="truncate">サクラ</span>
+            </button>
+            <button type="button" data-theme-pick="mint" onclick="setAppColorTheme('mint')" class="theme-pick-chip py-1.5 px-1 rounded-xl border flex flex-col items-center gap-1 transition" style="background:#0b201b; border-color:rgba(45,212,191,0.35); color:#99f6e4;">
+              <span class="w-4 h-4 rounded-full border border-white/40 block" style="background:linear-gradient(135deg,#5eead4,#0f766e);"></span>
+              <span class="truncate">ミント</span>
+            </button>
+            <button type="button" data-theme-pick="amber" onclick="setAppColorTheme('amber')" class="theme-pick-chip py-1.5 px-1 rounded-xl border flex flex-col items-center gap-1 transition" style="background:#22150b; border-color:rgba(251,191,36,0.35); color:#fde68a;">
+              <span class="w-4 h-4 rounded-full border border-white/40 block" style="background:linear-gradient(135deg,#fcd34d,#b45309);"></span>
+              <span class="truncate">アンバー</span>
+            </button>
+            <button type="button" data-theme-pick="lavender" onclick="setAppColorTheme('lavender')" class="theme-pick-chip py-1.5 px-1 rounded-xl border flex flex-col items-center gap-1 transition" style="background:#17102a; border-color:rgba(167,139,250,0.35); color:#ddd6fe;">
+              <span class="w-4 h-4 rounded-full border border-white/40 block" style="background:linear-gradient(135deg,#c4b5fd,#6d28d9);"></span>
+              <span class="truncate">ラベンダー</span>
+            </button>
+          </div>
+        </div>
       </section>
 
       <!-- Action Button Grid (A4, OCR/PDF, Vault, DB, Lock) -->
@@ -1862,6 +2115,72 @@
 
       <!-- Modal Body (Scrollable) -->
       <div class="p-4 space-y-4 overflow-y-auto text-xs">
+
+        <!-- Card 0: 5-Color Overall App Theme Selector (v7.1) -->
+        <div class="navy-card-alt p-3.5 rounded-2xl space-y-2.5 border border-cyan-500/35">
+          <div class="flex items-center justify-between gap-2">
+            <label id="settingsThemeHeading" class="font-extrabold text-cyan-300 flex items-center gap-1.5">🎨 全体カラーテーマ（5色着せ替え）</label>
+            <span id="settingsActiveThemeLabel" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">① ネイビーブルー</span>
+          </div>
+          <p id="settingsThemeSub" class="text-[10px] text-slate-300 leading-snug">気分や愛用の楽器に合わせてアプリ全体の配色を着せ替えられます（自動保存）。</p>
+
+          <div class="grid grid-cols-1 gap-1.5">
+            <button type="button" data-theme-card="navy" onclick="setAppColorTheme('navy')" class="w-full p-2 rounded-xl border flex items-center justify-between gap-2.5 text-left transition active:scale-[0.99]" style="background:#0e172a; border-color:#38bdf8;">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-7 h-7 rounded-full shrink-0 border-2 border-white/60 shadow-inner block" style="background:radial-gradient(circle at 35% 35%, #38bdf8 0%, #0284c7 55%, #060b16 100%);"></span>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-white text-xs truncate" data-theme-title="navy">① ネイビーブルー（標準）</div>
+                  <div class="text-[10px] text-sky-200/80 truncate" data-theme-desc="navy">深夜のダークネイビー × クリアなシアン発光</div>
+                </div>
+              </div>
+              <span data-theme-check="navy" class="text-[11px] font-black px-2 py-0.5 rounded-lg bg-sky-400 text-slate-950 shrink-0">選択中</span>
+            </button>
+
+            <button type="button" data-theme-card="sakura" onclick="setAppColorTheme('sakura')" class="w-full p-2 rounded-xl border flex items-center justify-between gap-2.5 text-left transition active:scale-[0.99]" style="background:#210f1c; border-color:rgba(244,114,182,0.35);">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-7 h-7 rounded-full shrink-0 border-2 border-white/60 shadow-inner block" style="background:radial-gradient(circle at 35% 35%, #f9a8d4 0%, #db2777 55%, #130910 100%);"></span>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-pink-100 text-xs truncate" data-theme-title="sakura">② サクラローズ（大人ピンク）</div>
+                  <div class="text-[10px] text-pink-200/75 truncate" data-theme-desc="sakura">深みのあるワインプラム × やわらかな桜ピンク</div>
+                </div>
+              </div>
+              <span data-theme-check="sakura" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-black/30 text-pink-200/80 shrink-0">切替</span>
+            </button>
+
+            <button type="button" data-theme-card="mint" onclick="setAppColorTheme('mint')" class="w-full p-2 rounded-xl border flex items-center justify-between gap-2.5 text-left transition active:scale-[0.99]" style="background:#0b201b; border-color:rgba(45,212,191,0.35);">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-7 h-7 rounded-full shrink-0 border-2 border-white/60 shadow-inner block" style="background:radial-gradient(circle at 35% 35%, #5eead4 0%, #0f766e 55%, #05120f 100%);"></span>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-teal-100 text-xs truncate" data-theme-title="mint">③ フォレストミント（ボタニカル緑）</div>
+                  <div class="text-[10px] text-teal-200/75 truncate" data-theme-desc="mint">深い森のグリーン × 目に優しい爽やかミント</div>
+                </div>
+              </div>
+              <span data-theme-check="mint" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-black/30 text-teal-200/80 shrink-0">切替</span>
+            </button>
+
+            <button type="button" data-theme-card="amber" onclick="setAppColorTheme('amber')" class="w-full p-2 rounded-xl border flex items-center justify-between gap-2.5 text-left transition active:scale-[0.99]" style="background:#22150b; border-color:rgba(251,191,36,0.35);">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-7 h-7 rounded-full shrink-0 border-2 border-white/60 shadow-inner block" style="background:radial-gradient(circle at 35% 35%, #fcd34d 0%, #b45309 55%, #130b06 100%);"></span>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-amber-100 text-xs truncate" data-theme-title="amber">④ ヴィンテージアンバー（木目＆真空管）</div>
+                  <div class="text-[10px] text-amber-200/75 truncate" data-theme-desc="amber">エスプレッソウッド × 温かいハニーゴールド</div>
+                </div>
+              </div>
+              <span data-theme-check="amber" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-black/30 text-amber-200/80 shrink-0">切替</span>
+            </button>
+
+            <button type="button" data-theme-card="lavender" onclick="setAppColorTheme('lavender')" class="w-full p-2 rounded-xl border flex items-center justify-between gap-2.5 text-left transition active:scale-[0.99]" style="background:#17102a; border-color:rgba(167,139,250,0.35);">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-7 h-7 rounded-full shrink-0 border-2 border-white/60 shadow-inner block" style="background:radial-gradient(circle at 35% 35%, #c4b5fd 0%, #6d28d9 55%, #0c0817 100%);"></span>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-violet-100 text-xs truncate" data-theme-title="lavender">⑤ トワイライトラベンダー（気品パープル）</div>
+                  <div class="text-[10px] text-violet-200/75 truncate" data-theme-desc="lavender">ディープバイオレット × 透明感ラベンダー</div>
+                </div>
+              </div>
+              <span data-theme-check="lavender" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-black/30 text-violet-200/80 shrink-0">切替</span>
+            </button>
+          </div>
+        </div>
 
         <!-- Card 1: Language Selection -->
         <div class="navy-card-alt p-3 rounded-2xl space-y-2">
@@ -2017,7 +2336,7 @@
         <div class="navy-card-alt p-3 rounded-2xl space-y-2.5 border border-indigo-500/35">
           <div class="flex items-center justify-between">
             <span class="font-extrabold text-indigo-300">🧪 モニター検証・診断＆データ初期化</span>
-            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v7.0 製品版</span>
+            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v7.1 製品版</span>
           </div>
           <p class="text-[10px] text-slate-300 leading-relaxed">
             モニターの方からの動作確認レポート作成や、テスト・出荷用の初期データ切替が行えます。
@@ -5299,7 +5618,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v7.0.html';
+      const fileName = customFilename || 'StickCountPro_v7.1.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -6381,7 +6700,7 @@
     <div class="safe-modal-card navy-card w-full max-w-md rounded-3xl flex flex-col overflow-hidden shadow-2xl border-2 border-cyan-500/40">
       <div class="p-3.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
         <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5 truncate">
-          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v7.0)
+          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v7.1)
         </h3>
         <button type="button" onclick="closeModal('privacyLegalModal')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow shrink-0">← 戻る</button>
       </div>
@@ -6409,7 +6728,7 @@
           <div class="font-extrabold text-indigo-300">4. 免責事項・製品情報</div>
           <p class="text-[11px] text-slate-300">
             重要な本番前には「☁️ バックアップ」機能よりデータの控えを保存することを推奨いたします。ステージ演奏時の音量および端末の固定・落下防止には十分ご注意ください。<br>
-            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v7.0 (Commercial Release Edition)</span>
+            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v7.1 (Commercial Release Edition)</span>
           </p>
         </div>
       </div>
@@ -7447,7 +7766,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${escapeHtmlSafe(setlistName)}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v7.0 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v7.1 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -10162,13 +10481,14 @@
       const isLandscape = isLandscapeCockpitActive();
 
       const report = [
-        '【Stick Count Pro v7.0 モニター動作確認レポート】',
+        '【Stick Count Pro v7.1 モニター動作確認レポート】',
         `・日時: ${new Date().toLocaleString('ja-JP')}`,
         `・端末画面: ${window.innerWidth}x${window.innerHeight} (${isLandscape ? '横向き2画面モード' : '縦向きモード'})`,
         `・起動形態: ${isStandalone ? 'ホーム画面アプリ(PWA)' : 'ブラウザ起動'}`,
         `・Audio状態: ${audioCtx ? audioCtx.state : '未初期化(タップ前)'} / 音設定:${appState.masterAudio ? 'ON' : 'OFF'}`,
         `・マイク検知: ${isMicActive ? 'ON' : 'OFF'} (感度:${appState.micThreshold})`,
         `・スリープ防止: ${('wakeLock' in navigator) ? (appState.keepScreenAwake ? '対応・ON' : '対応・OFF') : 'ブラウザ非対応'}`,
+        `・カラーテーマ: ${(typeof APP_COLOR_THEMES !== 'undefined' && APP_COLOR_THEMES[appState.colorTheme]) ? APP_COLOR_THEMES[appState.colorTheme].jaName : (appState.colorTheme || 'navy')}`,
         `・登録データ: セトリ ${setlistCount}件 (現在 ${activeSongsCount}曲) / 曲DB ${dbSongsCount}曲`,
         '・気づいた点・ご感想: ',
         ''
@@ -10176,7 +10496,7 @@
 
       if (navigator.share) {
         try {
-          await navigator.share({ title: 'Stick Count Pro v7.0 モニターレポート', text: report });
+          await navigator.share({ title: 'Stick Count Pro v7.1 モニターレポート', text: report });
           showFloatingToast('📤 モニターレポート共有シートを開きました');
           return;
         } catch (err) {
@@ -10258,6 +10578,183 @@
         changeLanguage('en');
       }
       requestStageWakeLock();
+    });
+
+
+    /* ==========================================================================
+       19. v7.1 5-COLOR THEME ENGINE & SOFT-ORANGE STAGE NAV ENHANCEMENTS
+       ========================================================================== */
+    const APP_COLOR_THEMES = {
+      navy: {
+        id: 'navy',
+        metaBg: '#060b16',
+        borderHex: '#38bdf8',
+        badgeBg: '#38bdf8',
+        jaName: '① ネイビーブルー',
+        enName: '1. Navy Blue',
+        jaTitle: '① ネイビーブルー（標準）',
+        enTitle: '1. Navy Blue (Default)',
+        jaDesc: '深夜のダークネイビー × クリアなシアン発光',
+        enDesc: 'Deep midnight navy & clear cyan stage glow'
+      },
+      sakura: {
+        id: 'sakura',
+        metaBg: '#130910',
+        borderHex: '#f472b6',
+        badgeBg: '#f472b6',
+        jaName: '② サクラローズ',
+        enName: '2. Sakura Rose',
+        jaTitle: '② サクラローズ（大人ピンク）',
+        enTitle: '2. Sakura Rose (Elegant Pink)',
+        jaDesc: '深みのあるワインプラム × やわらかな桜ピンク',
+        enDesc: 'Rich wine-plum & soft cherry blossom glow'
+      },
+      mint: {
+        id: 'mint',
+        metaBg: '#05120f',
+        borderHex: '#2dd4bf',
+        badgeBg: '#2dd4bf',
+        jaName: '③ フォレストミント',
+        enName: '3. Forest Mint',
+        jaTitle: '③ フォレストミント（ボタニカル緑）',
+        enTitle: '3. Forest Mint (Botanical Green)',
+        jaDesc: '深い森のグリーン × 目に優しい爽やかミント',
+        enDesc: 'Deep forest green & soothing botanical mint'
+      },
+      amber: {
+        id: 'amber',
+        metaBg: '#130b06',
+        borderHex: '#fbbf24',
+        badgeBg: '#fbbf24',
+        jaName: '④ ヴィンテージアンバー',
+        enName: '4. Vintage Amber',
+        jaTitle: '④ ヴィンテージアンバー（木目＆真空管）',
+        enTitle: '4. Vintage Amber (Tube Gold)',
+        jaDesc: 'エスプレッソウッド × 温かいハニーゴールド',
+        enDesc: 'Espresso wood & warm tube-amp honey gold'
+      },
+      lavender: {
+        id: 'lavender',
+        metaBg: '#0c0817',
+        borderHex: '#a78bfa',
+        badgeBg: '#a78bfa',
+        jaName: '⑤ トワイライトラベンダー',
+        enName: '5. Twilight Lavender',
+        jaTitle: '⑤ トワイライトラベンダー（気品パープル）',
+        enTitle: '5. Twilight Lavender (Modern Purple)',
+        jaDesc: 'ディープバイオレット × 透明感ラベンダー',
+        enDesc: 'Deep twilight violet & luminous lavender'
+      }
+    };
+
+    if (!appState.colorTheme || !APP_COLOR_THEMES[appState.colorTheme]) {
+      appState.colorTheme = 'navy';
+    }
+
+    function applyColorThemeUI(themeKey) {
+      const key = APP_COLOR_THEMES[themeKey] ? themeKey : 'navy';
+      const info = APP_COLOR_THEMES[key];
+      const isEn = (appState.language === 'en');
+
+      document.documentElement.setAttribute('data-theme', key);
+      const metaEl = document.getElementById('appThemeColorMeta');
+      if (metaEl) metaEl.setAttribute('content', info.metaBg);
+      try { localStorage.setItem('stick_count_pro_theme', key); } catch (_) {}
+
+      const lbl1 = document.getElementById('settingsActiveThemeLabel');
+      const lbl2 = document.getElementById('editActiveThemeLabel');
+      if (lbl1) lbl1.textContent = isEn ? info.enName : info.jaName;
+      if (lbl2) lbl2.textContent = isEn ? info.enName : info.jaName;
+
+      const hEl = document.getElementById('settingsThemeHeading');
+      const sEl = document.getElementById('settingsThemeSub');
+      if (hEl) hEl.textContent = isEn ? '🎨 App Color Theme (5 Colors)' : '🎨 全体カラーテーマ（5色着せ替え）';
+      if (sEl) sEl.textContent = isEn
+        ? 'Customize the entire app palette to match your style or instrument (auto-saved).'
+        : '気分や愛用の楽器に合わせてアプリ全体の配色を着せ替えられます（自動保存）。';
+
+      const prevLbl = document.getElementById('livePrevSongLabel');
+      const nextLbl = document.getElementById('liveNextSongLabel');
+      if (prevLbl) prevLbl.textContent = isEn ? 'Prev' : '前曲';
+      if (nextLbl) nextLbl.textContent = isEn ? 'Next' : '次曲';
+
+      Object.values(APP_COLOR_THEMES).forEach(t => {
+        const isActive = (t.id === key);
+        const cardBtn = document.querySelector(`[data-theme-card="${t.id}"]`);
+        const chkSpan = document.querySelector(`[data-theme-check="${t.id}"]`);
+        const titleEl = document.querySelector(`[data-theme-title="${t.id}"]`);
+        const descEl = document.querySelector(`[data-theme-desc="${t.id}"]`);
+        if (titleEl) titleEl.textContent = isEn ? t.enTitle : t.jaTitle;
+        if (descEl) descEl.textContent = isEn ? t.enDesc : t.jaDesc;
+        if (cardBtn) {
+          cardBtn.style.borderColor = isActive ? t.borderHex : 'rgba(148, 163, 184, 0.25)';
+          cardBtn.style.borderWidth = isActive ? '2px' : '1px';
+          cardBtn.style.boxShadow = isActive ? `0 0 16px ${t.borderHex}40` : 'none';
+        }
+        if (chkSpan) {
+          if (isActive) {
+            chkSpan.textContent = isEn ? 'Active' : '選択中';
+            chkSpan.style.backgroundColor = t.badgeBg;
+            chkSpan.style.color = '#090d16';
+            chkSpan.className = 'text-[11px] font-black px-2.5 py-0.5 rounded-lg shrink-0 shadow';
+          } else {
+            chkSpan.textContent = isEn ? 'Select' : '切替';
+            chkSpan.style.backgroundColor = 'rgba(0,0,0,0.35)';
+            chkSpan.style.color = '#cbd5e1';
+            chkSpan.className = 'text-[11px] font-bold px-2 py-0.5 rounded-lg shrink-0';
+          }
+        }
+      });
+
+      document.querySelectorAll('.theme-pick-chip').forEach(chip => {
+        const cid = chip.getAttribute('data-theme-pick');
+        const t = APP_COLOR_THEMES[cid];
+        if (!t) return;
+        const isActive = (cid === key);
+        chip.style.borderColor = isActive ? t.borderHex : 'rgba(148, 163, 184, 0.25)';
+        chip.style.borderWidth = isActive ? '2px' : '1px';
+        chip.style.boxShadow = isActive ? `0 0 12px ${t.borderHex}45` : 'none';
+      });
+    }
+
+    function setAppColorTheme(themeKey, showToast = true) {
+      const key = APP_COLOR_THEMES[themeKey] ? themeKey : 'navy';
+      appState.colorTheme = key;
+      applyColorThemeUI(key);
+      saveState();
+      if (showToast) {
+        const info = APP_COLOR_THEMES[key];
+        const isEn = (appState.language === 'en');
+        showFloatingToast(
+          isEn
+            ? `🎨 Theme switched to ${info.enName}`
+            : `🎨 カラーを「${info.jaName}」に着せ替えました！`
+        );
+      }
+    }
+
+    const _origChangeLanguageV70 = changeLanguage;
+    changeLanguage = function(lang) {
+      _origChangeLanguageV70(lang);
+      applyColorThemeUI(appState.colorTheme || 'navy');
+    };
+
+    const _origRestoreVaultDataV70 = restoreVaultData;
+    restoreVaultData = function() {
+      _origRestoreVaultDataV70();
+      applyColorThemeUI(appState.colorTheme || 'navy');
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (!appState.colorTheme || !APP_COLOR_THEMES[appState.colorTheme]) {
+        try {
+          const savedT = localStorage.getItem('stick_count_pro_theme');
+          appState.colorTheme = (savedT && APP_COLOR_THEMES[savedT]) ? savedT : 'navy';
+        } catch (_) {
+          appState.colorTheme = 'navy';
+        }
+      }
+      applyColorThemeUI(appState.colorTheme);
     });
 
   </script>
