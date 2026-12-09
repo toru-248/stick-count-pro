@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Stick Count Pro v7.1</title>
+  <title>Stick Count Pro v7.2</title>
   <meta id="appThemeColorMeta" name="theme-color" content="#060b16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -239,31 +239,74 @@
       accent-color: rgb(var(--c-pri-500));
     }
 
-    /* Soft Light-Orange Prev / Next Song Buttons (v7.1 薄いオレンジ色) */
+    /* Dynamic Prev / Next Song Button Color & Tone System (v7.2 Non-Floating Dark Glass <-> Pastel) */
+    :root {
+      --nav-btn-bg: linear-gradient(180deg, hsla(28, 84%, 56%, 0.20) 0%, hsla(28, 86%, 44%, 0.29) 100%), rgb(var(--c-slate-900));
+      --nav-btn-border: hsla(28, 86%, 64%, 0.50);
+      --nav-btn-text: hsl(28, 88%, 93%);
+      --nav-btn-arrow: hsl(28, 92%, 72%);
+      --nav-btn-shadow: 0 4px 14px -3px hsla(28, 88%, 50%, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
     .soft-orange-nav-btn {
-      background: linear-gradient(180deg, #fad2a8 0%, #f3ad6f 100%) !important;
-      border: 2px solid #fed7aa !important;
-      color: #261206 !important;
-      box-shadow: 0 4px 14px -2px rgba(251, 146, 60, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.48) !important;
+      background: var(--nav-btn-bg) !important;
+      border: 2px solid var(--nav-btn-border) !important;
+      color: var(--nav-btn-text) !important;
+      box-shadow: var(--nav-btn-shadow) !important;
     }
     .soft-orange-nav-btn:hover {
-      filter: brightness(1.04);
+      filter: brightness(1.06);
     }
     .soft-orange-nav-btn:active {
-      background: linear-gradient(180deg, #f5be86 0%, #ea964f 100%) !important;
-      border-color: #ffedd5 !important;
+      filter: brightness(0.95);
     }
     .soft-orange-nav-btn .nav-arrow-icon {
-      color: #9a3412 !important;
+      color: var(--nav-btn-arrow) !important;
     }
     .soft-orange-nav-sm {
-      background: linear-gradient(180deg, #fad2a8 0%, #f3ad6f 100%) !important;
-      border: 1px solid #fed7aa !important;
-      color: #261206 !important;
-      box-shadow: 0 2px 6px rgba(251, 146, 60, 0.2) !important;
+      background: var(--nav-btn-bg) !important;
+      border: 1px solid var(--nav-btn-border) !important;
+      color: var(--nav-btn-text) !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22) !important;
     }
     .soft-orange-nav-sm:active {
-      background: linear-gradient(180deg, #f5be86 0%, #ea964f 100%) !important;
+      filter: brightness(0.94);
+    }
+
+    /* Rainbow Hue & Live Tone Slider Track Styling (v7.2) */
+    .nav-hue-slider,
+    .nav-tone-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 12px;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .nav-hue-slider {
+      background: linear-gradient(90deg,
+        hsl(0, 86%, 58%) 0%,
+        hsl(30, 90%, 58%) 8.3%,
+        hsl(60, 88%, 54%) 16.6%,
+        hsl(120, 76%, 48%) 33.3%,
+        hsl(180, 84%, 48%) 50%,
+        hsl(220, 88%, 60%) 61%,
+        hsl(275, 84%, 64%) 76%,
+        hsl(325, 86%, 62%) 90%,
+        hsl(360, 86%, 58%) 100%
+      ) !important;
+    }
+    .nav-hue-slider::-webkit-slider-thumb,
+    .nav-tone-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid #0f172a;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
     }
 
     /* Sleek Border & Glow Effects */
@@ -1125,7 +1168,7 @@
           <div id="headerTitleBlock">
             <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5">
               <span class="header-app-name-text">Stick Count Pro</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v7.1</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v7.2</span>
             </h1>
             <p class="header-app-sub-text text-[11px] text-slate-400 font-medium">Precision Drum Tempo &amp; Live System</p>
           </div>
@@ -1280,8 +1323,8 @@
         <div class="flex justify-between items-center text-[11px] text-slate-400 font-semibold">
           <span>最高記録: <strong id="bestStreakDisplay" class="text-white">0</strong> 連続</span>
           <div class="flex items-center gap-3">
-            <button onclick="stepLiveSong(-1)" class="text-orange-300 font-extrabold hover:underline">◀ 前曲</button>
-            <button onclick="stepLiveSong(1)" class="text-orange-300 font-extrabold hover:underline">次曲 ▶</button>
+            <button onclick="stepLiveSong(-1)" style="color: var(--nav-btn-arrow);" class="font-extrabold hover:underline">◀ 前曲</button>
+            <button onclick="stepLiveSong(1)" style="color: var(--nav-btn-arrow);" class="font-extrabold hover:underline">次曲 ▶</button>
             <button onclick="resetFocusStreak()" class="text-slate-500 underline hover:text-slate-300">リセット</button>
           </div>
         </div>
@@ -2043,6 +2086,40 @@
             </button>
           </div>
         </div>
+
+        <!-- Prev / Next Song Button Color Switch & Hue/Tone Sliders in Edit Mode (v7.2) -->
+        <div class="pt-2.5 border-t border-slate-800/80 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-cyan-300">◀▶ 「前曲・次曲」ボタンの色と濃淡</span>
+            <button type="button" id="editNavColorSwitchBtn" onclick="toggleNavBtnCustomColor()" class="px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/45 font-extrabold text-[11px] shrink-0 transition">
+              ● カラーON
+            </button>
+          </div>
+
+          <div id="editNavSlidersWrap" class="space-y-2 pt-0.5 transition-opacity">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[10px] font-bold">
+                <span class="text-slate-300">🎨 色合い（スライドで全色変化）</span>
+                <span id="editNavHueLabel" class="font-mono text-cyan-300">ウォームオレンジ (28°)</span>
+              </div>
+              <input type="range" id="editNavHueSlider" min="0" max="360" value="28" oninput="updateNavBtnColorSliders(this.value, null)" class="nav-hue-slider w-full">
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[10px] font-bold">
+                <span class="text-slate-300">🌓 濃淡（左:画面に馴染む ⇄ 右:明るく濃い）</span>
+                <span id="editNavToneLabel" class="font-mono text-cyan-300">24% (馴染む薄色)</span>
+              </div>
+              <input type="range" id="editNavToneSlider" min="0" max="100" value="24" oninput="updateNavBtnColorSliders(null, this.value)" class="nav-tone-slider w-full">
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5 pt-0.5 text-[10px] font-extrabold">
+              <button type="button" onclick="applyNavBtnPreset('warmBlend')" class="py-1.5 px-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-200 border border-slate-700 truncate">🍊 馴染む薄橙</button>
+              <button type="button" onclick="applyNavBtnPreset('matchTheme')" class="py-1.5 px-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 truncate">✨ テーマ同系色</button>
+              <button type="button" onclick="applyNavBtnPreset('off')" class="py-1.5 px-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 truncate">🌑 色なし標準</button>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- Action Button Grid (A4, OCR/PDF, Vault, DB, Lock) -->
@@ -2179,6 +2256,57 @@
               </div>
               <span data-theme-check="lavender" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-black/30 text-violet-200/80 shrink-0">切替</span>
             </button>
+          </div>
+        </div>
+
+        <!-- Card 0B: Prev / Next Song Button Color Switch & Hue/Tone Sliders (v7.2) -->
+        <div class="navy-card-alt p-3.5 rounded-2xl space-y-2.5 border border-cyan-500/35">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <label id="setNavColorHeading" class="font-extrabold text-cyan-300 flex items-center gap-1">◀▶ 「前曲・次曲」ボタンの色と濃淡</label>
+              <p class="text-[10px] text-slate-400 mt-0.5">暗い画面から浮かない透け感から明るい色まで自由に調整できます</p>
+            </div>
+            <button type="button" id="setNavColorSwitchBtn" onclick="toggleNavBtnCustomColor()" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/45 font-extrabold text-[11px] shrink-0 transition">
+              ● カラーON
+            </button>
+          </div>
+
+          <!-- Live Mini Preview inside Settings Modal -->
+          <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+            <div class="soft-orange-nav-btn h-11 rounded-xl flex items-center justify-center gap-1 text-xs font-black select-none">
+              <span class="nav-arrow-icon text-sm">◀</span><span>前曲</span>
+            </div>
+            <div class="h-11 rounded-xl bg-slate-900/95 text-slate-300 border border-slate-700 flex flex-col items-center justify-center text-[9px] font-extrabold select-none">
+              <span>点滅切り替え</span>
+              <span class="text-cyan-300">比較プレビュー</span>
+            </div>
+            <div class="soft-orange-nav-btn h-11 rounded-xl flex items-center justify-center gap-1 text-xs font-black select-none">
+              <span>次曲</span><span class="nav-arrow-icon text-sm">▶</span>
+            </div>
+          </div>
+
+          <div id="setNavSlidersWrap" class="space-y-2.5 pt-1 transition-opacity">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[10px] font-bold">
+                <span class="text-slate-300">🎨 色合い（カラー）</span>
+                <span id="setNavHueLabel" class="font-mono text-cyan-300">ウォームオレンジ (28°)</span>
+              </div>
+              <input type="range" id="setNavHueSlider" min="0" max="360" value="28" oninput="updateNavBtnColorSliders(this.value, null)" class="nav-hue-slider w-full">
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[10px] font-bold">
+                <span class="text-slate-300">🌓 濃淡（左:画面に馴染む ⇄ 右:明るく濃い）</span>
+                <span id="setNavToneLabel" class="font-mono text-cyan-300">24% (馴染む薄色)</span>
+              </div>
+              <input type="range" id="setNavToneSlider" min="0" max="100" value="24" oninput="updateNavBtnColorSliders(null, this.value)" class="nav-tone-slider w-full">
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5 pt-0.5 text-[10px] font-extrabold">
+              <button type="button" onclick="applyNavBtnPreset('warmBlend')" class="py-1.5 px-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-200 border border-slate-700 truncate">🍊 馴染む薄橙</button>
+              <button type="button" onclick="applyNavBtnPreset('matchTheme')" class="py-1.5 px-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-slate-700 truncate">✨ テーマ同系色</button>
+              <button type="button" onclick="applyNavBtnPreset('off')" class="py-1.5 px-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 truncate">🌑 色なし標準</button>
+            </div>
           </div>
         </div>
 
@@ -2336,7 +2464,7 @@
         <div class="navy-card-alt p-3 rounded-2xl space-y-2.5 border border-indigo-500/35">
           <div class="flex items-center justify-between">
             <span class="font-extrabold text-indigo-300">🧪 モニター検証・診断＆データ初期化</span>
-            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v7.1 製品版</span>
+            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v7.2 製品版</span>
           </div>
           <p class="text-[10px] text-slate-300 leading-relaxed">
             モニターの方からの動作確認レポート作成や、テスト・出荷用の初期データ切替が行えます。
@@ -5618,7 +5746,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v7.1.html';
+      const fileName = customFilename || 'StickCountPro_v7.2.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -6700,7 +6828,7 @@
     <div class="safe-modal-card navy-card w-full max-w-md rounded-3xl flex flex-col overflow-hidden shadow-2xl border-2 border-cyan-500/40">
       <div class="p-3.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
         <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5 truncate">
-          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v7.1)
+          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v7.2)
         </h3>
         <button type="button" onclick="closeModal('privacyLegalModal')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow shrink-0">← 戻る</button>
       </div>
@@ -6728,7 +6856,7 @@
           <div class="font-extrabold text-indigo-300">4. 免責事項・製品情報</div>
           <p class="text-[11px] text-slate-300">
             重要な本番前には「☁️ バックアップ」機能よりデータの控えを保存することを推奨いたします。ステージ演奏時の音量および端末の固定・落下防止には十分ご注意ください。<br>
-            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v7.1 (Commercial Release Edition)</span>
+            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v7.2 (Commercial Release Edition)</span>
           </p>
         </div>
       </div>
@@ -7766,7 +7894,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${escapeHtmlSafe(setlistName)}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v7.1 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v7.2 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -10481,7 +10609,7 @@
       const isLandscape = isLandscapeCockpitActive();
 
       const report = [
-        '【Stick Count Pro v7.1 モニター動作確認レポート】',
+        '【Stick Count Pro v7.2 モニター動作確認レポート】',
         `・日時: ${new Date().toLocaleString('ja-JP')}`,
         `・端末画面: ${window.innerWidth}x${window.innerHeight} (${isLandscape ? '横向き2画面モード' : '縦向きモード'})`,
         `・起動形態: ${isStandalone ? 'ホーム画面アプリ(PWA)' : 'ブラウザ起動'}`,
@@ -10496,7 +10624,7 @@
 
       if (navigator.share) {
         try {
-          await navigator.share({ title: 'Stick Count Pro v7.1 モニターレポート', text: report });
+          await navigator.share({ title: 'Stick Count Pro v7.2 モニターレポート', text: report });
           showFloatingToast('📤 モニターレポート共有シートを開きました');
           return;
         } catch (err) {
@@ -10755,6 +10883,273 @@
         }
       }
       applyColorThemeUI(appState.colorTheme);
+    });
+
+
+    /* ==========================================================================
+       20. v7.2 PREV/NEXT SONG BUTTON COLOR SWITCH & HUE + TONE SLIDER ENGINE
+       ========================================================================== */
+    const THEME_DEFAULT_HUES = {
+      navy: 196,
+      sakura: 332,
+      mint: 170,
+      amber: 38,
+      lavender: 262
+    };
+
+    if (typeof appState.navBtnColorOn !== 'boolean') {
+      appState.navBtnColorOn = true;
+    }
+    if (typeof appState.navBtnHue !== 'number' || isNaN(appState.navBtnHue)) {
+      appState.navBtnHue = 28; // Warm amber-orange default
+    }
+    if (typeof appState.navBtnTone !== 'number' || isNaN(appState.navBtnTone)) {
+      appState.navBtnTone = 24; // Non-floating dark-stage glass blend default
+    }
+
+    function getHueColorNameJa(hue) {
+      const h = ((Math.round(hue) % 360) + 360) % 360;
+      if (h < 16 || h >= 346) return 'コーラルレッド';
+      if (h < 38) return 'ウォームオレンジ';
+      if (h < 58) return 'アンバーゴールド';
+      if (h < 85) return 'ライムイエロー';
+      if (h < 150) return 'エメラルドグリーン';
+      if (h < 185) return 'ミントティール';
+      if (h < 215) return 'シアンブルー';
+      if (h < 250) return 'ロイヤルブルー';
+      if (h < 295) return 'ラベンダーパープル';
+      return 'サクラピンク';
+    }
+
+    function getToneDescJa(tone) {
+      const t = Math.round(tone);
+      if (t <= 12) return '極薄・枠ほんのり';
+      if (t <= 32) return '馴染む薄色グラス';
+      if (t <= 58) return '中濃・ステージ発色';
+      if (t <= 80) return 'しっかり発色';
+      return '明るいパステル';
+    }
+
+    function hslToRgbTuple(h, s, l) {
+      const hn = (((h % 360) + 360) % 360) / 360;
+      const sn = Math.max(0, Math.min(100, s)) / 100;
+      const ln = Math.max(0, Math.min(100, l)) / 100;
+      if (sn === 0) {
+        const v = Math.round(ln * 255);
+        return [v, v, v];
+      }
+      const q = ln < 0.5 ? ln * (1 + sn) : ln + sn - ln * sn;
+      const p = 2 * ln - q;
+      const hue2rgb = (t) => {
+        let tt = t;
+        if (tt < 0) tt += 1;
+        if (tt > 1) tt -= 1;
+        if (tt < 1 / 6) return p + (q - p) * 6 * tt;
+        if (tt < 1 / 2) return q;
+        if (tt < 2 / 3) return p + (q - p) * (2 / 3 - tt) * 6;
+        return p;
+      };
+      return [
+        Math.round(hue2rgb(hn + 1 / 3) * 255),
+        Math.round(hue2rgb(hn) * 255),
+        Math.round(hue2rgb(hn - 1 / 3) * 255)
+      ];
+    }
+
+    function relativeLuminanceRgb(rgb) {
+      const ch = (v) => {
+        const c = v / 255;
+        return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+      };
+      return 0.2126 * ch(rgb[0]) + 0.7152 * ch(rgb[1]) + 0.0722 * ch(rgb[2]);
+    }
+
+    function applyNavBtnColorUI() {
+      const rootStyle = document.documentElement.style;
+      const isOn = !!appState.navBtnColorOn;
+      const hue = Math.max(0, Math.min(360, Math.round(Number(appState.navBtnHue) || 0)));
+      const tone = Math.max(0, Math.min(100, Math.round(Number(appState.navBtnTone) ?? 24)));
+      appState.navBtnHue = hue;
+      appState.navBtnTone = tone;
+
+      if (!isOn) {
+        // OFF: Harmonious native dark-slate button matching the active theme!
+        rootStyle.setProperty('--nav-btn-bg', 'rgb(var(--c-slate-800) / 0.95)');
+        rootStyle.setProperty('--nav-btn-border', 'rgb(var(--c-slate-700))');
+        rootStyle.setProperty('--nav-btn-text', '#f8fafc');
+        rootStyle.setProperty('--nav-btn-arrow', 'rgb(var(--c-pri-400))');
+        rootStyle.setProperty('--nav-btn-shadow', '0 4px 10px -2px rgba(0, 0, 0, 0.35)');
+      } else {
+        const t = tone / 100;
+        if (t <= 0.60) {
+          // 0% .. 60%: Dark-stage translucent glass blend (never floats!)
+          const k = t / 0.60;
+          const aTop = (0.04 + k * 0.44).toFixed(3);
+          const aBot = (0.07 + k * 0.53).toFixed(3);
+          const bAlpha = (0.28 + k * 0.50).toFixed(3);
+          const sAlpha = (0.08 + k * 0.28).toFixed(3);
+          rootStyle.setProperty(
+            '--nav-btn-bg',
+            `linear-gradient(180deg, hsla(${hue}, 84%, 56%, ${aTop}) 0%, hsla(${hue}, 86%, 44%, ${aBot}) 100%), rgb(var(--c-slate-900))`
+          );
+          rootStyle.setProperty('--nav-btn-border', `hsla(${hue}, 86%, 64%, ${bAlpha})`);
+          rootStyle.setProperty('--nav-btn-text', `hsl(${hue}, 88%, 94%)`);
+          rootStyle.setProperty('--nav-btn-arrow', `hsl(${hue}, 92%, 73%)`);
+          rootStyle.setProperty(
+            '--nav-btn-shadow',
+            `0 4px 14px -3px hsla(${hue}, 88%, 50%, ${sAlpha}), inset 0 1px 0 rgba(255, 255, 255, 0.12)`
+          );
+        } else {
+          // 61% .. 100%: Vivid stage fill -> soft pastel fill with automatic high-contrast text switch!
+          const k = (t - 0.60) / 0.40;
+          const alpha = 0.55 + k * 0.45;
+          const lTop = 56 + k * 26; // 56% -> 82%
+          const lBot = 44 + k * 26; // 44% -> 70%
+          const midRgb = hslToRgbTuple(hue, 86, (lTop + lBot) / 2);
+          const blendedRgb = [
+            Math.round(midRgb[0] * alpha + 15 * (1 - alpha)),
+            Math.round(midRgb[1] * alpha + 23 * (1 - alpha)),
+            Math.round(midRgb[2] * alpha + 42 * (1 - alpha))
+          ];
+          const lum = relativeLuminanceRgb(blendedRgb);
+          // Compare contrast against crisp white vs deep dark charcoal and pick whichever is higher!
+          const crWhite = (1.0 + 0.05) / (lum + 0.05);
+          const darkTxtRgb = hslToRgbTuple(hue, 72, 9);
+          const crDark = (lum + 0.05) / (relativeLuminanceRgb(darkTxtRgb) + 0.05);
+          const useDarkText = crDark >= crWhite;
+
+          rootStyle.setProperty(
+            '--nav-btn-bg',
+            `linear-gradient(180deg, hsla(${hue}, 86%, ${lTop.toFixed(1)}%, ${alpha.toFixed(3)}) 0%, hsla(${hue}, 86%, ${lBot.toFixed(1)}%, ${alpha.toFixed(3)}) 100%), rgb(var(--c-slate-900))`
+          );
+          rootStyle.setProperty('--nav-btn-border', `hsl(${hue}, 88%, ${Math.min(90, lTop + 7).toFixed(1)}%)`);
+          rootStyle.setProperty('--nav-btn-text', useDarkText ? `hsl(${hue}, 75%, 9%)` : '#ffffff');
+          rootStyle.setProperty('--nav-btn-arrow', useDarkText ? `hsl(${hue}, 82%, 23%)` : `hsl(${hue}, 95%, 90%)`);
+          rootStyle.setProperty(
+            '--nav-btn-shadow',
+            `0 4px 15px -2px hsla(${hue}, 88%, 52%, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.38)`
+          );
+        }
+      }
+
+      // Sync Switch Buttons, Slider Values, Labels & Dynamic Tone Track Background
+      const isEn = (appState.language === 'en');
+      const swBtns = [document.getElementById('editNavColorSwitchBtn'), document.getElementById('setNavColorSwitchBtn')];
+      swBtns.forEach(btn => {
+        if (!btn) return;
+        if (isOn) {
+          btn.textContent = isEn ? '● Color ON' : '● カラーON';
+          btn.className = 'px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/45 font-extrabold text-[11px] shrink-0 glow-emerald transition';
+        } else {
+          btn.textContent = isEn ? '○ Color OFF' : '○ カラーOFF';
+          btn.className = 'px-3 py-1 rounded-xl bg-slate-800 text-slate-400 border border-slate-700 font-extrabold text-[11px] shrink-0 transition';
+        }
+      });
+
+      ['editNavSlidersWrap', 'setNavSlidersWrap'].forEach(id => {
+        const w = document.getElementById(id);
+        if (w) w.style.opacity = isOn ? '1' : '0.48';
+      });
+
+      ['editNavHueSlider', 'setNavHueSlider'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = String(hue);
+      });
+
+      const toneGradient = `linear-gradient(90deg, #161e2e 0%, hsl(${hue}, 70%, 30%) 35%, hsl(${hue}, 86%, 52%) 68%, hsl(${hue}, 88%, 80%) 100%)`;
+      ['editNavToneSlider', 'setNavToneSlider'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.value = String(tone);
+          el.style.background = toneGradient;
+        }
+      });
+
+      const hueText = isEn ? `Hue ${hue}°` : `${getHueColorNameJa(hue)} (${hue}°)`;
+      const toneText = isOn
+        ? (isEn ? `${tone}%` : `${tone}% (${getToneDescJa(tone)})`)
+        : (isEn ? 'OFF (Standard Dark)' : 'OFF (標準ダーク)');
+
+      ['editNavHueLabel', 'setNavHueLabel'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = hueText;
+      });
+      ['editNavToneLabel', 'setNavToneLabel'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = toneText;
+      });
+    }
+
+    function toggleNavBtnCustomColor() {
+      appState.navBtnColorOn = !appState.navBtnColorOn;
+      applyNavBtnColorUI();
+      saveState();
+      showFloatingToast(
+        appState.navBtnColorOn
+          ? '🎨 前曲・次曲ボタンのカスタムカラーをONにしました'
+          : '🌑 前曲・次曲ボタンを標準ダーク色（カラーOFF）にしました'
+      );
+    }
+
+    let _navSliderSaveTimer = null;
+    function scheduleNavColorSave() {
+      if (_navSliderSaveTimer) clearTimeout(_navSliderSaveTimer);
+      _navSliderSaveTimer = setTimeout(() => {
+        _navSliderSaveTimer = null;
+        saveState();
+      }, 160);
+    }
+
+    function updateNavBtnColorSliders(newHue, newTone) {
+      // Touching either slider automatically turns the switch ON so feedback is immediate!
+      if (!appState.navBtnColorOn) {
+        appState.navBtnColorOn = true;
+      }
+      if (newHue !== null && newHue !== undefined) {
+        appState.navBtnHue = Math.max(0, Math.min(360, parseInt(newHue, 10) || 0));
+      }
+      if (newTone !== null && newTone !== undefined) {
+        appState.navBtnTone = Math.max(0, Math.min(100, parseInt(newTone, 10) || 0));
+      }
+      applyNavBtnColorUI();
+      scheduleNavColorSave();
+    }
+
+    function applyNavBtnPreset(mode) {
+      if (mode === 'off') {
+        appState.navBtnColorOn = false;
+        applyNavBtnColorUI();
+        saveState();
+        showFloatingToast('🌑 前曲・次曲ボタンを「色なし標準ダーク」にしました');
+        return;
+      }
+      appState.navBtnColorOn = true;
+      if (mode === 'matchTheme') {
+        const curTheme = appState.colorTheme || 'navy';
+        appState.navBtnHue = THEME_DEFAULT_HUES[curTheme] ?? 196;
+        appState.navBtnTone = 24;
+        applyNavBtnColorUI();
+        saveState();
+        showFloatingToast('✨ 前曲・次曲ボタンを「現在のテーマ同系色（馴染み24%）」に合わせました');
+      } else {
+        appState.navBtnHue = 28;
+        appState.navBtnTone = 24;
+        applyNavBtnColorUI();
+        saveState();
+        showFloatingToast('🍊 前曲・次曲ボタンを「画面に馴染む薄オレンジ（24%）」にしました');
+      }
+    }
+
+    const _origApplyColorThemeUIV71 = applyColorThemeUI;
+    applyColorThemeUI = function(themeKey) {
+      _origApplyColorThemeUIV71(themeKey);
+      if (typeof applyNavBtnColorUI === 'function') {
+        applyNavBtnColorUI();
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyNavBtnColorUI();
     });
 
   </script>
