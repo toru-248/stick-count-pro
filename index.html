@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Stick Count Pro v7.2</title>
+  <title>Stick Count Pro v7.3</title>
   <meta id="appThemeColorMeta" name="theme-color" content="#060b16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1168,7 +1168,7 @@
           <div id="headerTitleBlock">
             <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5">
               <span class="header-app-name-text">Stick Count Pro</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v7.2</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v7.3</span>
             </h1>
             <p class="header-app-sub-text text-[11px] text-slate-400 font-medium">Precision Drum Tempo &amp; Live System</p>
           </div>
@@ -1928,7 +1928,7 @@
         </div>
 
         <div class="flex items-center justify-between gap-1 pt-0.5 text-[11px]">
-          <button id="liveVisualOnlyBtn" onclick="toggleLiveVisualOnly()" class="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold truncate min-w-0 whitespace-nowrap">💡 無音(光のみ): ON</button>
+          <button id="liveVisualOnlyBtn" onclick="toggleLiveVisualOnly()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-500/45 font-extrabold truncate min-w-0 whitespace-nowrap">🔇 無音(光のみ) ➔ 音出す</button>
           <div class="flex items-center gap-1 shrink-0">
             <button id="liveQuickSizeBtn" onclick="cycleDockTextSize()" class="live-only-el px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-extrabold active:scale-95 transition" title="曲名とBPMの文字サイズを切り替え">
               🔎 標準
@@ -2319,26 +2319,44 @@
           </select>
         </div>
 
-        <!-- Card 2: Metronome Sound & Volume -->
-        <div class="navy-card-alt p-3 rounded-2xl space-y-2.5">
+        <!-- Card 2: Metronome Sound, 400% Volume & Headphone Drum-Penetration Boost (v7.3 Lightweight PCM) -->
+        <div class="navy-card-alt p-3.5 rounded-2xl space-y-2.5 border border-amber-500/35">
           <div class="flex items-center justify-between">
-            <label class="font-bold text-slate-300">クリック音色</label>
-            <span class="text-amber-400 font-mono font-bold bg-amber-400/10 px-2 py-0.5 rounded text-[10px] border border-amber-400/20">MAX 250%</span>
+            <label class="font-extrabold text-cyan-300">🔊 クリック音色・大音量設定</label>
+            <span class="text-amber-300 font-mono font-extrabold bg-amber-400/15 px-2 py-0.5 rounded text-[10px] border border-amber-400/35">MAX 400% 音圧強化</span>
           </div>
 
           <select id="clickSoundSelect" onchange="setClickSound(this.value)" class="w-full bg-slate-900 text-white font-bold p-2 rounded-xl border border-slate-700">
-            <option value="stick">Stick (スティック) [標準]</option>
-            <option value="woodblock">Woodblock (ウッド)</option>
-            <option value="cowbell">Cowbell (カウベル)</option>
-            <option value="digital">Digital (電子音)</option>
+            <option value="pro_hp">🎧 Pro Headphone (生ドラム貫通・推奨)</option>
+            <option value="rim_bell">🔔 Rim &amp; Bell (強アタック・高音貫通)</option>
+            <option value="stick">🥢 Stick (スティック木音) [従来標準]</option>
+            <option value="cowbell">🐄 Cowbell (カウベル・中域太め)</option>
+            <option value="woodblock">🪵 Woodblock (ウッドブロック)</option>
+            <option value="digital">⚡ Digital (高明瞭スタジオ電子音)</option>
           </select>
 
-          <div class="space-y-1">
-            <div class="flex justify-between items-center font-bold">
-              <span class="text-slate-400">音量: <strong id="volDisplay" class="text-white">120%</strong></span>
-              <button onclick="testClickSound()" class="px-2.5 py-1 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg text-[11px] font-bold">🔊 試聴</button>
+          <div class="p-2.5 rounded-xl bg-slate-900/90 border border-amber-500/35 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-extrabold text-amber-300 text-[11px]">🎧 ヘッドフォン爆音貫通ブースト</div>
+              <p class="text-[10px] text-slate-400 leading-snug mt-0.5">音割れゼロで音圧と2.65kHz帯域を増幅し、生ドラムに負けない音にします</p>
             </div>
-            <input type="range" id="volSlider" min="10" max="250" value="120" oninput="setClickVolume(this.value)" class="w-full accent-cyan-500">
+            <button type="button" id="hpBoostToggleBtn" onclick="toggleHeadphoneBoost()" class="px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-black text-[11px] shrink-0 shadow">
+              ● ON
+            </button>
+          </div>
+
+          <div class="space-y-1.5 pt-0.5">
+            <div class="flex justify-between items-center font-bold">
+              <span class="text-slate-300">音量: <strong id="volDisplay" class="text-amber-300 font-mono text-sm">240%</strong></span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="setMaxHeadphonePreset()" class="px-2 py-1 bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-500/45 rounded-lg text-[10px] font-extrabold">🔥 最大400%</button>
+                <button type="button" onclick="testClickSound()" class="px-3 py-1 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg text-[11px] font-extrabold shadow">🔊 4連打で試聴</button>
+              </div>
+            </div>
+            <input type="range" id="volSlider" min="10" max="400" value="240" oninput="setClickVolume(this.value)" class="w-full accent-cyan-500">
+            <p class="text-[10px] text-slate-400 leading-snug">
+              💡 LIVE画面で音を出す時は、パネル左下の「🔇 無音 ➔ 音出す」をタップしてください。
+            </p>
           </div>
         </div>
 
@@ -2464,7 +2482,7 @@
         <div class="navy-card-alt p-3 rounded-2xl space-y-2.5 border border-indigo-500/35">
           <div class="flex items-center justify-between">
             <span class="font-extrabold text-indigo-300">🧪 モニター検証・診断＆データ初期化</span>
-            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v7.2 製品版</span>
+            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v7.3 製品版</span>
           </div>
           <p class="text-[10px] text-slate-300 leading-relaxed">
             モニターの方からの動作確認レポート作成や、テスト・出荷用の初期データ切替が行えます。
@@ -5746,7 +5764,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v7.2.html';
+      const fileName = customFilename || 'StickCountPro_v7.3.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -6828,7 +6846,7 @@
     <div class="safe-modal-card navy-card w-full max-w-md rounded-3xl flex flex-col overflow-hidden shadow-2xl border-2 border-cyan-500/40">
       <div class="p-3.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
         <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5 truncate">
-          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v7.2)
+          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v7.3)
         </h3>
         <button type="button" onclick="closeModal('privacyLegalModal')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow shrink-0">← 戻る</button>
       </div>
@@ -6856,7 +6874,7 @@
           <div class="font-extrabold text-indigo-300">4. 免責事項・製品情報</div>
           <p class="text-[11px] text-slate-300">
             重要な本番前には「☁️ バックアップ」機能よりデータの控えを保存することを推奨いたします。ステージ演奏時の音量および端末の固定・落下防止には十分ご注意ください。<br>
-            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v7.2 (Commercial Release Edition)</span>
+            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v7.3 (Commercial Release Edition)</span>
           </p>
         </div>
       </div>
@@ -7894,7 +7912,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${escapeHtmlSafe(setlistName)}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v7.2 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v7.3 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -10609,7 +10627,7 @@
       const isLandscape = isLandscapeCockpitActive();
 
       const report = [
-        '【Stick Count Pro v7.2 モニター動作確認レポート】',
+        '【Stick Count Pro v7.3 モニター動作確認レポート】',
         `・日時: ${new Date().toLocaleString('ja-JP')}`,
         `・端末画面: ${window.innerWidth}x${window.innerHeight} (${isLandscape ? '横向き2画面モード' : '縦向きモード'})`,
         `・起動形態: ${isStandalone ? 'ホーム画面アプリ(PWA)' : 'ブラウザ起動'}`,
@@ -10624,7 +10642,7 @@
 
       if (navigator.share) {
         try {
-          await navigator.share({ title: 'Stick Count Pro v7.2 モニターレポート', text: report });
+          await navigator.share({ title: 'Stick Count Pro v7.3 モニターレポート', text: report });
           showFloatingToast('📤 モニターレポート共有シートを開きました');
           return;
         } catch (err) {
@@ -11150,6 +11168,337 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       applyNavBtnColorUI();
+    });
+
+
+    /* ==========================================================================
+       21. v7.3 ZERO-FREEZE PRE-BAKED PCM HEADPHONE AUDIO ENGINE
+           (No navigator.audioSession lock, No WaveShaper/Compressor graph bloat,
+            Debounced slider save, 1-shot non-blocking iOS silent unlock)
+       ========================================================================== */
+    const _IOS_UNLOCK_WAV_B64 = 'data:audio/wav;base64,UklGRpYDAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YXIDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
+    let _iosSilentTried = false;
+    let _pcmClickCache = {};
+    let _pcmCacheSampleRate = 0;
+    let _audioSaveDebounceId = null;
+    let _testClickTimerIds = [];
+
+    if (typeof appState.headphoneBoost !== 'boolean') {
+      appState.headphoneBoost = true;
+    }
+    if (!appState._v73PcmReady) {
+      appState._v73PcmReady = true;
+      if (!appState.clickVolume || appState.clickVolume <= 1.25) {
+        appState.clickVolume = 2.4;
+      }
+      if (!appState.clickSound || appState.clickSound === 'stick') {
+        appState.clickSound = 'pro_hp';
+      }
+    }
+
+    function scheduleAudioStateSave() {
+      if (_audioSaveDebounceId) clearTimeout(_audioSaveDebounceId);
+      _audioSaveDebounceId = setTimeout(() => {
+        _audioSaveDebounceId = null;
+        saveState();
+      }, 180);
+    }
+
+    // Strictly 1-shot, asynchronous, non-blocking iOS silent-switch media channel primer
+    document.addEventListener('touchend', function _unlockIosOnce() {
+      if (_iosSilentTried) return;
+      _iosSilentTried = true;
+      setTimeout(() => {
+        try {
+          const a = new Audio(_IOS_UNLOCK_WAV_B64);
+          a.setAttribute('playsinline', '');
+          a.volume = 0.01;
+          const p = a.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (_) {}
+      }, 0);
+    }, { once: true, passive: true });
+
+    initAudioOnInteraction = function() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state !== 'running') {
+        audioCtx.resume().catch(() => {});
+      }
+    };
+
+    function buildPrebakedClickBuffer(soundType, isAccent, boostOn) {
+      if (!audioCtx) return null;
+      const srVal = audioCtx.sampleRate || 44100;
+      if (_pcmCacheSampleRate !== srVal) {
+        _pcmClickCache = {};
+        _pcmCacheSampleRate = srVal;
+      }
+      const key = `${soundType}_${isAccent ? 1 : 0}_${boostOn ? 1 : 0}`;
+      if (_pcmClickCache[key]) return _pcmClickCache[key];
+
+      const dur = (soundType === 'cowbell') ? 0.095 : 0.075;
+      const len = Math.floor(srVal * dur);
+      const buf = audioCtx.createBuffer(1, len, srVal);
+      const out = buf.getChannelData(0);
+
+      const drive = boostOn ? 2.65 : 1.35;
+      const norm = Math.tanh(drive);
+      let seed = isAccent ? 54321 : 13579;
+      const twoPi = Math.PI * 2;
+
+      for (let i = 0; i < len; i++) {
+        const t = i / srVal;
+        seed = (seed * 16807) % 2147483647;
+        const nz = (seed / 1073741823.5) - 1.0;
+        const snapEnv = t < 0.016 ? Math.exp(-t / 0.0042) : 0.0;
+        let raw = 0;
+
+        if (soundType === 'pro_hp') {
+          const fMain = isAccent ? 1760.0 : 1174.66;
+          const fInst = fMain * (1.0 + 0.30 * Math.exp(-t / 0.003));
+          const bodyEnv = t < 0.014 ? 1.0 : Math.exp(-(t - 0.014) / 0.016);
+          const core = Math.sin(twoPi * fInst * t);
+          const sub = Math.sin(twoPi * (fMain * 0.5) * t);
+          const pres = Math.sin(twoPi * (isAccent ? 3150.0 : 2650.0) * t) * Math.exp(-t / 0.018);
+          raw = (0.86 * core + 0.54 * sub) * bodyEnv + 0.52 * pres + 0.65 * nz * snapEnv;
+        } else if (soundType === 'rim_bell') {
+          const f1 = isAccent ? 2349.3 : 1568.0;
+          const f2 = isAccent ? 3520.0 : 2349.3;
+          const env = t < 0.010 ? 1.0 : Math.exp(-(t - 0.010) / 0.019);
+          raw = (0.72 * Math.sin(twoPi * f1 * t) + 0.58 * Math.sin(twoPi * f2 * t)) * env + 0.85 * nz * snapEnv;
+        } else if (soundType === 'stick') {
+          const f1 = isAccent ? 3050.0 : 2620.0;
+          const f2 = isAccent ? 1620.0 : 1380.0;
+          const env = Math.exp(-t / 0.014);
+          raw = (0.78 * Math.sin(twoPi * f1 * t) + 0.55 * Math.sin(twoPi * f2 * t)) * env + 0.60 * nz * snapEnv;
+        } else if (soundType === 'cowbell') {
+          const f1 = isAccent ? 845.0 : 730.0;
+          const f2 = isAccent ? 562.0 : 488.0;
+          const env = t < 0.012 ? 1.0 : Math.exp(-(t - 0.012) / 0.024);
+          const sq1 = Math.sin(twoPi * f1 * t) >= 0 ? 0.55 : -0.55;
+          const sq2 = Math.sin(twoPi * f2 * t) >= 0 ? 0.55 : -0.55;
+          raw = (sq1 + sq2) * env + 0.45 * nz * snapEnv;
+        } else if (soundType === 'woodblock') {
+          const f0 = isAccent ? 1240.0 : 940.0;
+          const fInst = f0 * (0.72 + 0.35 * Math.exp(-t / 0.012));
+          const env = t < 0.008 ? 1.0 : Math.exp(-(t - 0.008) / 0.015);
+          raw = (0.95 * Math.sin(twoPi * fInst * t) + 0.35 * Math.sin(twoPi * fInst * 2.0 * t)) * env + 0.40 * nz * snapEnv;
+        } else {
+          const f = isAccent ? 2200.0 : 1500.0;
+          const env = t < 0.015 ? 1.0 : Math.exp(-(t - 0.015) / 0.012);
+          raw = (0.85 * Math.sin(twoPi * f * t) + 0.35 * Math.sin(twoPi * f * 2.0 * t)) * env + 0.35 * nz * snapEnv;
+        }
+
+        out[i] = (Math.tanh(raw * drive) / norm) * 0.97;
+      }
+
+      _pcmClickCache[key] = buf;
+      return buf;
+    }
+
+    function triggerPrebakedClick(isAccent, isSubdivision) {
+      if (!audioCtx || !appState.masterAudio) return;
+      const buf = buildPrebakedClickBuffer(
+        appState.clickSound || 'pro_hp',
+        !!isAccent,
+        !!appState.headphoneBoost
+      );
+      if (!buf) return;
+
+      const src = audioCtx.createBufferSource();
+      const gain = audioCtx.createGain();
+      src.buffer = buf;
+
+      // Map 10%..400% (0.1..4.0) cleanly: 240% -> gain 1.0 full-scale PCM, 400% -> 1.65x extra headphone drive
+      const userVol = Math.max(0.1, Math.min(4.0, Number(appState.clickVolume) || 2.4));
+      const scaledGain = (userVol / 2.4) * (appState.headphoneBoost ? 1.15 : 0.85) * (isSubdivision ? 0.45 : 1.0);
+      gain.gain.value = Math.min(2.2, Math.max(0.05, scaledGain));
+
+      src.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.onended = () => {
+        try {
+          src.disconnect();
+          gain.disconnect();
+        } catch (_) {}
+      };
+      src.start(0);
+    }
+
+    playClickSound = function(isAccent = false, isSubdivision = false) {
+      if (!appState.masterAudio) return;
+      if (!audioCtx) initAudioOnInteraction();
+      if (!audioCtx) return;
+
+      if (audioCtx.state !== 'running') {
+        audioCtx.resume().then(() => {
+          triggerPrebakedClick(isAccent, isSubdivision);
+        }).catch(() => {});
+        return;
+      }
+      triggerPrebakedClick(isAccent, isSubdivision);
+    };
+
+    function syncMasterAudioButtonUI() {
+      const btn = document.getElementById('masterAudioBtn');
+      const icon = document.getElementById('masterAudioIcon');
+      const txt = document.getElementById('masterAudioText');
+      const isEn = (appState.language === 'en');
+      if (!btn || !icon || !txt) return;
+      if (appState.masterAudio) {
+        btn.className = 'px-2.5 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1 whitespace-nowrap shrink-0 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 glow-emerald';
+        icon.textContent = '🔊';
+        txt.textContent = isEn ? 'Audio ON' : '音ON';
+      } else {
+        btn.className = 'px-2.5 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1 whitespace-nowrap shrink-0 bg-rose-500/20 text-rose-400 border border-rose-500/40';
+        icon.textContent = '🔇';
+        txt.textContent = isEn ? 'Muted' : '消音';
+      }
+    }
+
+    toggleMasterAudio = function() {
+      initAudioOnInteraction();
+      appState.masterAudio = !appState.masterAudio;
+      syncMasterAudioButtonUI();
+      saveState();
+      if (appState.masterAudio) {
+        playClickSound(true);
+        showFloatingToast('🔊 マスター音声をONにしました');
+      } else {
+        showFloatingToast('🔇 アプリ全体を消音にしました');
+      }
+    };
+
+    syncLiveVisualOnlyUI = function() {
+      const btn = document.getElementById('liveVisualOnlyBtn');
+      if (!btn) return;
+      if (appState.liveVisualOnly) {
+        btn.textContent = '🔇 無音(光のみ) ➔ 音出す';
+        btn.className = 'px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-500/45 font-extrabold truncate min-w-0 whitespace-nowrap transition';
+      } else {
+        btn.textContent = appState.headphoneBoost ? '🎧 爆音＋光で点滅中' : '🔊 音＋光で点滅中';
+        btn.className = 'px-2 py-1 rounded-lg bg-emerald-500/25 text-emerald-300 border border-emerald-400/60 font-extrabold truncate min-w-0 whitespace-nowrap glow-emerald transition';
+      }
+    };
+
+    toggleLiveVisualOnly = function() {
+      initAudioOnInteraction();
+      appState.liveVisualOnly = !appState.liveVisualOnly;
+      if (!appState.liveVisualOnly && !appState.masterAudio) {
+        appState.masterAudio = true;
+        syncMasterAudioButtonUI();
+      }
+      syncLiveVisualOnlyUI();
+      syncLiveBlinkButtonUI();
+      saveState();
+      if (!appState.liveVisualOnly) {
+        playClickSound(true);
+        showFloatingToast('🎧 LIVEクリック音をONにしました！');
+      } else {
+        showFloatingToast('💡 LIVE画面を「光のみ無音モード」にしました');
+      }
+    };
+
+    setClickVolume = function(pct) {
+      const v = Math.max(10, Math.min(400, parseInt(pct, 10) || 240));
+      appState.clickVolume = v / 100;
+      const disp = document.getElementById('volDisplay');
+      const sl = document.getElementById('volSlider');
+      if (disp) disp.textContent = `${v}%`;
+      if (sl && String(sl.value) !== String(v)) sl.value = String(v);
+      scheduleAudioStateSave();
+    };
+
+    function syncHeadphoneBoostUI() {
+      const btn = document.getElementById('hpBoostToggleBtn');
+      if (btn) {
+        if (appState.headphoneBoost) {
+          btn.textContent = '● ON';
+          btn.className = 'px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-black text-[11px] shrink-0 shadow glow-amber transition';
+        } else {
+          btn.textContent = '○ OFF';
+          btn.className = 'px-3 py-1.5 rounded-xl bg-slate-800 text-slate-400 border border-slate-700 font-extrabold text-[11px] shrink-0 transition';
+        }
+      }
+      syncLiveVisualOnlyUI();
+    }
+
+    function toggleHeadphoneBoost() {
+      initAudioOnInteraction();
+      appState.headphoneBoost = !appState.headphoneBoost;
+      if (appState.headphoneBoost && (appState.clickVolume || 1.2) < 2.2) {
+        setClickVolume(260);
+      }
+      syncHeadphoneBoostUI();
+      saveState();
+      if (!appState.masterAudio) {
+        appState.masterAudio = true;
+        syncMasterAudioButtonUI();
+      }
+      playClickSound(true);
+      showFloatingToast(
+        appState.headphoneBoost
+          ? '🎧 ヘッドフォン爆音貫通ブーストをONにしました！'
+          : '🔈 標準音量モードに戻しました'
+      );
+    }
+
+    function setMaxHeadphonePreset() {
+      initAudioOnInteraction();
+      appState.masterAudio = true;
+      appState.headphoneBoost = true;
+      appState.clickSound = 'pro_hp';
+      const cSel = document.getElementById('clickSoundSelect');
+      if (cSel) cSel.value = 'pro_hp';
+      syncMasterAudioButtonUI();
+      setClickVolume(400);
+      syncHeadphoneBoostUI();
+      saveState();
+      testClickSound();
+      showFloatingToast('🔥 最大400%＋生ドラム貫通音色にセットしました！');
+    }
+
+    testClickSound = function() {
+      initAudioOnInteraction();
+      if (!appState.masterAudio) {
+        appState.masterAudio = true;
+        syncMasterAudioButtonUI();
+        saveState();
+      }
+      _testClickTimerIds.forEach(id => clearTimeout(id));
+      _testClickTimerIds = [];
+      const stepMs = Math.round(60000 / Math.max(85, Math.min(155, appState.targetBpm || 125)));
+      playClickSound(true);
+      for (let b = 1; b <= 3; b++) {
+        _testClickTimerIds.push(setTimeout(() => playClickSound(false), stepMs * b));
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      syncMasterAudioButtonUI();
+      const cSel = document.getElementById('clickSoundSelect');
+      if (cSel) {
+        cSel.value = appState.clickSound || 'pro_hp';
+        if (!cSel.value) {
+          appState.clickSound = 'pro_hp';
+          cSel.value = 'pro_hp';
+        }
+      }
+      const volPct = Math.max(10, Math.min(400, Math.round((appState.clickVolume || 2.4) * 100)));
+      const vSl = document.getElementById('volSlider');
+      const vDp = document.getElementById('volDisplay');
+      if (vSl) vSl.value = String(volPct);
+      if (vDp) vDp.textContent = `${volPct}%`;
+
+      const vaTog = document.getElementById('voiceAnnounceToggle');
+      if (vaTog) vaTog.checked = (appState.voiceAnnounce !== false);
+      const subTog = document.getElementById('subdivisionToggle');
+      if (subTog) subTog.checked = !!appState.subdivision;
+
+      syncHeadphoneBoostUI();
     });
 
   </script>
