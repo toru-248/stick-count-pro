@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Stick Count Pro v7.3</title>
+  <title>Stick Count Pro v7.4</title>
   <meta id="appThemeColorMeta" name="theme-color" content="#060b16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1168,7 +1168,7 @@
           <div id="headerTitleBlock">
             <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5">
               <span class="header-app-name-text">Stick Count Pro</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v7.3</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v7.4</span>
             </h1>
             <p class="header-app-sub-text text-[11px] text-slate-400 font-medium">Precision Drum Tempo &amp; Live System</p>
           </div>
@@ -1613,7 +1613,7 @@
         <div class="flex items-center justify-between gap-2 text-xs">
           <span class="font-bold text-slate-300 truncate">🎤 スティック打音マイク検知 <span id="quickMicHint" class="text-[10px] text-slate-400 font-normal">(ズレ音なし)</span></span>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="autoCalibrateMic()" class="px-2 py-1 rounded-lg bg-purple-600/30 border border-purple-500/40 text-purple-200 font-bold text-[10px]">4打自動調整</button>
+            <button type="button" id="quickMicCalibBtn" onclick="autoCalibrateMic()" class="px-2 py-1 rounded-lg bg-purple-600/30 border border-purple-500/40 text-purple-200 font-bold text-[10px] transition">4打自動調整</button>
             <button id="quickMicToggleBtn" onclick="toggleMicDetection()" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-800 text-slate-400 border border-slate-700">● OFF</button>
           </div>
         </div>
@@ -2403,7 +2403,7 @@
           <div class="flex items-center justify-between">
             <span class="font-bold text-slate-200 flex items-center gap-1">🎤 スティック打音マイク検知</span>
             <div class="flex items-center gap-1.5">
-              <button onclick="autoCalibrateMic()" class="px-2 py-0.5 bg-purple-600 hover:bg-purple-500 text-white rounded text-[10px] font-bold shadow-sm">4打自動調整</button>
+              <button type="button" id="settingsMicCalibBtn" onclick="autoCalibrateMic()" class="px-2 py-0.5 bg-purple-600 hover:bg-purple-500 text-white rounded text-[10px] font-bold shadow-sm transition">4打自動調整</button>
               <button id="micToggleBtn" onclick="toggleMicDetection()" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-800 text-slate-400 border border-slate-700">● OFF</button>
             </div>
           </div>
@@ -2482,7 +2482,7 @@
         <div class="navy-card-alt p-3 rounded-2xl space-y-2.5 border border-indigo-500/35">
           <div class="flex items-center justify-between">
             <span class="font-extrabold text-indigo-300">🧪 モニター検証・診断＆データ初期化</span>
-            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v7.3 製品版</span>
+            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v7.4 製品版</span>
           </div>
           <p class="text-[10px] text-slate-300 leading-relaxed">
             モニターの方からの動作確認レポート作成や、テスト・出荷用の初期データ切替が行えます。
@@ -3244,15 +3244,39 @@
     }
 
     /* ==========================================================================
-       4. TAP COUNT ENGINE & OUT-OF-RANGE INSTANT RESET LOGIC
+       4. TAP COUNT ENGINE & OUT-OF-RANGE INSTANT RESET LOGIC (v7.4 Sub-ms Precision)
        ========================================================================== */
-    function handleTap(e, fromMic = false) {
+    let micPreCalibThreshold = 15;
+    let micCalibTimeoutId = null;
+    let _micGraphNodes = null;
+    let _lastMicResumeAttempt = 0;
+
+    function cancelMicCalibrationIfActive(restorePrev = true) {
+      if (!micCalibrating) return;
+      micCalibrating = false;
+      micCalibPeaks = [];
+      if (micCalibTimeoutId) {
+        clearTimeout(micCalibTimeoutId);
+        micCalibTimeoutId = null;
+      }
+      if (restorePrev && micPreCalibThreshold >= 4) {
+        setMicThreshold(micPreCalibThreshold, false);
+      }
+      syncMicUI();
+    }
+
+    function handleTap(e, fromMic = false, customHitPerf = null) {
       if (e) e.preventDefault();
       if (appState.activeTab === 3 && (testTransitionLock || testFinished)) return;
 
+      // If user taps screen pad with finger while mic auto-calibration was waiting, exit calibration cleanly so it never locks!
+      if (!fromMic && micCalibrating) {
+        cancelMicCalibrationIfActive(true);
+      }
+
       initAudioOnInteraction();
 
-      const now = performance.now();
+      const now = (typeof customHitPerf === 'number' && customHitPerf > 0) ? customHitPerf : performance.now();
       const targetBPM = appState.targetBpm;
       const expectedInterval = 60000 / targetBPM;
       const isBlindTest = (appState.activeTab === 3 && appState.testMode === 'blind');
@@ -3260,10 +3284,12 @@
 
       // Visual flash feedback on pad
       const tapPad = document.getElementById('tapPad');
-      tapPad.classList.add('flash-active');
-      setTimeout(() => tapPad.classList.remove('flash-active'), 80);
+      if (tapPad) {
+        tapPad.classList.add('flash-active');
+        setTimeout(() => tapPad.classList.remove('flash-active'), 80);
+      }
 
-      // Stop metronome if active when starting a new count
+      // Stop metronome if active when starting a new manual count
       if (isMetronomeRunning) {
         stopMetronome();
         tapTimes = [];
@@ -3288,11 +3314,14 @@
 
       const prevTime = tapTimes[tapTimes.length - 1];
       const interval = now - prevTime;
-      if (interval < 75) return; // チャタリング防止
+      // Ignore physical contact chatter, stick bounce, or room slapback reflection (<215ms on mic / <135ms on finger tap) instead of wiping out the count!
+      const minValidInterval = fromMic ? 215 : 135;
+      if (interval < minValidInterval) return;
+
       const instantBPM = 60000 / interval;
 
-      // OUT-OF-RANGE INSTANT RESET CHECK
-      const slowLimit = isSongFinder ? 2200 : (isBlindTest ? 1600 : Math.min(2500, expectedInterval * 1.65));
+      // OUT-OF-RANGE INSTANT RESET CHECK (Slow pause -> treat current hit cleanly as a fresh Beat 1!)
+      const slowLimit = isSongFinder ? 2300 : (isBlindTest ? 1750 : Math.max(1200, Math.min(2600, expectedInterval * 1.72)));
       if (interval > slowLimit) {
         tapTimes = [now];
         if (appState.countTapSound && !fromMic && !isMicActive) {
@@ -3300,11 +3329,15 @@
         }
         resetDots();
         updateTapUI(1, "--");
-        setStatus("🔄 前の間隔が空いたため、頭(1打目)から再スタート！", "text-amber-400");
+        setStatus("🔄 間隔が空いたため、今の打音を「1打目」として再スタート！", "text-amber-400");
         return;
       }
 
-      const tooFast = isSongFinder ? (instantBPM > 255) : (instantBPM > 245 || (!isBlindTest && appState.outOfRangeMode === 'strict' && (instantBPM > targetBPM * 1.25 || instantBPM < targetBPM * 0.75)) || (!isBlindTest && appState.outOfRangeMode === 'standard' && instantBPM > targetBPM * 1.42));
+      const tooFast = isSongFinder
+        ? (instantBPM > 260)
+        : (instantBPM > 252 ||
+           (!isBlindTest && appState.outOfRangeMode === 'strict' && (instantBPM > targetBPM * 1.28 || instantBPM < targetBPM * 0.72)) ||
+           (!isBlindTest && appState.outOfRangeMode === 'standard' && instantBPM > Math.max(245, targetBPM * 1.55)));
       if (tooFast) {
         tapTimes = [];
         resetDots();
@@ -3351,7 +3384,7 @@
       document.getElementById('padActiveView').classList.add('hidden');
       document.getElementById('padResultView').classList.remove('hidden');
 
-      // TAB 8: 🎵 カウント曲出し (頭に描いた曲のBPMからデータベース曲を表示！)
+      // TAB 8: 🎵 カウント曲出し
       if (appState.activeTab === 8) {
         handleSongFinderFourthTap(measuredBPM);
         return;
@@ -3383,20 +3416,28 @@
         announceWord = "遅い";
       }
 
-      // TAB 7: カウント特訓（適正＝ピンポン、遅い＝低音ブザー、早い＝高音ブザー）
+      // TAB 7: カウント特訓
       if (appState.activeTab === 7) {
         handleTokkunFourthTap(measuredBPM, diff, isPassed, signStr);
         return;
       }
 
-      if (appState.voiceAnnounce && (!isPassed || appState.activeTab !== 3)) {
-        speakText(announceWord);
-      }
-
-      // TAB 3: Step-by-Step Test Mode (4カウント計測 ➔ 自動で次ステップ ➔ 時間×正解率評価)
+      // TAB 3: Step-by-Step Test Mode
       if (appState.activeTab === 3) {
+        if (appState.voiceAnnounce && !isPassed) {
+          speakText(announceWord);
+        }
         handleTestStepCompleted(measuredBPM, diff, isPassed, nowPerf);
         return;
+      }
+
+      // Determine whether 5th-beat metronome will launch BEFORE calling speechSynthesis!
+      // (On iOS, speechSynthesis ducks & stalls Web Audio output — suppressing TTS when 5th-beat click launches keeps Beat 5 rock-solid!)
+      const autoMode = appState.autoMetroMode;
+      const willStartFifthBeatMetro = (autoMode === 'always' || (autoMode === 'passOnly' && isPassed));
+
+      if (appState.voiceAnnounce && !willStartFifthBeatMetro) {
+        speakText(announceWord);
       }
 
       // TAB 2: Focus Streak Drill Update
@@ -3418,16 +3459,19 @@
         }
         updateFocusUI();
       } else {
+        const passOnlySkipNote = (!isPassed && autoMode === 'passOnly') ? ' ※合格時のみ5打目移行' : '';
         setStatus(
-          isPassed ? `✅ PASS! テンポ一致 (${measuredBPM.toFixed(1)} BPM)` : `${diff > 0 ? '⚡ FAST! 早い' : '🐢 SLOW! 遅い'} (${signStr} BPM)`,
+          isPassed
+            ? `✅ PASS! テンポ一致 (${measuredBPM.toFixed(1)} BPM)${willStartFifthBeatMetro ? ' ➔ 5打目クリック移行！' : ''}`
+            : `${diff > 0 ? '⚡ FAST! 早い' : '🐢 SLOW! 遅い'} (${signStr} BPM)${passOnlySkipNote}`,
           isPassed ? "text-emerald-400" : (diff > 0 ? "text-amber-400" : "text-rose-400")
         );
       }
 
-      // 5th-Beat Automatic Metronome Transition (マイク遅延28ms補正付き)
-      const autoMode = appState.autoMetroMode;
-      if (autoMode === 'always' || (autoMode === 'passOnly' && isPassed)) {
-        const acousticOrigin = fromMic ? (nowPerf - 28) : nowPerf;
+      // 5th-Beat Sample-Accurate Hardware Metronome Transition
+      if (willStartFifthBeatMetro) {
+        // Sub-buffer onset timestamp already removes polling delay; subtract ~10ms iOS ADC hardware latency on mic
+        const acousticOrigin = fromMic ? (nowPerf - 10) : nowPerf;
         scheduleFifthBeatTransition(acousticOrigin);
       }
     }
@@ -3466,8 +3510,12 @@
     }
 
     /* ==========================================================================
-       5. GUARANTEED 5TH-BEAT METRONOME TRANSITION & SCHEDULER
+       5. HARDWARE-CLOCK LOOKAHEAD METRONOME ENGINE (v7.4 Zero-Jitter Sample Accuracy)
        ========================================================================== */
+    let metroNextAudioTime = 0;
+    let metroSessionToken = 0;
+    let metroVisualTimers = [];
+
     function shouldPlayMetronomeClickAudio() {
       if ((appState.activeTab === 4 || appState.activeTab === 5) && appState.liveVisualOnly) return false;
       return true;
@@ -3479,36 +3527,124 @@
       return 4;
     }
 
-    function scheduleFifthBeatTransition(fourthHitOriginPerf) {
-      stopMetronome();
-      isMetronomeRunning = true;
-      metronomeBeatCount = 4;
-      syncLiveBlinkButtonUI();
+    function clearMetroVisualTimers() {
+      for (let i = 0; i < metroVisualTimers.length; i++) {
+        clearTimeout(metroVisualTimers[i]);
+      }
+      metroVisualTimers = [];
+    }
 
-      const intervalMs = 60000 / appState.targetBpm;
-      metronomeNextBeatTime = (fourthHitOriginPerf || performance.now()) + intervalMs;
+    function runHardwareMetronomeScheduler(sessionTok) {
+      if (!isMetronomeRunning || sessionTok !== metroSessionToken) return;
 
-      metronomeIntervalId = setInterval(() => {
-        const now = performance.now();
-        if (now >= metronomeNextBeatTime) {
+      const beatSec = 60.0 / Math.max(40, Math.min(240, Number(appState.targetBpm) || 120));
+
+      // Fallback wall-clock mode ONLY if AudioContext is unavailable or not yet running (e.g. visual-only before first unlock)
+      if (!audioCtx || audioCtx.state !== 'running') {
+        if (audioCtx && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
+          audioCtx.resume().catch(() => {});
+        }
+        const nowPerf = performance.now();
+        if (nowPerf >= metronomeNextBeatTime) {
+          if (nowPerf - metronomeNextBeatTime > beatSec * 1000 * 1.5) {
+            metronomeNextBeatTime = nowPerf;
+          }
           metronomeBeatCount++;
           const beatsInBar = getBeatsPerMeasure();
           const beatInBar = ((metronomeBeatCount - 1) % beatsInBar) + 1;
           const dotNum = ((metronomeBeatCount - 1) % 4) + 1;
-          const isAccent = beatInBar === 1;
-
+          const isAccent = (beatInBar === 1);
           if (shouldPlayMetronomeClickAudio()) {
-            playClickSound(isAccent);
+            playClickSound(isAccent, false);
           }
           flashBeatDot(dotNum, isAccent);
+          metronomeNextBeatTime += beatSec * 1000;
+          if (audioCtx) {
+            metroNextAudioTime = audioCtx.currentTime + beatSec;
+          }
+        }
+        return;
+      }
 
-          if (appState.subdivision && shouldPlayMetronomeClickAudio()) {
-            setTimeout(() => { if (isMetronomeRunning) playClickSound(false, true); }, intervalMs / 2);
+      // Web Audio C++ Hardware Clock Lookahead Scheduling (105ms lookahead -> 0.00ms jitter!)
+      const nowAudio = audioCtx.currentTime;
+      const lookaheadSec = 0.105;
+
+      // Guard against burst catch-up after background pause or interruption
+      if (metroNextAudioTime < nowAudio - 0.14) {
+        metroNextAudioTime = nowAudio + 0.02;
+      }
+
+      let _schedGuard = 0;
+      while (metroNextAudioTime < nowAudio + lookaheadSec && _schedGuard < 4) {
+        _schedGuard++;
+        metronomeBeatCount++;
+        const beatsInBar = getBeatsPerMeasure();
+        const beatInBar = ((metronomeBeatCount - 1) % beatsInBar) + 1;
+        const dotNum = ((metronomeBeatCount - 1) % 4) + 1;
+        const isAccent = (beatInBar === 1);
+        const scheduledTime = Math.max(nowAudio + 0.002, metroNextAudioTime);
+
+        if (shouldPlayMetronomeClickAudio()) {
+          if (typeof schedulePrebakedClickAt === 'function') {
+            schedulePrebakedClickAt(scheduledTime, isAccent, false);
+          } else {
+            playClickSound(isAccent, false);
           }
 
-          metronomeNextBeatTime += intervalMs;
+          if (appState.subdivision) {
+            // Authentic 2/3 triplet feel on Shuffle, straight 1/2 8th-note on other beats!
+            const subRatio = (appState.beatType === 'シャッフル') ? (2.0 / 3.0) : 0.5;
+            const subTime = scheduledTime + beatSec * subRatio;
+            if (typeof schedulePrebakedClickAt === 'function') {
+              schedulePrebakedClickAt(subTime, false, true);
+            }
+          }
         }
-      }, 14);
+
+        // Sync LED visual flash accurately to the scheduled audio timestamp
+        const visualDelayMs = Math.max(0, Math.round((scheduledTime - audioCtx.currentTime) * 1000));
+        if (visualDelayMs <= 8) {
+          flashBeatDot(dotNum, isAccent);
+        } else {
+          const tid = setTimeout(() => {
+            if (isMetronomeRunning && sessionTok === metroSessionToken) {
+              flashBeatDot(dotNum, isAccent);
+            }
+          }, visualDelayMs);
+          metroVisualTimers.push(tid);
+          if (metroVisualTimers.length > 8) {
+            metroVisualTimers.shift();
+          }
+        }
+
+        metroNextAudioTime += beatSec;
+        metronomeNextBeatTime = performance.now() + Math.max(0, (metroNextAudioTime - audioCtx.currentTime) * 1000);
+      }
+    }
+
+    function scheduleFifthBeatTransition(fourthHitOriginPerf) {
+      initAudioOnInteraction();
+      stopMetronome();
+      isMetronomeRunning = true;
+      metronomeBeatCount = 4;
+      metroSessionToken++;
+      const myToken = metroSessionToken;
+      syncLiveBlinkButtonUI();
+
+      const beatSec = 60.0 / Math.max(40, Math.min(240, Number(appState.targetBpm) || 120));
+      const nowPerf = performance.now();
+      const originPerf = fourthHitOriginPerf || nowPerf;
+      const elapsedSec = Math.max(0, (nowPerf - originPerf) / 1000.0);
+      const remainingToFifthSec = Math.max(0.012, beatSec - elapsedSec);
+
+      metronomeNextBeatTime = nowPerf + remainingToFifthSec * 1000;
+      if (audioCtx) {
+        metroNextAudioTime = audioCtx.currentTime + remainingToFifthSec;
+      }
+
+      runHardwareMetronomeScheduler(myToken);
+      metronomeIntervalId = setInterval(() => runHardwareMetronomeScheduler(myToken), 25);
     }
 
     function toggleStandaloneMetronome() {
@@ -3524,52 +3660,51 @@
     function startStandaloneMetronome() {
       initAudioOnInteraction();
       stopMetronome();
+      if (micCalibrating) {
+        cancelMicCalibrationIfActive(true);
+      }
       isMetronomeRunning = true;
       metronomeBeatCount = 0;
+      metroSessionToken++;
+      const myToken = metroSessionToken;
 
-      const intervalMs = 60000 / appState.targetBpm;
-      metronomeNextBeatTime = performance.now();
+      metronomeNextBeatTime = performance.now() + 12;
+      if (audioCtx) {
+        metroNextAudioTime = audioCtx.currentTime + 0.015;
+      }
 
       setStatus(`基準メトロノーム再生中 (${appState.targetBpm} BPM) 🔊`, "text-cyan-400 animate-pulse");
       const sBtn = document.getElementById('standaloneMetroBtn');
       if (sBtn) sBtn.classList.add('bg-cyan-600', 'text-white');
       syncLiveBlinkButtonUI();
 
-      metronomeIntervalId = setInterval(() => {
-        const now = performance.now();
-        if (now >= metronomeNextBeatTime) {
-          metronomeBeatCount++;
-          const beatsInBar = getBeatsPerMeasure();
-          const beatInBar = ((metronomeBeatCount - 1) % beatsInBar) + 1;
-          const dotNum = ((metronomeBeatCount - 1) % 4) + 1;
-          const isAccent = beatInBar === 1;
-
-          if (shouldPlayMetronomeClickAudio()) {
-            playClickSound(isAccent);
-          }
-          flashBeatDot(dotNum, isAccent);
-
-          if (appState.subdivision && shouldPlayMetronomeClickAudio()) {
-            setTimeout(() => { if (isMetronomeRunning) playClickSound(false, true); }, intervalMs / 2);
-          }
-
-          metronomeNextBeatTime += intervalMs;
-        }
-      }, 14);
+      runHardwareMetronomeScheduler(myToken);
+      metronomeIntervalId = setInterval(() => runHardwareMetronomeScheduler(myToken), 25);
     }
 
     function stopMetronome() {
+      const wasRunning = isMetronomeRunning;
+      metroSessionToken++;
       if (metronomeIntervalId) {
         clearInterval(metronomeIntervalId);
         metronomeIntervalId = null;
       }
+      clearMetroVisualTimers();
       isMetronomeRunning = false;
+      if (wasRunning) {
+        // Prevent speaker click decay tail from triggering a phantom 1st mic count right on stop
+        micMuteUntilPerf = Math.max(micMuteUntilPerf, performance.now() + 260);
+        micArmed = true;
+      }
       const btn = document.getElementById('standaloneMetroBtn');
       if (btn) btn.classList.remove('bg-cyan-600', 'text-white');
       syncLiveBlinkButtonUI();
     }
 
     function stopMetronomeAndReset() {
+      if (micCalibrating) {
+        cancelMicCalibrationIfActive(true);
+      }
       stopMetronome();
       tapTimes = [];
       resetDots();
@@ -3598,7 +3733,6 @@
       if (appState.activeTab === 4 || appState.activeTab === 5) {
         const dock = document.getElementById('liveBlinkerDock');
         const activeCard = document.getElementById(`liveSongCard-${appState.currentLiveSongIdx}`);
-        // When textOnly ("1-2-3-4" character-only mode) is ON, suppress dock & song-card flashes completely to eliminate stage light spill!
         if (!textOnly) {
           const flashCls = isAccent ? 'live-card-accent-flash' : 'live-card-flash';
           if (dock) dock.classList.add(flashCls);
@@ -3617,7 +3751,6 @@
 
     function toggleLiveTextOnlyBlink() {
       appState.liveTextOnlyBlink = !appState.liveTextOnlyBlink;
-      // Immediately clear any active card/dock glow if switching into low-glare text-only mode mid-beat
       if (appState.liveTextOnlyBlink) {
         const dock = document.getElementById('liveBlinkerDock');
         const activeCard = document.getElementById(`liveSongCard-${appState.currentLiveSongIdx}`);
@@ -3714,7 +3847,7 @@
     }
 
     /* ==========================================================================
-       6. HIGH-SENSITIVITY STICK MIC DETECTION ENGINE (NOISE SUPPRESSION OFF)
+       6. HIGH-SENSITIVITY STICK MIC DETECTION ENGINE (v7.4 Deadlock-Free & Sub-Buffer Onset)
        ========================================================================== */
     function syncMicUI() {
       const onCls = "px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 glow-emerald";
@@ -3730,9 +3863,31 @@
       const hint = document.getElementById('quickMicHint');
       if (hint) {
         hint.textContent = micCalibrating
-          ? `(自動調整中 ${micCalibPeaks.length}/4打...)`
+          ? `(自動調整中 ${micCalibPeaks.length}/4打)`
           : (isMicActive ? "(スティック音のみで計測中)" : "(ズレ音なし)");
       }
+
+      const qcBtn = document.getElementById('quickMicCalibBtn');
+      const scBtn = document.getElementById('settingsMicCalibBtn');
+      if (qcBtn) {
+        if (micCalibrating) {
+          qcBtn.textContent = `⏹ 調整取消 (${micCalibPeaks.length}/4)`;
+          qcBtn.className = "px-2 py-1 rounded-lg bg-amber-500 text-slate-950 font-black text-[10px] shadow transition";
+        } else {
+          qcBtn.textContent = "4打自動調整";
+          qcBtn.className = "px-2 py-1 rounded-lg bg-purple-600/30 border border-purple-500/40 text-purple-200 font-bold text-[10px] transition";
+        }
+      }
+      if (scBtn) {
+        if (micCalibrating) {
+          scBtn.textContent = `⏹ 調整取消 (${micCalibPeaks.length}/4)`;
+          scBtn.className = "px-2 py-0.5 bg-amber-500 text-slate-950 rounded text-[10px] font-black shadow-sm transition";
+        } else {
+          scBtn.textContent = "4打自動調整";
+          scBtn.className = "px-2 py-0.5 bg-purple-600 hover:bg-purple-500 text-white rounded text-[10px] font-bold shadow-sm transition";
+        }
+      }
+
       setMicThreshold(micThreshold, false);
     }
 
@@ -3746,58 +3901,111 @@
 
     async function startMicDetection() {
       try {
+        if (isMicActive || micPollTimerId || micStream) {
+          stopMicDetection();
+        }
         initAudioOnInteraction();
-        // iOSのノイズ抑制がスティックの短いアタック音を消さないよう生ストリームで取得
+
+        // Raw low-latency stream so iOS noise suppression never erases short 5ms wooden stick clicks
+        let stream = null;
         try {
-          micStream = await navigator.mediaDevices.getUserMedia({
+          stream = await navigator.mediaDevices.getUserMedia({
             audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
           });
         } catch (innerErr) {
-          micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        }
+        micStream = stream;
+
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        // Non-blocking resume (NEVER await audioCtx.resume() after await getUserMedia on iOS, or Promise can hang!)
+        if (audioCtx && audioCtx.state !== 'running') {
+          audioCtx.resume().catch(() => {});
+        }
+        if (typeof warmActiveClickBuffers === 'function') {
+          warmActiveClickBuffers();
         }
 
         const source = audioCtx.createMediaStreamSource(micStream);
         const hp = audioCtx.createBiquadFilter();
         hp.type = 'highpass';
-        hp.frequency.value = 950;
-        hp.Q.value = 0.7;
+        hp.frequency.value = 880;
+        hp.Q.value = 0.72;
 
         const woodPeak = audioCtx.createBiquadFilter();
         woodPeak.type = 'peaking';
-        woodPeak.frequency.value = 2900;
-        woodPeak.Q.value = 1.05;
-        woodPeak.gain.value = 9.5; // 木音帯域を増幅
+        woodPeak.frequency.value = 2850;
+        woodPeak.Q.value = 0.95;
+        woodPeak.gain.value = 12.0;
 
         const analyser = audioCtx.createAnalyser();
         analyser.fftSize = 1024;
         analyser.smoothingTimeConstant = 0;
 
+        // Keep mic analyser isolated from audioCtx.destination (prevents iOS full-duplex AudioUnit freeze!)
         source.connect(hp);
         hp.connect(woodPeak);
         woodPeak.connect(analyser);
 
+        _micGraphNodes = { source, hp, woodPeak, analyser };
+
+        const primaryTrack = micStream.getAudioTracks()[0];
+        if (primaryTrack) {
+          primaryTrack.onended = () => {
+            if (isMicActive) stopMicDetection();
+          };
+        }
+
         isMicActive = true;
         micArmed = true;
-        micRollingFloor = 1.0;
+        micRollingFloor = 2.0;
+        lastMicTapTime = 0;
         syncMicUI();
 
         const floatBuf = new Float32Array(analyser.fftSize);
         let lastUiPerf = 0;
+        let lastPollPerf = performance.now();
+        let prevLevel = 0;
+        let lastHitPeak = 0;
+        let calibFloorAcc = [];
 
         micPollTimerId = setInterval(() => {
           if (!isMicActive) return;
+          const now = performance.now();
+
+          // Auto-wake AudioContext if iOS momentarily interrupted it
+          if (audioCtx && audioCtx.state !== 'running' && document.visibilityState === 'visible') {
+            if (now - _lastMicResumeAttempt > 800) {
+              _lastMicResumeAttempt = now;
+              audioCtx.resume().catch(() => {});
+            }
+            return;
+          }
+
           analyser.getFloatTimeDomainData(floatBuf);
+          const srVal = (audioCtx && audioCtx.sampleRate) ? audioCtx.sampleRate : 48000;
+          const elapsedSamples = Math.min(
+            floatBuf.length,
+            Math.max(256, Math.ceil(((now - lastPollPerf) / 1000) * srVal) + 64)
+          );
+          lastPollPerf = now;
+          const startIdx = floatBuf.length - elapsedSamples;
 
           let maxAbs = 0;
-          for (let i = floatBuf.length - 768; i < floatBuf.length; i++) {
+          for (let i = startIdx; i < floatBuf.length; i++) {
             const a = Math.abs(floatBuf[i]);
             if (a > maxAbs) maxAbs = a;
           }
 
-          const level = Math.min(100, Math.round(maxAbs * 240));
-          const now = performance.now();
+          // Perceptual boost curve so distant music-stand stick clicks (50-80cm) show & trigger reliably
+          const level = maxAbs <= 0.0008
+            ? 0
+            : Math.min(100, Math.max(0, Math.round(Math.pow(Math.min(1.0, maxAbs * 3.2), 0.72) * 105)));
 
-          if (now - lastUiPerf > 45) {
+          if (now - lastUiPerf > 42) {
             lastUiPerf = now;
             const pct = `${level}%`;
             const bar1 = document.getElementById('micLiveLevelBar');
@@ -3806,39 +4014,103 @@
             if (bar2) bar2.style.width = pct;
           }
 
-          if (now < micMuteUntilPerf || isMetronomeRunning) return;
-
-          if (!micArmed && level < Math.max(3, micThreshold * 0.52)) {
-            micArmed = true;
+          // While metronome is playing or muted right after TTS/stop, keep noise floor updated without triggering hits
+          if (now < micMuteUntilPerf || isMetronomeRunning) {
+            prevLevel = level;
+            return;
           }
 
-          const isAttack = level >= micThreshold && level > (micRollingFloor * 1.55 + 2);
-          if (level < micThreshold) {
-            micRollingFloor = micRollingFloor * 0.85 + level * 0.15;
+          const dtSinceLastHit = now - lastMicTapTime;
+          if (!micArmed && level > lastHitPeak && dtSinceLastHit < 65) {
+            lastHitPeak = level;
           }
 
-          if (micArmed && isAttack && (now - lastMicTapTime) > 145) {
+          // Deadlock-free re-arm: adapts to room noise & peak decay so even Sensitivity=6 NEVER gets stuck after Hit 1!
+          const rearmFloor = Math.max(micRollingFloor + 2.2, micThreshold * 0.65);
+          if (!micArmed) {
+            if ((dtSinceLastHit > 55 && (level <= rearmFloor || level <= lastHitPeak * 0.48)) || dtSinceLastHit > 195) {
+              micArmed = true;
+            }
+          }
+
+          const onsetJump = level - prevLevel;
+          const aboveFloor = level >= (micRollingFloor * 1.38 + 2.5);
+          const isAttack = (level >= micThreshold) && aboveFloor && (onsetJump >= 2.0 || level >= micThreshold * 1.35);
+
+          if (level < micRollingFloor) {
+            micRollingFloor = micRollingFloor * 0.78 + level * 0.22;
+          } else if (!isAttack) {
+            micRollingFloor = micRollingFloor * 0.96 + level * 0.04;
+            if (micCalibrating && calibFloorAcc.length < 120) {
+              calibFloorAcc.push(level);
+            }
+          }
+          prevLevel = level;
+
+          // 215ms refractory lockout blocks room echoes & stick rebound while supporting tempos up to 240+ BPM (250ms)!
+          if (micArmed && isAttack && dtSinceLastHit >= 215) {
+            // Find exact sample onset inside floatBuf to eliminate 12ms timer polling jitter!
+            let onsetIdx = floatBuf.length - 1;
+            const onsetAmpThresh = maxAbs * 0.55;
+            for (let i = startIdx; i < floatBuf.length; i++) {
+              if (Math.abs(floatBuf[i]) >= onsetAmpThresh) {
+                onsetIdx = i;
+                break;
+              }
+            }
+            const samplesAgo = (floatBuf.length - 1) - onsetIdx;
+            const exactHitPerf = now - (samplesAgo / srVal) * 1000.0;
+
             lastMicTapTime = now;
+            lastHitPeak = level;
             micArmed = false;
 
             if (micCalibrating) {
               micCalibPeaks.push(level);
+              const hitNum = micCalibPeaks.length;
+              resetDots();
+              for (let d = 1; d <= Math.min(4, hitNum); d++) {
+                const dotEl = document.getElementById(`beatDot${d}`);
+                if (dotEl) dotEl.classList.add('active');
+              }
+              document.getElementById('padInitialView')?.classList.add('hidden');
+              document.getElementById('padResultView')?.classList.add('hidden');
+              document.getElementById('padActiveView')?.classList.remove('hidden');
+              const numEl = document.getElementById('liveCountNum');
+              const subEl = document.getElementById('liveInstantBpm');
+              if (numEl) numEl.textContent = String(hitNum);
+              if (subEl) subEl.textContent = `自動感度調整 ${hitNum} / 4 打 (入力ピーク:${level})`;
+
               syncMicUI();
-              if (micCalibPeaks.length >= 4) {
+              if (hitNum < 4) {
+                setStatus(`🥢 自動調整 ${hitNum}/4打 検知OK！ あと${4 - hitNum}回スティックを打ってください`, "text-purple-300");
+              } else {
                 const minPeak = Math.min(...micCalibPeaks);
-                const opt = Math.max(5, Math.min(60, Math.round(minPeak * 0.55)));
-                micCalibrating = false;
-                micCalibPeaks = [];
+                const avgNoise = calibFloorAcc.length
+                  ? (calibFloorAcc.reduce((a, b) => a + b, 0) / calibFloorAcc.length)
+                  : micRollingFloor;
+                const opt = Math.max(
+                  6,
+                  Math.min(65, Math.round(Math.max(avgNoise * 1.65 + 4, minPeak * 0.56)))
+                );
+                calibFloorAcc = [];
+                cancelMicCalibrationIfActive(false);
                 setMicThreshold(opt, true);
                 syncMicUI();
-                setStatus(`✅ スティック4打から最適感度 (${opt}) に自動設定しました！`, "text-purple-400");
+                tapTimes = [];
+                resetDots();
+                document.getElementById('padActiveView')?.classList.add('hidden');
+                document.getElementById('padResultView')?.classList.add('hidden');
+                document.getElementById('padInitialView')?.classList.remove('hidden');
+                setStatus(`✅ 4打自動調整完了！最適感度 (${opt}) に設定しました。そのままカウントできます！`, "text-emerald-400");
+                showFloatingToast(`🎤 スティック感度を最適値 (${opt}) に自動設定しました！`);
               }
               return;
             }
 
-            handleTap(null, true);
+            handleTap(null, true, exactHitPerf);
           }
-        }, 16);
+        }, 12);
       } catch (err) {
         console.warn("Mic access blocked or failed:", err);
         openModal('micDiagModal');
@@ -3846,30 +4118,78 @@
     }
 
     function stopMicDetection() {
+      if (micCalibTimeoutId) {
+        clearTimeout(micCalibTimeoutId);
+        micCalibTimeoutId = null;
+      }
       if (micPollTimerId) {
         clearInterval(micPollTimerId);
         micPollTimerId = null;
+      }
+      if (_micGraphNodes) {
+        try { _micGraphNodes.source.disconnect(); } catch (_) {}
+        try { _micGraphNodes.hp.disconnect(); } catch (_) {}
+        try { _micGraphNodes.woodPeak.disconnect(); } catch (_) {}
+        try { _micGraphNodes.analyser.disconnect(); } catch (_) {}
+        _micGraphNodes = null;
       }
       if (micStream) {
         micStream.getTracks().forEach(t => t.stop());
         micStream = null;
       }
       isMicActive = false;
-      micCalibrating = false;
+      if (micCalibrating) {
+        micCalibrating = false;
+        micCalibPeaks = [];
+        if (micPreCalibThreshold >= 4) micThreshold = micPreCalibThreshold;
+      }
       syncMicUI();
-      document.getElementById('micLiveLevelBar').style.width = "0%";
+      const b1 = document.getElementById('micLiveLevelBar');
+      const b2 = document.getElementById('quickMicLevelBar');
+      if (b1) b1.style.width = "0%";
+      if (b2) b2.style.width = "0%";
     }
 
     async function autoCalibrateMic() {
+      // Tapping "4打自動調整" again while calibrating cancels cleanly in 1 tap!
+      if (micCalibrating) {
+        cancelMicCalibrationIfActive(true);
+        tapTimes = [];
+        resetDots();
+        document.getElementById('padActiveView')?.classList.add('hidden');
+        document.getElementById('padResultView')?.classList.add('hidden');
+        document.getElementById('padInitialView')?.classList.remove('hidden');
+        setStatus("⏹ 自動感度調整をキャンセルしました（通常カウント待機中）", "text-slate-300");
+        return;
+      }
+
       if (!isMicActive) {
         await startMicDetection();
         if (!isMicActive) return;
       }
+
+      stopMetronome();
+      tapTimes = [];
+      resetDots();
+      document.getElementById('padActiveView')?.classList.add('hidden');
+      document.getElementById('padResultView')?.classList.add('hidden');
+      document.getElementById('padInitialView')?.classList.remove('hidden');
+
+      micPreCalibThreshold = Math.max(6, micThreshold || 15);
       micCalibrating = true;
       micCalibPeaks = [];
-      micThreshold = 6;
+      micArmed = true;
+      micThreshold = 7;
       syncMicUI();
-      setStatus("🥢 普段の強さでスティックを4回打ってください（自動感度調整中...）", "text-purple-400");
+      setStatus("🥢 普段の強さでスティックを4回打ってください（もう一度押すとキャンセル）", "text-purple-300");
+
+      if (micCalibTimeoutId) clearTimeout(micCalibTimeoutId);
+      micCalibTimeoutId = setTimeout(() => {
+        if (micCalibrating && micCalibPeaks.length === 0) {
+          cancelMicCalibrationIfActive(true);
+          setStatus("ℹ️ 打音入力がなかったため自動感度調整を解除しました", "text-slate-400");
+        }
+      }, 15000);
     }
 
     function setMicThreshold(val, persist = true) {
@@ -5764,7 +6084,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v7.3.html';
+      const fileName = customFilename || 'StickCountPro_v7.4.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -6631,7 +6951,7 @@
     }
 
     function speakText(word) {
-      if (!appState.masterAudio) return;
+      if (!appState.masterAudio || isMetronomeRunning) return;
       try {
         if ('speechSynthesis' in window) {
           micMuteUntilPerf = performance.now() + 800;
@@ -6846,7 +7166,7 @@
     <div class="safe-modal-card navy-card w-full max-w-md rounded-3xl flex flex-col overflow-hidden shadow-2xl border-2 border-cyan-500/40">
       <div class="p-3.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
         <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5 truncate">
-          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v7.3)
+          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v7.4)
         </h3>
         <button type="button" onclick="closeModal('privacyLegalModal')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow shrink-0">← 戻る</button>
       </div>
@@ -6874,7 +7194,7 @@
           <div class="font-extrabold text-indigo-300">4. 免責事項・製品情報</div>
           <p class="text-[11px] text-slate-300">
             重要な本番前には「☁️ バックアップ」機能よりデータの控えを保存することを推奨いたします。ステージ演奏時の音量および端末の固定・落下防止には十分ご注意ください。<br>
-            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v7.3 (Commercial Release Edition)</span>
+            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v7.4 (Commercial Release Edition)</span>
           </p>
         </div>
       </div>
@@ -7912,7 +8232,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${escapeHtmlSafe(setlistName)}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v7.3 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v7.4 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -10627,7 +10947,7 @@
       const isLandscape = isLandscapeCockpitActive();
 
       const report = [
-        '【Stick Count Pro v7.3 モニター動作確認レポート】',
+        '【Stick Count Pro v7.4 モニター動作確認レポート】',
         `・日時: ${new Date().toLocaleString('ja-JP')}`,
         `・端末画面: ${window.innerWidth}x${window.innerHeight} (${isLandscape ? '横向き2画面モード' : '縦向きモード'})`,
         `・起動形態: ${isStandalone ? 'ホーム画面アプリ(PWA)' : 'ブラウザ起動'}`,
@@ -10642,7 +10962,7 @@
 
       if (navigator.share) {
         try {
-          await navigator.share({ title: 'Stick Count Pro v7.3 モニターレポート', text: report });
+          await navigator.share({ title: 'Stick Count Pro v7.4 モニターレポート', text: report });
           showFloatingToast('📤 モニターレポート共有シートを開きました');
           return;
         } catch (err) {
@@ -11299,7 +11619,15 @@
       return buf;
     }
 
-    function triggerPrebakedClick(isAccent, isSubdivision) {
+    function warmActiveClickBuffers() {
+      if (!audioCtx) return;
+      const snd = appState.clickSound || 'pro_hp';
+      const bst = !!appState.headphoneBoost;
+      buildPrebakedClickBuffer(snd, true, bst);
+      buildPrebakedClickBuffer(snd, false, bst);
+    }
+
+    function schedulePrebakedClickAt(exactAudioTime, isAccent, isSubdivision) {
       if (!audioCtx || !appState.masterAudio) return;
       const buf = buildPrebakedClickBuffer(
         appState.clickSound || 'pro_hp',
@@ -11312,10 +11640,14 @@
       const gain = audioCtx.createGain();
       src.buffer = buf;
 
-      // Map 10%..400% (0.1..4.0) cleanly: 240% -> gain 1.0 full-scale PCM, 400% -> 1.65x extra headphone drive
+      // Clean non-pumping gain curve (avoids iOS >2.0 hardware limiter pumping so every beat stays 100% uniform!)
       const userVol = Math.max(0.1, Math.min(4.0, Number(appState.clickVolume) || 2.4));
-      const scaledGain = (userVol / 2.4) * (appState.headphoneBoost ? 1.15 : 0.85) * (isSubdivision ? 0.45 : 1.0);
-      gain.gain.value = Math.min(2.2, Math.max(0.05, scaledGain));
+      const baseCurve = userVol <= 2.4
+        ? (userVol / 2.4) * 0.96
+        : 0.96 + ((userVol - 2.4) / 1.6) * 0.38;
+      const scaledGain = baseCurve * (appState.headphoneBoost ? 1.05 : 0.80) * (isSubdivision ? 0.45 : 1.0);
+      const startT = Math.max(audioCtx.currentTime, Number(exactAudioTime) || audioCtx.currentTime);
+      gain.gain.setValueAtTime(Math.min(1.42, Math.max(0.04, scaledGain)), startT);
 
       src.connect(gain);
       gain.connect(audioCtx.destination);
@@ -11325,7 +11657,12 @@
           gain.disconnect();
         } catch (_) {}
       };
-      src.start(0);
+      src.start(startT);
+    }
+
+    function triggerPrebakedClick(isAccent, isSubdivision) {
+      if (!audioCtx) return;
+      schedulePrebakedClickAt(audioCtx.currentTime, isAccent, isSubdivision);
     }
 
     playClickSound = function(isAccent = false, isSubdivision = false) {
@@ -11335,11 +11672,12 @@
 
       if (audioCtx.state !== 'running') {
         audioCtx.resume().then(() => {
-          triggerPrebakedClick(isAccent, isSubdivision);
+          warmActiveClickBuffers();
+          schedulePrebakedClickAt(audioCtx.currentTime + 0.005, isAccent, isSubdivision);
         }).catch(() => {});
         return;
       }
-      triggerPrebakedClick(isAccent, isSubdivision);
+      schedulePrebakedClickAt(audioCtx.currentTime, isAccent, isSubdivision);
     };
 
     function syncMasterAudioButtonUI() {
@@ -11470,10 +11808,20 @@
       }
       _testClickTimerIds.forEach(id => clearTimeout(id));
       _testClickTimerIds = [];
-      const stepMs = Math.round(60000 / Math.max(85, Math.min(155, appState.targetBpm || 125)));
-      playClickSound(true);
-      for (let b = 1; b <= 3; b++) {
-        _testClickTimerIds.push(setTimeout(() => playClickSound(false), stepMs * b));
+      const stepSec = 60.0 / Math.max(85, Math.min(155, appState.targetBpm || 125));
+      const fire4 = () => {
+        if (!audioCtx) return;
+        warmActiveClickBuffers();
+        const t0 = audioCtx.currentTime + 0.015;
+        schedulePrebakedClickAt(t0, true, false);
+        for (let b = 1; b <= 3; b++) {
+          schedulePrebakedClickAt(t0 + stepSec * b, false, false);
+        }
+      };
+      if (audioCtx && audioCtx.state !== 'running') {
+        audioCtx.resume().then(fire4).catch(() => {});
+      } else {
+        fire4();
       }
     };
 
