@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Stick Count Pro v7.5</title>
+  <title>Stick Count Pro v7.6</title>
   <meta id="appThemeColorMeta" name="theme-color" content="#060b16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1168,7 +1168,7 @@
           <div id="headerTitleBlock">
             <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5">
               <span class="header-app-name-text">Stick Count Pro</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v7.5</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v7.6</span>
             </h1>
             <p class="header-app-sub-text text-[11px] text-slate-400 font-medium">Precision Drum Tempo &amp; Live System</p>
           </div>
@@ -1519,6 +1519,45 @@
       </div>
     </section>
 
+    <!-- ================= v7.6 LIVE 4-INTERVAL ANATOMY MONITOR & DAILY GROWTH LOG ENTRANCE ================= -->
+    <section id="intervalMonitorSection" class="hidden mb-2.5">
+      <div class="navy-card rounded-2xl p-2.5 space-y-2 border border-cyan-500/35">
+        <div class="flex items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-[11px] font-black text-slate-200 truncate">📊 区間データ解剖モニター</span>
+            <span id="imStabilityBadge" class="text-[10px] font-mono font-extrabold px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700 shrink-0">ブレ --ms</span>
+          </div>
+          <button type="button" onclick="openCountGrowthModal()" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 active:scale-95 text-emerald-300 border border-emerald-500/45 text-[10px] font-extrabold shrink-0 flex items-center gap-1 shadow-sm transition">
+            <span>📈 成長ログ</span>
+            <span id="imTodayCountBadge" class="font-mono bg-emerald-500/25 px-1 rounded text-[9px] text-emerald-100">0回</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-4 gap-1.5 text-center">
+          <div id="imCell1" class="bg-slate-950/85 border border-slate-800 rounded-xl py-1.5 px-1">
+            <div class="text-[9px] font-bold text-slate-400 leading-none">① 1→2打</div>
+            <div id="imBpm1" class="text-xs font-black font-mono text-white leading-tight mt-1">--</div>
+            <div id="imMs1" class="text-[9px] font-mono text-cyan-400 leading-none mt-0.5">-- ms</div>
+          </div>
+          <div id="imCell2" class="bg-slate-950/85 border border-slate-800 rounded-xl py-1.5 px-1">
+            <div class="text-[9px] font-bold text-slate-400 leading-none">② 2→3打</div>
+            <div id="imBpm2" class="text-xs font-black font-mono text-white leading-tight mt-1">--</div>
+            <div id="imMs2" class="text-[9px] font-mono text-cyan-400 leading-none mt-0.5">-- ms</div>
+          </div>
+          <div id="imCell3" class="bg-slate-950/85 border border-slate-800 rounded-xl py-1.5 px-1">
+            <div class="text-[9px] font-bold text-slate-400 leading-none">③ 3→4打</div>
+            <div id="imBpm3" class="text-xs font-black font-mono text-white leading-tight mt-1">--</div>
+            <div id="imMs3" class="text-[9px] font-mono text-cyan-400 leading-none mt-0.5">-- ms</div>
+          </div>
+          <div id="imCell4" class="bg-emerald-950/35 border border-emerald-500/45 rounded-xl py-1.5 px-1">
+            <div id="imLbl4" class="text-[9px] font-extrabold text-emerald-300 leading-none">④ 4→5予測</div>
+            <div id="imBpm4" class="text-xs font-black font-mono text-emerald-200 leading-tight mt-1">--</div>
+            <div id="imMs4" class="text-[9px] font-mono text-emerald-400 leading-none mt-0.5">-- ms</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ================= TAB 8: PLAYFUL COUNT-TO-SONG MATCHER (🎵 カウント曲出し v5.6) ================= -->
     <section id="tab8Content" class="hidden space-y-2 mb-2.5">
       <div class="navy-card rounded-2xl p-3 space-y-2 border-2 border-fuchsia-500/45 bg-gradient-to-b from-fuchsia-950/30 to-navy-900">
@@ -1639,6 +1678,22 @@
             <option value="passOnly">合格時のみ</option>
             <option value="off">OFF</option>
           </select>
+        </div>
+
+        <!-- v7.6_fix Plan A Groove Feel Selector (Default: ② 加速度予測 + 6打目〜実測BPM維持) -->
+        <div class="pt-1.5 border-t border-slate-800/80 space-y-1.5">
+          <div class="flex items-center justify-between text-[10px] font-extrabold text-slate-300">
+            <span>🅰️ 5打目予測＆6打目以降の動き（クセ選択）</span>
+            <span id="grooveFeelShortBadge" class="font-mono text-cyan-300">②勢い追従＋実測維持</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1 text-[10px] font-extrabold">
+            <button type="button" id="gfPredBtn-weight" onclick="setFifthPredMode('weight')" class="py-1 px-1.5 rounded-lg bg-slate-800 text-slate-400 border border-slate-700 truncate transition">① 後半重視 (2→4)</button>
+            <button type="button" id="gfPredBtn-trend" onclick="setFifthPredMode('trend')" class="py-1 px-1.5 rounded-lg bg-cyan-600 text-white border border-cyan-400 shadow-sm truncate transition">② 加速度予測 (勢い)</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1 text-[10px] font-extrabold">
+            <button type="button" id="gfAfterBtn-blend" onclick="setSixthAfterMode('blend')" class="py-1 px-1.5 rounded-lg bg-slate-800 text-slate-400 border border-slate-700 truncate transition">6打目〜目標BPM合流</button>
+            <button type="button" id="gfAfterBtn-keep" onclick="setSixthAfterMode('keep')" class="py-1 px-1.5 rounded-lg bg-cyan-600 text-white border border-cyan-400 shadow-sm truncate transition">6打目〜実測BPM維持</button>
+          </div>
         </div>
 
         <!-- v7.5_fix Zero-Freeze 5th-Beat First-Click Timing Offset Controls -->
@@ -2410,6 +2465,18 @@
               <span class="text-slate-300 font-bold text-[11px]">1〜4打カウント時の電子音</span>
               <button type="button" id="countTapSoundBtn" onclick="toggleCountTapSound()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 font-bold text-[10px]">🔇 出さない (ズレ防止・標準)</button>
             </div>
+            <div class="pt-2 border-t border-slate-800 space-y-1.5">
+              <div class="text-[11px] font-extrabold text-cyan-300">🅰️ 5打目の予測タイプ＆6打目以降の動き（ドラマー個性設定）</div>
+              <select id="settingsPredModeSelect" onchange="setFifthPredMode(this.value)" class="w-full bg-slate-900 text-white font-bold p-1.5 rounded-lg border border-slate-700 text-[11px]">
+                <option value="trend">② 加速度予測（3→4打目の勢い追従）[推奨・初期値]</option>
+                <option value="weight">① 後半重視（2→3, 3→4打目ウェイト平均）</option>
+                <option value="fixed">従来型（最初から目標BPM固定間隔）</option>
+              </select>
+              <select id="settingsAfterModeSelect" onchange="setSixthAfterMode(this.value)" class="w-full bg-slate-900 text-white font-bold p-1.5 rounded-lg border border-slate-700 text-[11px]">
+                <option value="keep">6打目〜自分の実測BPMを維持 [推奨・初期値]</option>
+                <option value="blend">6打目〜目標BPMへ滑らかに合流</option>
+              </select>
+            </div>
             <div class="pt-2 border-t border-slate-800 space-y-1">
               <div class="flex items-center justify-between text-[11px] font-bold">
                 <span class="text-cyan-300">⚡ 5打目の初音タイミング前倒し補正</span>
@@ -2505,7 +2572,7 @@
         <div class="navy-card-alt p-3 rounded-2xl space-y-2.5 border border-indigo-500/35">
           <div class="flex items-center justify-between">
             <span class="font-extrabold text-indigo-300">🧪 モニター検証・診断＆データ初期化</span>
-            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v7.5 製品版</span>
+            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v7.6 製品版</span>
           </div>
           <p class="text-[10px] text-slate-300 leading-relaxed">
             モニターの方からの動作確認レポート作成や、テスト・出荷用の初期データ切替が行えます。
@@ -3312,10 +3379,18 @@
         setTimeout(() => tapPad.classList.remove('flash-active'), 80);
       }
 
-      // Stop metronome if active when starting a new manual count
+      // If metronome is running and microphone is active, tapping the pad stops the click & re-arms the mic cleanly!
       if (isMetronomeRunning) {
         stopMetronome();
         tapTimes = [];
+        if (!fromMic && isMicActive) {
+          resetDots();
+          document.getElementById('padActiveView')?.classList.add('hidden');
+          document.getElementById('padResultView')?.classList.add('hidden');
+          document.getElementById('padInitialView')?.classList.remove('hidden');
+          setStatus("🎤 クリックを停止しマイク再待機しました！そのままスティックで1打目から叩けます", "text-emerald-400");
+          return;
+        }
       }
 
       // Start Test Stopwatch on the very first tap of Question 1
@@ -3441,6 +3516,9 @@
 
       // TAB 7: カウント特訓
       if (appState.activeTab === 7) {
+        if (typeof computeAndRecordFourthTapAnatomy === 'function') {
+          computeAndRecordFourthTapAnatomy(intervals, measuredBPM, diff, isPassed, fromMic);
+        }
         handleTokkunFourthTap(measuredBPM, diff, isPassed, signStr);
         return;
       }
@@ -3491,14 +3569,19 @@
         );
       }
 
-      // 5th-Beat Sample-Accurate Hardware Metronome Transition (Full iOS Mic-ADC + Output-DAC round-trip compensation!)
+      // v7.6_fix Record 4-Interval Anatomy & Daily Growth Log + Plan A Groove Prediction!
+      const predInfo = (typeof computeAndRecordFourthTapAnatomy === 'function')
+        ? computeAndRecordFourthTapAnatomy(intervals, measuredBPM, diff, isPassed, fromMic)
+        : null;
+
+      // 5th-Beat Sample-Accurate Hardware Metronome Transition
       if (willStartFifthBeatMetro) {
         const micAdvMs = (typeof appState.fifthBeatAdvanceMs === 'number' && !isNaN(appState.fifthBeatAdvanceMs))
           ? Math.max(0, Math.min(280, appState.fifthBeatAdvanceMs))
           : 82;
         const fingerAdvMs = Math.min(48, Math.max(20, Math.round(micAdvMs * 0.38)));
         const acousticOrigin = nowPerf - (fromMic ? micAdvMs : fingerAdvMs);
-        scheduleFifthBeatTransition(acousticOrigin);
+        scheduleFifthBeatTransition(acousticOrigin, predInfo);
       }
     }
 
@@ -3541,6 +3624,9 @@
     let metroNextAudioTime = 0;
     let metroSessionToken = 0;
     let metroVisualTimers = [];
+    let metroDynamicBeatSec = null;
+    let metroTargetBeatSec = null;
+    let metroBlendActive = false;
 
     function shouldPlayMetronomeClickAudio() {
       if ((appState.activeTab === 4 || appState.activeTab === 5) && appState.liveVisualOnly) return false;
@@ -3563,16 +3649,18 @@
     function runHardwareMetronomeScheduler(sessionTok) {
       if (!isMetronomeRunning || sessionTok !== metroSessionToken) return;
 
-      const beatSec = 60.0 / Math.max(40, Math.min(240, Number(appState.targetBpm) || 120));
+      const defaultTargetSec = 60.0 / Math.max(40, Math.min(240, Number(appState.targetBpm) || 120));
+      const activeBeatSec = (typeof metroDynamicBeatSec === 'number' && metroDynamicBeatSec > 0.18)
+        ? metroDynamicBeatSec
+        : defaultTargetSec;
 
-      // Fallback wall-clock mode ONLY if AudioContext is unavailable or not yet running (e.g. visual-only before first unlock)
       if (!audioCtx || audioCtx.state !== 'running') {
         if (audioCtx && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
           audioCtx.resume().catch(() => {});
         }
         const nowPerf = performance.now();
         if (nowPerf >= metronomeNextBeatTime) {
-          if (nowPerf - metronomeNextBeatTime > beatSec * 1000 * 1.5) {
+          if (nowPerf - metronomeNextBeatTime > activeBeatSec * 1000 * 1.5) {
             metronomeNextBeatTime = nowPerf;
           }
           metronomeBeatCount++;
@@ -3584,19 +3672,17 @@
             playClickSound(isAccent, false);
           }
           flashBeatDot(dotNum, isAccent);
-          metronomeNextBeatTime += beatSec * 1000;
+          metronomeNextBeatTime += activeBeatSec * 1000;
           if (audioCtx) {
-            metroNextAudioTime = audioCtx.currentTime + beatSec;
+            metroNextAudioTime = audioCtx.currentTime + activeBeatSec;
           }
         }
         return;
       }
 
-      // Web Audio C++ Hardware Clock Lookahead Scheduling (105ms lookahead -> 0.00ms jitter!)
       const nowAudio = audioCtx.currentTime;
       const lookaheadSec = 0.105;
 
-      // Guard against burst catch-up after background pause or interruption
       if (metroNextAudioTime < nowAudio - 0.14) {
         metroNextAudioTime = nowAudio + 0.02;
       }
@@ -3604,6 +3690,10 @@
       let _schedGuard = 0;
       while (metroNextAudioTime < nowAudio + lookaheadSec && _schedGuard < 4) {
         _schedGuard++;
+        const stepSec = (typeof metroDynamicBeatSec === 'number' && metroDynamicBeatSec > 0.18)
+          ? metroDynamicBeatSec
+          : defaultTargetSec;
+
         metronomeBeatCount++;
         const beatsInBar = getBeatsPerMeasure();
         const beatInBar = ((metronomeBeatCount - 1) % beatsInBar) + 1;
@@ -3619,16 +3709,14 @@
           }
 
           if (appState.subdivision) {
-            // Authentic 2/3 triplet feel on Shuffle, straight 1/2 8th-note on other beats!
             const subRatio = (appState.beatType === 'シャッフル') ? (2.0 / 3.0) : 0.5;
-            const subTime = scheduledTime + beatSec * subRatio;
+            const subTime = scheduledTime + stepSec * subRatio;
             if (typeof schedulePrebakedClickAt === 'function') {
               schedulePrebakedClickAt(subTime, false, true);
             }
           }
         }
 
-        // Sync LED visual flash accurately to the scheduled audio timestamp
         const visualDelayMs = Math.max(0, Math.round((scheduledTime - audioCtx.currentTime) * 1000));
         if (visualDelayMs <= 8) {
           flashBeatDot(dotNum, isAccent);
@@ -3644,25 +3732,40 @@
           }
         }
 
-        metroNextAudioTime += beatSec;
+        metroNextAudioTime += stepSec;
+        if (metroBlendActive && typeof metroDynamicBeatSec === 'number' && typeof metroTargetBeatSec === 'number') {
+          metroDynamicBeatSec = metroDynamicBeatSec * 0.42 + metroTargetBeatSec * 0.58;
+          if (Math.abs(metroDynamicBeatSec - metroTargetBeatSec) < 0.0015) {
+            metroDynamicBeatSec = metroTargetBeatSec;
+            metroBlendActive = false;
+          }
+        }
         metronomeNextBeatTime = performance.now() + Math.max(0, (metroNextAudioTime - audioCtx.currentTime) * 1000);
       }
     }
 
-    function scheduleFifthBeatTransition(fourthHitOriginPerf) {
+    function scheduleFifthBeatTransition(fourthHitOriginPerf, predInfo = null) {
       initAudioOnInteraction();
       stopMetronome();
+      if (isMicActive && shouldPlayMetronomeClickAudio() && typeof setMicTrackShielded === 'function') {
+        setMicTrackShielded(true);
+      }
       isMetronomeRunning = true;
       metronomeBeatCount = 4;
       metroSessionToken++;
       const myToken = metroSessionToken;
       syncLiveBlinkButtonUI();
 
-      const beatSec = 60.0 / Math.max(40, Math.min(240, Number(appState.targetBpm) || 120));
+      const targetSec = 60.0 / Math.max(40, Math.min(240, Number(appState.targetBpm) || 120));
+      const firstGapSec = (predInfo && predInfo.firstGapSec > 0.18) ? predInfo.firstGapSec : targetSec;
+      metroDynamicBeatSec = (predInfo && predInfo.initialNextSec > 0.18) ? predInfo.initialNextSec : targetSec;
+      metroTargetBeatSec = targetSec;
+      metroBlendActive = !!(predInfo && predInfo.blendToTarget);
+
       const nowPerf = performance.now();
       const originPerf = fourthHitOriginPerf || nowPerf;
       const elapsedSec = Math.max(0, (nowPerf - originPerf) / 1000.0);
-      const remainingToFifthSec = Math.max(0.004, beatSec - elapsedSec);
+      const remainingToFifthSec = Math.max(0.004, firstGapSec - elapsedSec);
 
       metronomeNextBeatTime = nowPerf + remainingToFifthSec * 1000;
       if (audioCtx) {
@@ -3690,6 +3793,12 @@
       if (micCalibrating) {
         cancelMicCalibrationIfActive(true);
       }
+      if (isMicActive && shouldPlayMetronomeClickAudio() && typeof setMicTrackShielded === 'function') {
+        setMicTrackShielded(true);
+      }
+      metroDynamicBeatSec = null;
+      metroTargetBeatSec = null;
+      metroBlendActive = false;
       isMetronomeRunning = true;
       metronomeBeatCount = 0;
       metroSessionToken++;
@@ -3718,10 +3827,14 @@
       }
       clearMetroVisualTimers();
       isMetronomeRunning = false;
+      metroDynamicBeatSec = null;
+      metroBlendActive = false;
       if (wasRunning) {
-        // Prevent speaker click decay tail from triggering a phantom 1st mic count right on stop
-        micMuteUntilPerf = Math.max(micMuteUntilPerf, performance.now() + 260);
+        micMuteUntilPerf = Math.max(micMuteUntilPerf, performance.now() + 230);
         micArmed = true;
+        if (isMicActive && typeof setMicTrackShielded === 'function') {
+          setMicTrackShielded(false);
+        }
       }
       const btn = document.getElementById('standaloneMetroBtn');
       if (btn) btn.classList.remove('bg-cyan-600', 'text-white');
@@ -6111,7 +6224,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v7.5.html';
+      const fileName = customFilename || 'StickCountPro_v7.6.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -7193,7 +7306,7 @@
     <div class="safe-modal-card navy-card w-full max-w-md rounded-3xl flex flex-col overflow-hidden shadow-2xl border-2 border-cyan-500/40">
       <div class="p-3.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
         <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5 truncate">
-          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v7.5)
+          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v7.6)
         </h3>
         <button type="button" onclick="closeModal('privacyLegalModal')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow shrink-0">← 戻る</button>
       </div>
@@ -7221,12 +7334,80 @@
           <div class="font-extrabold text-indigo-300">4. 免責事項・製品情報</div>
           <p class="text-[11px] text-slate-300">
             重要な本番前には「☁️ バックアップ」機能よりデータの控えを保存することを推奨いたします。ステージ演奏時の音量および端末の固定・落下防止には十分ご注意ください。<br>
-            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v7.5 (Commercial Release Edition)</span>
+            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v7.6 (Commercial Release Edition)</span>
           </p>
         </div>
       </div>
       <div class="p-2.5 bg-slate-900 border-t border-slate-800 shrink-0">
         <button type="button" onclick="closeModal('privacyLegalModal')" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-extrabold text-xs border border-slate-600">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: DAILY COUNT GROWTH & INTERVAL ANALYTICS (`📈 カウント成長ログ`) ================= -->
+  <div id="countGrowthModal" onclick="if(event.target===this)closeModal('countGrowthModal')" class="safe-modal-pad hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center px-3">
+    <div class="safe-modal-card navy-card w-full max-w-md rounded-3xl flex flex-col overflow-hidden shadow-2xl border-2 border-emerald-500/45">
+      <div class="p-3.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+        <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5 truncate">
+          📈 日々のカウント成長カルテ ＆ 区間解析ログ
+        </h3>
+        <button type="button" onclick="closeModal('countGrowthModal')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow shrink-0">← 戻る</button>
+      </div>
+
+      <div class="p-3.5 space-y-3 overflow-y-auto text-xs">
+        <div class="grid grid-cols-4 gap-1.5 text-center">
+          <div class="navy-card-alt p-2 rounded-xl border border-amber-500/35">
+            <div class="text-[9px] font-bold text-amber-300">継続日数</div>
+            <div id="cgStreakDays" class="text-base font-black font-mono text-white mt-0.5">0日</div>
+          </div>
+          <div class="navy-card-alt p-2 rounded-xl border border-cyan-500/35">
+            <div class="text-[9px] font-bold text-cyan-300">今日の練習</div>
+            <div id="cgTodayTotal" class="text-base font-black font-mono text-white mt-0.5">0回</div>
+          </div>
+          <div class="navy-card-alt p-2 rounded-xl border border-emerald-500/35">
+            <div class="text-[9px] font-bold text-emerald-300">直近合格率</div>
+            <div id="cgPassRate" class="text-base font-black font-mono text-emerald-300 mt-0.5">--%</div>
+          </div>
+          <div class="navy-card-alt p-2 rounded-xl border border-purple-500/35">
+            <div class="text-[9px] font-bold text-purple-300">平均ブレ幅</div>
+            <div id="cgAvgJitter" class="text-base font-black font-mono text-purple-200 mt-0.5">--ms</div>
+          </div>
+        </div>
+
+        <div class="navy-card-alt p-3 rounded-2xl space-y-2 border border-slate-800">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-cyan-300 text-[11px]">📅 日別の安定度（ブレ幅ms）＆合格率推移</span>
+            <span id="cgImprovementTag" class="text-[10px] font-bold text-emerald-300">自動記録中</span>
+          </div>
+          <div id="cgDailyTrendBox" class="space-y-1.5"></div>
+        </div>
+
+        <div class="navy-card-alt p-3 rounded-2xl space-y-1.5 border border-amber-500/30">
+          <div class="font-extrabold text-amber-300 text-[11px]">🥢 あなたのカウント傾向（3区間バランス診断）</div>
+          <div id="cgHabitDiagnosis" class="text-[11px] text-slate-200 leading-relaxed">
+            4打カウントを繰り返すと、1→2打・2→3打・3→4打の走り／タメの傾向と成長アドバイスがここに表示されます。
+          </div>
+        </div>
+
+        <div class="navy-card-alt p-3 rounded-2xl space-y-1.5 border border-slate-800">
+          <div class="font-extrabold text-indigo-300 text-[11px]">🎵 曲別のカウント仕上がり（直近記録）</div>
+          <div id="cgSongStatsList" class="space-y-1 max-h-36 overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <div class="navy-card-alt p-3 rounded-2xl space-y-2 border border-slate-800">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-slate-200 text-[11px]">🕒 直近のカウント解剖履歴</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="copyCountGrowthReport()" class="px-2 py-1 rounded-lg bg-cyan-600/30 hover:bg-cyan-600/45 text-cyan-200 border border-cyan-500/40 font-bold text-[10px]">📋 記録コピー</button>
+              <button type="button" onclick="clearCountGrowthHistory()" class="px-2 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 border border-rose-500/35 font-bold text-[10px]">履歴消去</button>
+            </div>
+          </div>
+          <div id="cgRecentLogsList" class="space-y-1.5 max-h-52 overflow-y-auto pr-0.5"></div>
+        </div>
+      </div>
+
+      <div class="p-2.5 bg-slate-900 border-t border-slate-800 shrink-0">
+        <button type="button" onclick="closeModal('countGrowthModal')" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-extrabold text-xs border border-slate-600">閉じる</button>
       </div>
     </div>
   </div>
@@ -8259,7 +8440,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${escapeHtmlSafe(setlistName)}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v7.5 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v7.6 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -10974,7 +11155,7 @@
       const isLandscape = isLandscapeCockpitActive();
 
       const report = [
-        '【Stick Count Pro v7.5 モニター動作確認レポート】',
+        '【Stick Count Pro v7.6 モニター動作確認レポート】',
         `・日時: ${new Date().toLocaleString('ja-JP')}`,
         `・端末画面: ${window.innerWidth}x${window.innerHeight} (${isLandscape ? '横向き2画面モード' : '縦向きモード'})`,
         `・起動形態: ${isStandalone ? 'ホーム画面アプリ(PWA)' : 'ブラウザ起動'}`,
@@ -10989,7 +11170,7 @@
 
       if (navigator.share) {
         try {
-          await navigator.share({ title: 'Stick Count Pro v7.5 モニターレポート', text: report });
+          await navigator.share({ title: 'Stick Count Pro v7.6 モニターレポート', text: report });
           showFloatingToast('📤 モニターレポート共有シートを開きました');
           return;
         } catch (err) {
@@ -11667,14 +11848,14 @@
       const gain = audioCtx.createGain();
       src.buffer = buf;
 
-      // Clean non-pumping gain curve (avoids iOS >2.0 hardware limiter pumping so every beat stays 100% uniform!)
+      // v7.6_fix Zero-Clip Speaker Protection: strictly <= 0.98 digital peak prevents iOS Speaker Limiter coloration!
       const userVol = Math.max(0.1, Math.min(4.0, Number(appState.clickVolume) || 2.4));
       const baseCurve = userVol <= 2.4
-        ? (userVol / 2.4) * 0.96
-        : 0.96 + ((userVol - 2.4) / 1.6) * 0.38;
-      const scaledGain = baseCurve * (appState.headphoneBoost ? 1.05 : 0.80) * (isSubdivision ? 0.45 : 1.0);
+        ? (userVol / 2.4) * 0.88
+        : 0.88 + ((userVol - 2.4) / 1.6) * 0.10;
+      const scaledGain = baseCurve * (appState.headphoneBoost ? 1.0 : 0.78) * (isSubdivision ? 0.45 : 1.0);
       const startT = Math.max(audioCtx.currentTime, Number(exactAudioTime) || audioCtx.currentTime);
-      gain.gain.setValueAtTime(Math.min(1.42, Math.max(0.04, scaledGain)), startT);
+      gain.gain.setValueAtTime(Math.min(0.98, Math.max(0.04, scaledGain)), startT);
 
       src.connect(gain);
       gain.connect(audioCtx.destination);
@@ -11966,6 +12147,483 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       syncFifthBeatAdvanceUI();
+    });
+
+
+    /* ==========================================================================
+       23. v7.6_fix ZERO-FREEZE PLAN-A GROOVE ENGINE, 4-INTERVAL ANATOMY MONITOR
+           & DAILY COUNT GROWTH ANALYTICS LOG (Single AudioContext + Debounced Save)
+       ========================================================================== */
+    const MAX_COUNT_GROWTH_LOGS = 400;
+    let _micShieldTimerId = null;
+    let _growthSaveTimerId = null;
+
+    if (!appState._v76GrooveReady) {
+      appState._v76GrooveReady = true;
+      appState.fifthPredMode = 'trend';
+      appState.sixthAfterMode = 'keep';
+    }
+    if (!appState.fifthPredMode) appState.fifthPredMode = 'trend';
+    if (!appState.sixthAfterMode) appState.sixthAfterMode = 'keep';
+    if (!Array.isArray(appState.countIntervalLogs)) {
+      appState.countIntervalLogs = [];
+    }
+
+    function setMicTrackShielded(shielded) {
+      if (_micShieldTimerId) {
+        clearTimeout(_micShieldTimerId);
+        _micShieldTimerId = null;
+      }
+      if (!micStream) return;
+      const tracks = micStream.getAudioTracks();
+      if (!tracks.length) return;
+      if (shielded) {
+        tracks.forEach(t => { t.enabled = false; });
+      } else {
+        _micShieldTimerId = setTimeout(() => {
+          if (micStream && !isMetronomeRunning) {
+            micStream.getAudioTracks().forEach(t => { t.enabled = true; });
+          }
+        }, 130);
+      }
+    }
+
+    function scheduleDeferredGrowthSave() {
+      if (_growthSaveTimerId) clearTimeout(_growthSaveTimerId);
+      _growthSaveTimerId = setTimeout(() => {
+        _growthSaveTimerId = null;
+        saveState();
+      }, 350);
+    }
+
+    function getLocalDayKey(ts) {
+      const dt = ts ? new Date(ts) : new Date();
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function syncGrooveFeelUI() {
+      const pred = appState.fifthPredMode || 'trend';
+      const after = appState.sixthAfterMode || 'keep';
+
+      const bWeight = document.getElementById('gfPredBtn-weight');
+      const bTrend = document.getElementById('gfPredBtn-trend');
+      const activeCls = 'py-1 px-1.5 rounded-lg bg-cyan-600 text-white border border-cyan-400 shadow-sm truncate transition';
+      const idleCls = 'py-1 px-1.5 rounded-lg bg-slate-800 text-slate-400 border border-slate-700 hover:text-slate-200 truncate transition';
+
+      if (bWeight) bWeight.className = (pred === 'weight') ? activeCls : idleCls;
+      if (bTrend) bTrend.className = (pred === 'trend') ? activeCls : idleCls;
+
+      const aBlend = document.getElementById('gfAfterBtn-blend');
+      const aKeep = document.getElementById('gfAfterBtn-keep');
+      if (aBlend) aBlend.className = (after === 'blend') ? activeCls : idleCls;
+      if (aKeep) aKeep.className = (after === 'keep') ? activeCls : idleCls;
+
+      const shortBadge = document.getElementById('grooveFeelShortBadge');
+      if (shortBadge) {
+        const pTxt = pred === 'trend' ? '②勢い追従' : (pred === 'weight' ? '①後半重視' : '従来固定');
+        const aTxt = after === 'keep' ? '実測維持' : '目標合流';
+        shortBadge.textContent = `${pTxt}＋${aTxt}`;
+      }
+
+      const sPred = document.getElementById('settingsPredModeSelect');
+      if (sPred && sPred.value !== pred) sPred.value = pred;
+      const sAfter = document.getElementById('settingsAfterModeSelect');
+      if (sAfter && sAfter.value !== after) sAfter.value = after;
+
+      const lbl4 = document.getElementById('imLbl4');
+      if (lbl4) {
+        lbl4.textContent = pred === 'fixed' ? '④ 目標固定' : '④ 4→5予測';
+      }
+    }
+
+    function setFifthPredMode(mode) {
+      const valid = (mode === 'weight' || mode === 'fixed') ? mode : 'trend';
+      appState.fifthPredMode = valid;
+      syncGrooveFeelUI();
+      saveState();
+      const names = {
+        trend: '② 加速度予測（3→4打目の勢い追従）',
+        weight: '① 後半重視（2→3, 3→4打目重視）',
+        fixed: '従来型（目標BPM固定間隔）'
+      };
+      showFloatingToast(`🅰️ 5打目の予測を「${names[valid]}」にしました`);
+    }
+
+    function setSixthAfterMode(mode) {
+      const valid = (mode === 'blend') ? 'blend' : 'keep';
+      appState.sixthAfterMode = valid;
+      syncGrooveFeelUI();
+      saveState();
+      showFloatingToast(
+        valid === 'keep'
+          ? '🥁 6打目以降を「自分の実測BPMを維持」にしました'
+          : '🎯 6打目以降を「目標BPMへ滑らか合流」にしました'
+      );
+    }
+
+    function computeAndRecordFourthTapAnatomy(intervals, measuredBPM, diff, isPassed, fromMic) {
+      const d1 = intervals[0];
+      const d2 = intervals[1];
+      const d3 = intervals[2];
+      const targetSec = 60.0 / Math.max(40, Math.min(240, Number(appState.targetBpm) || 120));
+      const targetMs = targetSec * 1000.0;
+
+      const predMode = appState.fifthPredMode || 'trend';
+      const afterMode = appState.sixthAfterMode || 'keep';
+
+      let pred45Ms = targetMs;
+      if (predMode === 'trend') {
+        const rawTrend = d3 + 0.38 * (d3 - d2);
+        pred45Ms = Math.max(d3 * 0.88, Math.min(d3 * 1.12, rawTrend));
+      } else if (predMode === 'weight') {
+        pred45Ms = 0.15 * d1 + 0.35 * d2 + 0.50 * d3;
+      } else {
+        pred45Ms = targetMs;
+      }
+
+      const maxSpreadMs = Math.round(Math.max(d1, d2, d3) - Math.min(d1, d2, d3));
+      updateLiveIntervalMonitorUI(d1, d2, d3, pred45Ms, maxSpreadMs);
+
+      if (appState.activeTab === 1 || appState.activeTab === 2 || appState.activeTab === 7) {
+        const curSong = appState.setlists[appState.activeSetlistId]?.songs?.[appState.currentLiveSongIdx];
+        const rec = {
+          t: Date.now(),
+          day: getLocalDayKey(),
+          song: curSong ? String(curSong.title || '').slice(0, 40) : 'フリー練習',
+          target: Math.round(Number(appState.targetBpm) || 120),
+          bpm: Number(measuredBPM.toFixed(1)),
+          diff: Number(diff.toFixed(1)),
+          pass: isPassed ? 1 : 0,
+          d1: Math.round(d1),
+          d2: Math.round(d2),
+          d3: Math.round(d3),
+          p4: Math.round(pred45Ms),
+          jit: maxSpreadMs,
+          mic: fromMic ? 1 : 0
+        };
+        if (!Array.isArray(appState.countIntervalLogs)) appState.countIntervalLogs = [];
+        appState.countIntervalLogs.push(rec);
+        if (appState.countIntervalLogs.length > MAX_COUNT_GROWTH_LOGS) {
+          appState.countIntervalLogs = appState.countIntervalLogs.slice(-MAX_COUNT_GROWTH_LOGS);
+        }
+        refreshTodayCountMiniBadge();
+        // Deferred save so Beat 4 -> Beat 5 transition NEVER stalls on synchronous localStorage serialization!
+        scheduleDeferredGrowthSave();
+      }
+
+      const firstGapSec = pred45Ms / 1000.0;
+      let initialNextSec = targetSec;
+      let blendToTarget = false;
+      if (predMode === 'fixed') {
+        initialNextSec = targetSec;
+        blendToTarget = false;
+      } else if (afterMode === 'keep') {
+        initialNextSec = (0.20 * d1 + 0.35 * d2 + 0.45 * d3) / 1000.0;
+        blendToTarget = false;
+      } else {
+        initialNextSec = ((pred45Ms * 0.5 + targetMs * 0.5) / 1000.0);
+        blendToTarget = true;
+      }
+
+      return {
+        firstGapSec,
+        initialNextSec,
+        blendToTarget,
+        pred45Ms,
+        maxSpreadMs
+      };
+    }
+
+    function updateLiveIntervalMonitorUI(d1, d2, d3, pred45Ms, spreadMs) {
+      const pairs = [
+        { b: 'imBpm1', m: 'imMs1', val: d1 },
+        { b: 'imBpm2', m: 'imMs2', val: d2 },
+        { b: 'imBpm3', m: 'imMs3', val: d3 },
+        { b: 'imBpm4', m: 'imMs4', val: pred45Ms }
+      ];
+      pairs.forEach(p => {
+        const bEl = document.getElementById(p.b);
+        const mEl = document.getElementById(p.m);
+        if (bEl && p.val > 0) bEl.textContent = (60000 / p.val).toFixed(1);
+        if (mEl && p.val > 0) mEl.textContent = `${Math.round(p.val)} ms`;
+      });
+
+      const stab = document.getElementById('imStabilityBadge');
+      if (stab) {
+        stab.textContent = `ブレ ${spreadMs}ms`;
+        if (spreadMs <= 12) {
+          stab.className = 'text-[10px] font-mono font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/45 shrink-0';
+        } else if (spreadMs <= 25) {
+          stab.className = 'text-[10px] font-mono font-extrabold px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shrink-0';
+        } else {
+          stab.className = 'text-[10px] font-mono font-extrabold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0';
+        }
+      }
+    }
+
+    function refreshTodayCountMiniBadge() {
+      const el = document.getElementById('imTodayCountBadge');
+      if (!el) return;
+      const logs = Array.isArray(appState.countIntervalLogs) ? appState.countIntervalLogs : [];
+      const todayKey = getLocalDayKey();
+      const todayCnt = logs.filter(x => x && x.day === todayKey).length;
+      el.textContent = `${todayCnt}回`;
+    }
+
+    function syncIntervalMonitorVisibility() {
+      const sec = document.getElementById('intervalMonitorSection');
+      if (!sec) return;
+      const show = (appState.activeTab === 1 || appState.activeTab === 2 || appState.activeTab === 7);
+      sec.classList.toggle('hidden', !show);
+      if (show) refreshTodayCountMiniBadge();
+    }
+
+    const _origSwitchTabV75 = switchTab;
+    switchTab = function(tabNum) {
+      _origSwitchTabV75(tabNum);
+      syncIntervalMonitorVisibility();
+    };
+
+    // ================= DAILY GROWTH MODAL ANALYTICS RENDERER =================
+    function computePracticeDayStreak(dayKeysSet) {
+      if (!dayKeysSet.size) return 0;
+      let streak = 0;
+      const cursor = new Date();
+      const todayStr = getLocalDayKey(cursor);
+      if (!dayKeysSet.has(todayStr)) {
+        cursor.setDate(cursor.getDate() - 1);
+        if (!dayKeysSet.has(getLocalDayKey(cursor))) return 0;
+      }
+      while (dayKeysSet.has(getLocalDayKey(cursor))) {
+        streak++;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      return streak;
+    }
+
+    function openCountGrowthModal() {
+      renderCountGrowthAnalytics();
+      openModal('countGrowthModal');
+    }
+
+    function renderCountGrowthAnalytics() {
+      const logs = Array.isArray(appState.countIntervalLogs) ? appState.countIntervalLogs : [];
+      const todayKey = getLocalDayKey();
+      const dayMap = {};
+      const daySet = new Set();
+
+      logs.forEach(r => {
+        if (!r || !r.day) return;
+        daySet.add(r.day);
+        if (!dayMap[r.day]) dayMap[r.day] = [];
+        dayMap[r.day].push(r);
+      });
+
+      const streak = computePracticeDayStreak(daySet);
+      const todayLogs = dayMap[todayKey] || [];
+      const recent30 = logs.slice(-30);
+
+      document.getElementById('cgStreakDays').textContent = `${streak}日`;
+      document.getElementById('cgTodayTotal').textContent = `${todayLogs.length}回`;
+
+      if (recent30.length > 0) {
+        const passCnt = recent30.filter(x => x.pass).length;
+        const avgJit = Math.round(recent30.reduce((s, x) => s + (Number(x.jit) || 0), 0) / recent30.length);
+        document.getElementById('cgPassRate').textContent = `${Math.round((passCnt / recent30.length) * 100)}%`;
+        document.getElementById('cgAvgJitter').textContent = `${avgJit}ms`;
+      } else {
+        document.getElementById('cgPassRate').textContent = '--%';
+        document.getElementById('cgAvgJitter').textContent = '--ms';
+      }
+
+      const sortedDays = Object.keys(dayMap).sort();
+      const lastDays = sortedDays.slice(-7);
+      const trendBox = document.getElementById('cgDailyTrendBox');
+      const impTag = document.getElementById('cgImprovementTag');
+
+      if (!lastDays.length) {
+        trendBox.innerHTML = '<div class="text-[11px] text-slate-400 py-3 text-center">まだ記録がありません。練習画面で4カウントすると日付ごとに自動で積み上がります！</div>';
+        if (impTag) impTag.textContent = '記録待機中';
+      } else {
+        const daySummaries = lastDays.map(dk => {
+          const arr = dayMap[dk];
+          const avgJ = Math.round(arr.reduce((s, x) => s + (Number(x.jit) || 0), 0) / arr.length);
+          const pRate = Math.round((arr.filter(x => x.pass).length / arr.length) * 100);
+          return { dk, count: arr.length, avgJ, pRate };
+        });
+
+        if (impTag) {
+          if (daySummaries.length >= 2) {
+            const firstJ = daySummaries[0].avgJ;
+            const latestJ = daySummaries[daySummaries.length - 1].avgJ;
+            const diffJ = firstJ - latestJ;
+            impTag.textContent = diffJ > 0
+              ? `✨ 初日よりブレ -${diffJ}ms 改善！`
+              : `着実に継続中（計${logs.length}回）`;
+          } else {
+            impTag.textContent = `計 ${logs.length} 回記録済`;
+          }
+        }
+
+        trendBox.innerHTML = daySummaries.slice().reverse().map(ds => {
+          const shortDate = ds.dk.slice(5).replace('-', '/');
+          const stabPct = Math.max(18, Math.min(100, Math.round(100 - ds.avgJ * 1.35)));
+          const barColor = ds.avgJ <= 14 ? 'bg-emerald-400' : (ds.avgJ <= 26 ? 'bg-cyan-400' : 'bg-amber-400');
+          return `
+            <div class="bg-slate-950/75 border border-slate-800/90 rounded-xl px-2.5 py-1.5 space-y-1">
+              <div class="flex items-center justify-between text-[10px] font-bold">
+                <span class="font-mono text-slate-200">${shortDate} <span class="text-slate-400 font-normal">(${ds.count}回)</span></span>
+                <span class="font-mono"><span class="text-cyan-300">平均ブレ ${ds.avgJ}ms</span> ／ <span class="text-emerald-300">合格 ${ds.pRate}%</span></span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
+                <div class="${barColor} h-full rounded-full" style="width:${stabPct}%"></div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      const diagEl = document.getElementById('cgHabitDiagnosis');
+      if (recent30.length < 3) {
+        diagEl.textContent = 'あと数回カウントすると、あなたの「1→2打」「2→3打」「3→4打」のクセと安定傾向を自動診断します。';
+      } else {
+        const m1 = recent30.reduce((s, x) => s + x.d1, 0) / recent30.length;
+        const m2 = recent30.reduce((s, x) => s + x.d2, 0) / recent30.length;
+        const m3 = recent30.reduce((s, x) => s + x.d3, 0) / recent30.length;
+        const b1 = (60000 / m1).toFixed(1);
+        const b2 = (60000 / m2).toFixed(1);
+        const b3 = (60000 / m3).toFixed(1);
+
+        let habitNote = '3区間とも非常にフラットで安定したプロフェッショナルなタイム感です！';
+        if (m2 < m1 - 9 && m2 < m3 - 9) {
+          habitNote = '【特徴】真ん中の「② 2→3打目」で少し前にドライブし、「③ 3→4打目」でポケットへ落ち着かせるグルーヴ傾向があります（案Aの②加速度予測と相性抜群のタイプです）。';
+        } else if (m3 < m1 - 10) {
+          habitNote = '【特徴】1→2打目から3→4打目にかけて少しずつ加速（前ノリ）していく傾向があります。1打目を鳴らす前に頭の中で3・4拍裏を鳴らしてから入ると初速からピタッと揃います。';
+        } else if (m3 > m1 + 10) {
+          habitNote = '【特徴】1→2打目がやや速めに入り、3→4打目でしっかりタメを作る傾向があります。最初の1→2打目の空間をほんの少し広めに意識するとさらにブレ幅が縮まります。';
+        }
+        diagEl.innerHTML = `
+          <div class="font-mono text-[10px] text-cyan-300 mb-1">直近平均テンポ推移： ① ${b1} ➔ ② ${b2} ➔ ③ ${b3} BPM</div>
+          <div>${habitNote}</div>`;
+      }
+
+      const songBox = document.getElementById('cgSongStatsList');
+      const bySong = {};
+      logs.forEach(r => {
+        const k = r.song || 'フリー練習';
+        if (!bySong[k]) bySong[k] = [];
+        bySong[k].push(r);
+      });
+      const songEntries = Object.entries(bySong)
+        .map(([title, arr]) => {
+          const recArr = arr.slice(-15);
+          const pRate = Math.round((recArr.filter(x => x.pass).length / recArr.length) * 100);
+          const avgJ = Math.round(recArr.reduce((s, x) => s + (x.jit || 0), 0) / recArr.length);
+          const lastT = arr[arr.length - 1].t || 0;
+          return { title, total: arr.length, pRate, avgJ, lastT };
+        })
+        .sort((a, b) => b.lastT - a.lastT);
+
+      if (!songEntries.length) {
+        songBox.innerHTML = '<div class="text-[11px] text-slate-500 py-1">曲ごとの記録はまだありません</div>';
+      } else {
+        songBox.innerHTML = songEntries.map(s => `
+          <div class="bg-slate-950/75 border border-slate-800 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px]">
+            <span class="font-bold text-slate-200 truncate">${escapeHtmlSafe(s.title)} <span class="text-[9px] text-slate-400 font-normal">(${s.total}回)</span></span>
+            <span class="font-mono text-[10px] shrink-0"><span class="text-emerald-300 font-extrabold">合格${s.pRate}%</span> / <span class="text-cyan-300">ブレ${s.avgJ}ms</span></span>
+          </div>`).join('');
+      }
+
+      const recBox = document.getElementById('cgRecentLogsList');
+      const latest25 = logs.slice(-25).reverse();
+      if (!latest25.length) {
+        recBox.innerHTML = '<div class="text-[11px] text-slate-500 py-2 text-center">まだ履歴がありません</div>';
+      } else {
+        recBox.innerHTML = latest25.map(r => {
+          const dt = new Date(r.t);
+          const timeStr = `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+          const b1 = r.d1 ? (60000 / r.d1).toFixed(1) : '--';
+          const b2 = r.d2 ? (60000 / r.d2).toFixed(1) : '--';
+          const b3 = r.d3 ? (60000 / r.d3).toFixed(1) : '--';
+          const b4 = r.p4 ? (60000 / r.p4).toFixed(1) : '--';
+          const badge = r.pass
+            ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-black text-[9px]">PASS</span>'
+            : `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-black text-[9px]">${r.diff > 0 ? '+' + r.diff : r.diff}</span>`;
+          return `
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2 space-y-1">
+              <div class="flex items-center justify-between gap-1.5 text-[10px]">
+                <span class="font-bold text-white truncate">${escapeHtmlSafe(r.song)} <span class="text-slate-400 font-mono">(${r.bpm}/${r.target})</span></span>
+                <div class="flex items-center gap-1 shrink-0">
+                  <span class="font-mono text-cyan-300 text-[9px]">ブレ${r.jit}ms</span>
+                  ${badge}
+                  <span class="font-mono text-slate-500 text-[9px]">${timeStr}</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-4 gap-1 text-center font-mono text-[9px] text-slate-300 bg-slate-900/80 rounded-lg py-1 px-1">
+                <div>①${b1}<span class="text-slate-500 block">${r.d1}ms</span></div>
+                <div>②${b2}<span class="text-slate-500 block">${r.d2}ms</span></div>
+                <div>③${b3}<span class="text-slate-500 block">${r.d3}ms</span></div>
+                <div class="text-emerald-300">④${b4}<span class="text-emerald-500/80 block">${r.p4}ms</span></div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    function copyCountGrowthReport() {
+      const logs = Array.isArray(appState.countIntervalLogs) ? appState.countIntervalLogs : [];
+      if (!logs.length) {
+        showFloatingToast('まだコピーできるカウント記録がありません');
+        return;
+      }
+      const recent = logs.slice(-15);
+      const passCnt = recent.filter(x => x.pass).length;
+      const avgJit = Math.round(recent.reduce((s, x) => s + (x.jit || 0), 0) / recent.length);
+      const lines = [
+        `【Stick Count Pro v7.6 カウント成長カルテ】`,
+        `・累計カウント記録: ${logs.length}回`,
+        `・直近${recent.length}回の合格率: ${Math.round((passCnt / recent.length) * 100)}% ／ 平均ブレ幅: ${avgJit}ms`,
+        `・現在の設定: ${appState.fifthPredMode === 'trend' ? '②加速度予測' : '①後半重視'} ＋ ${appState.sixthAfterMode === 'keep' ? '実測BPM維持' : '目標BPM合流'}`,
+        `--- 直近5回の区間データ ---`
+      ];
+      logs.slice(-5).forEach(r => {
+        lines.push(`・${r.day} [${r.song}] 実測${r.bpm}(目標${r.target}) ブレ${r.jit}ms | ①${r.d1}ms ②${r.d2}ms ③${r.d3}ms ➔ ④予測${r.p4}ms`);
+      });
+      const text = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showFloatingToast('📋 カウント成長レポートをコピーしました！')).catch(() => {});
+      }
+    }
+
+    function clearCountGrowthHistory() {
+      if (!window.confirm('蓄積したカウント成長ログ（区間履歴）をすべて消去しますか？\n※セットリストや曲データは消えません。')) return;
+      appState.countIntervalLogs = [];
+      saveState();
+      refreshTodayCountMiniBadge();
+      renderCountGrowthAnalytics();
+      showFloatingToast('🗑️ カウント成長ログをリセットしました');
+    }
+
+    const _origRestoreVaultV75 = restoreVaultData;
+    restoreVaultData = function() {
+      _origRestoreVaultV75();
+      syncGrooveFeelUI();
+      refreshTodayCountMiniBadge();
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      syncGrooveFeelUI();
+      syncIntervalMonitorVisibility();
+      refreshTodayCountMiniBadge();
+      const logs = Array.isArray(appState.countIntervalLogs) ? appState.countIntervalLogs : [];
+      if (logs.length > 0) {
+        const last = logs[logs.length - 1];
+        if (last.d1 && last.d2 && last.d3 && last.p4) {
+          updateLiveIntervalMonitorUI(last.d1, last.d2, last.d3, last.p4, last.jit || 0);
+        }
+      }
     });
 
   </script>
