@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Stick Count Pro — 5打目フィーリング比較ラボ (案A / 案B / 案C)</title>
+  <title>Stick Count Pro — 5打目フィーリング比較ラボ v2 (スピーカー保護・マイク安定版)</title>
   <meta name="theme-color" content="#070b14">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -43,10 +43,13 @@
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
     }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .title { font-size: 15px; font-weight: 900; margin: 0; display: flex; align-items: center; gap: 6px; }
+    .title { font-size: 15px; font-weight: 900; margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .badge {
       font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
       background: rgba(56, 189, 248, 0.16); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+    .badge-ok {
+      background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.45);
     }
     .btn {
       border: 1px solid var(--muted-border);
@@ -67,7 +70,6 @@
     .btn-rose { background: rgba(244, 63, 94, 0.2); border-color: rgba(251, 113, 133, 0.45); color: #fda4af; }
     .btn-purple { background: rgba(168, 85, 247, 0.22); border-color: rgba(192, 132, 252, 0.55); color: #e9d5ff; }
 
-    /* Mode Selector Grid */
     .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px; }
     .mode-btn {
       text-align: left; padding: 9px 10px; border-radius: 13px;
@@ -83,7 +85,6 @@
     }
     .mode-btn.active span { color: #bae6fd; }
 
-    /* Sub-options box */
     .sub-box {
       margin-top: 8px; padding: 9px 10px; border-radius: 12px;
       background: #0a101d; border: 1px solid var(--muted-border);
@@ -97,7 +98,6 @@
     }
     .chip.active { background: #0284c7; border-color: #7dd3fc; color: #fff; }
 
-    /* 5 Beat Dots (1-2-3-4 + 5!) */
     .dots-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
     .dot {
       height: 44px; border-radius: 12px; background: #162033;
@@ -117,9 +117,8 @@
     }
     .dot.accent .d-num, .dot.accent .d-sub { color: #03150e; font-weight: 900; }
 
-    /* Tap Pad */
     .pad {
-      height: 154px; border-radius: 22px;
+      height: 150px; border-radius: 22px;
       background: radial-gradient(circle, #1d2d49 0%, #0d1526 100%);
       border: 2px solid rgba(56, 189, 248, 0.36);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -130,10 +129,9 @@
       background: radial-gradient(circle, #24456e 0%, #102542 100%);
       box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.35);
     }
-    .pad-big { font-size: 46px; font-weight: 900; font-family: ui-monospace, monospace; line-height: 1; color: #fff; }
-    .pad-hint { font-size: 12px; font-weight: 700; color: var(--sub); margin-top: 6px; }
+    .pad-big { font-size: 44px; font-weight: 900; font-family: ui-monospace, monospace; line-height: 1; color: #fff; }
+    .pad-hint { font-size: 11.5px; font-weight: 700; color: var(--sub); margin-top: 6px; line-height: 1.35; }
 
-    /* Interval Data Telemetry Table */
     .tele-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 8px; }
     .tele-cell {
       background: #0a101d; border: 1px solid var(--muted-border);
@@ -144,7 +142,6 @@
     .tele-cell .t-ms { font-size: 9px; font-family: ui-monospace, monospace; color: var(--cyan); }
     .tele-cell.hi { border-color: rgba(52, 211, 153, 0.6); background: rgba(16, 185, 129, 0.1); }
 
-    /* Mic & Sliders */
     input[type="range"] { width: 100%; accent-color: #06b6d4; cursor: pointer; }
     .meter-track {
       flex: 1; height: 8px; background: #090e1a; border-radius: 99px;
@@ -167,10 +164,13 @@
     <div class="card">
       <div class="row-between">
         <div>
-          <h1 class="title">🥢 5打目フィーリング比較ラボ <span class="badge">試打専用</span></h1>
-          <div style="font-size:10.5px; color:var(--muted); margin-top:2px;">案A・案B・案Cをすべて叩き比べて、一番気持ちいい1つを選べます</div>
+          <h1 class="title">🥢 5打目フィーリング比較ラボ <span class="badge badge-ok">v2 音声保護版</span></h1>
+          <div style="font-size:10.5px; color:var(--muted); margin-top:2px;">iOSスピーカー音質変化防止＆マイク自動保護回路搭載</div>
         </div>
-        <button type="button" id="audioMuteBtn" class="btn btn-emerald" onclick="toggleAudioMute()">🔊 音ON</button>
+        <div style="display:flex; gap:5px; shrink:0;">
+          <button type="button" class="btn" style="padding:7px 8px; font-size:11px;" onclick="hardResetAudioEngine()" title="スピーカー音質やマイクを初期状態へリフレッシュ">🔄 音声リセット</button>
+          <button type="button" id="audioMuteBtn" class="btn btn-emerald" style="padding:7px 9px;" onclick="toggleAudioMute()">🔊 音ON</button>
+        </div>
       </div>
 
       <!-- Target BPM & Click Volume -->
@@ -187,14 +187,14 @@
         </div>
         <div style="flex:1; max-width:135px;">
           <div class="row-between" style="font-size:10px; font-weight:800; color:var(--sub); margin-bottom:2px;">
-            <span>音量</span><span id="volVal" class="mono" style="color:#fde68a;">260%</span>
+            <span>音量(音割れ防止済)</span><span id="volVal" class="mono" style="color:#fde68a;">220%</span>
           </div>
-          <input type="range" id="volSlider" min="40" max="400" step="10" value="260" oninput="setVol(this.value)">
+          <input type="range" id="volSlider" min="40" max="400" step="10" value="220" oninput="setVol(this.value)">
         </div>
       </div>
     </div>
 
-    <!-- 4 Mode Cards (Baseline / Plan A / Plan B / Plan C) -->
+    <!-- 4 Mode Cards (Plan A / Plan B / Plan C / Baseline) -->
     <div class="card">
       <div class="row-between">
         <span style="font-size:12px; font-weight:900; color:var(--cyan);">① 試したい方式をタップして切り替え</span>
@@ -212,7 +212,7 @@
         </button>
         <button type="button" id="mBtn-C" class="mode-btn" onclick="selectLabMode('C')">
           <strong>🅲 案C：遅延＆クセ実測学習</strong>
-          <span>クリック同時4打で端末遅延と自分の打点を一発学習</span>
+          <span>一定テンポで5打叩くだけで端末遅延とクセを一発学習</span>
         </button>
         <button type="button" id="mBtn-0" class="mode-btn" onclick="selectLabMode('0')">
           <strong>⚙️ 比較0：従来型(目標固定)</strong>
@@ -237,16 +237,16 @@
       <div id="subBox-B" class="sub-box" style="display:none;">
         <div style="font-weight:800; color:#fff;">🅱️ 案B（1・2・3・4・5打＝4区間すべて実測）の動き：</div>
         <div class="chip-row">
-          <button type="button" id="bSub-join6" class="chip active" onclick="setBSub('join6')">① 5打目まで無音計測 ➔ 6打目(2拍目)からクリック合流</button>
+          <button type="button" id="bSub-join6" class="chip active" onclick="setBSub('join6')">① 5打目まで無音計測 ➔ 6打目(2拍目)から目標BPM合流</button>
           <button type="button" id="bSub-keepOwn" class="chip" onclick="setBSub('keepOwn')">② 6打目以降を「4区間の実測BPM」で鳴らす</button>
         </div>
       </div>
 
-      <!-- Mode C Calibration Studio -->
+      <!-- Mode C Sub-Options (Headphone-free 5-Stick-Hit / Click-Sync Dual Support!) -->
       <div id="subBox-C" class="sub-box" style="display:none;">
-        <div style="font-weight:800; color:#fde68a; margin-bottom:4px;">🅲 案C：あなたのiPhone＋ヘッドフォンの往復遅延を実測します</div>
+        <div style="font-weight:800; color:#fde68a; margin-bottom:4px;">🅲 案C：スピーカー干渉ゼロで端末遅延＆打点のクセを学習</div>
         <div style="font-size:10.5px; line-height:1.45; color:var(--sub);">
-          下のボタンを押すとクリックが8拍（準備4拍：ピ・ポ・ポ・ポ ➔ <strong>計測4拍：ピ・ポ・ポ・ポ</strong>）鳴ります。後半の4拍に合わせてスティック（または画面タップ）を4回同時に叩くと、<strong>端末遅延＋あなたの打点のクセ</strong>を1ms単位で自動算出します！（※算出された補正値は案A・案B・比較0すべてに自動反映されます）
+          iPhone本体スピーカーでもハウリング干渉が起きないよう、<strong>「後半4拍に合わせて画面タップまたはヘッドフォン併用スティック4打」</strong>で往復遅延と打点のクセを1ms単位で自動計測します（算出値は案A・案Bにも自動反映）。
         </div>
         <div class="row-between" style="margin-top:8px;">
           <button type="button" id="cStartCalibBtn" class="btn btn-amber" style="flex:1;" onclick="startClickSyncCalibration()">🎯 クリック同時4打で自動計測スタート</button>
@@ -257,8 +257,11 @@
     <!-- Microphone & Latency Offset Bar -->
     <div class="card" style="padding:10px 12px;">
       <div class="row-between">
-        <span style="font-size:12px; font-weight:800;">🎤 スティックマイク検知</span>
-        <div style="display:flex; gap:6px;">
+        <div style="min-width:0;">
+          <span style="font-size:12px; font-weight:800;">🎤 スティックマイク検知</span>
+          <span id="micStateNote" style="font-size:10px; color:var(--muted); margin-left:4px;">(独立回路・干渉防止)</span>
+        </div>
+        <div style="display:flex; gap:6px; flex-shrink:0;">
           <button type="button" id="micCalibBtn" class="btn btn-purple" style="padding:6px 9px; font-size:11px;" onclick="toggleStickLevelCalib()">感度4打調整</button>
           <button type="button" id="micToggleBtn" class="btn" style="padding:6px 11px; font-size:11px;" onclick="toggleMic()">● OFF</button>
         </div>
@@ -273,18 +276,19 @@
         <input type="range" id="micSensSlider" min="5" max="70" value="15" style="width:78px;" oninput="setMicSens(this.value)">
       </div>
 
-      <!-- Real-time Round-Trip Offset Adjuster (Shared with Plan C!) -->
+      <!-- Real-time Round-Trip Offset Adjuster -->
       <div class="row-between" style="margin-top:8px; padding-top:8px; border-top:1px solid var(--muted-border); font-size:11px;">
         <span>⚡ 5打目の前倒し補正: <strong id="advVal" class="mono" style="color:#6ee7b7;">82ms</strong></span>
         <div style="display:flex; gap:4px;">
           <button type="button" class="btn" style="padding:4px 8px; font-size:10.5px; color:var(--cyan);" onclick="addAdv(6)">◀ 早く(+6ms)</button>
           <button type="button" class="btn" style="padding:4px 8px; font-size:10.5px;" onclick="addAdv(-6)">遅く(-6ms) ▶</button>
+          <button type="button" class="btn" style="padding:4px 7px; font-size:10px;" onclick="setAdv(82)">標準</button>
           <button type="button" class="btn" style="padding:4px 7px; font-size:10px;" onclick="setAdv(190)">🎧BT</button>
         </div>
       </div>
     </div>
 
-    <!-- 5 Beat LEDs (1, 2, 3, 4, and 5th Downbeat!) -->
+    <!-- 5 Beat LEDs -->
     <div class="dots-grid">
       <div id="dot1" class="dot"><span class="d-num">1</span><span id="dSub1" class="d-sub">--</span></div>
       <div id="dot2" class="dot"><span class="d-num">2</span><span id="dSub2" class="d-sub">--</span></div>
@@ -296,7 +300,7 @@
     <!-- Big Tap / Stick Display Pad -->
     <div id="tapPad" class="pad" onpointerdown="onFingerTap(event)">
       <div id="padBig" class="pad-big">READY</div>
-      <div id="padHint" class="pad-hint">スティック（マイクON）またはここをタップしてカウント！</div>
+      <div id="padHint" class="pad-hint">スティック（マイクON）またはここをタップ！（クリック再生中はここをタップで停止＆次カウント待機）</div>
     </div>
 
     <!-- Status Banner & Stop Button -->
@@ -305,7 +309,7 @@
       <button type="button" class="btn btn-rose" style="padding:9px 12px; white-space:nowrap;" onclick="stopAll()">⏹ 停止</button>
     </div>
 
-    <!-- 4-Interval Telemetry Breakdown (1->2, 2->3, 3->4, 4->5) -->
+    <!-- 4-Interval Telemetry Breakdown -->
     <div class="card">
       <div class="row-between">
         <span style="font-size:11.5px; font-weight:900; color:var(--sub);">📊 区間データ解剖モニター（あなたの3区間〜4区間）</span>
@@ -329,72 +333,82 @@
   </div>
 
   <script>
-    const SILENT_WAV = 'data:audio/wav;base64,UklGRpYDAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YXIDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
-    let iosUnlocked = false;
-    let audioCtx = null;
+    /* =========================================================================
+       v2 ARCHITECTURE FIXES FOR iOS SPEAKER COLORATION & MIC LOCKOUT:
+       1. Separate playCtx (speaker output) & micCtx (created fresh AFTER getUserMedia
+          so sample-rate changes in iOS CoreAudio NEVER throw or output zeros).
+       2. Auto-shield mic track (track.enabled = false) while loud metronome clicks
+          play out of the iPhone speaker so iOS NEVER triggers anti-howling Voice EQ!
+       3. Zero >1.0 digital clipping at playCtx.destination (loudness via variable
+          harmonic saturation drive with hard 0.96 ceiling -> speaker limiter never latches).
+       4. Removed 12ms audioCtx.resume() timer spam & orphaned HTML5 <audio> conflict.
+       ========================================================================= */
+    let playCtx = null;
+    let micCtx = null;
     let pcmCache = {};
     let pcmSr = 0;
 
-    // Lab State
     const st = {
-      mode: 'A',          // 'A' | 'B' | 'C' | '0'
-      aPred: 'weight',    // 'weight' | 'trend'
-      aAfter: 'blend',    // 'blend' | 'keep'
-      bSub: 'join6',      // 'join6' | 'keepOwn'
+      mode: 'A',
+      aPred: 'weight',
+      aAfter: 'blend',
+      bSub: 'join6',
       targetBpm: 132,
-      volPct: 260,
+      volPct: 220,
       audioOn: true,
-      advanceMs: 82,      // Hardware round-trip + pocket compensation
+      advanceMs: 82,
       micSens: 15
     };
 
     try {
-      const saved = JSON.parse(localStorage.getItem('scp_5th_lab_v1') || '{}');
+      const saved = JSON.parse(localStorage.getItem('scp_5th_lab_v2') || localStorage.getItem('scp_5th_lab_v1') || '{}');
       Object.assign(st, saved);
     } catch (_) {}
 
     function saveLab() {
-      try { localStorage.setItem('scp_5th_lab_v1', JSON.stringify(st)); } catch (_) {}
+      try { localStorage.setItem('scp_5th_lab_v2', JSON.stringify(st)); } catch (_) {}
     }
 
-    // One-shot non-blocking iOS silent switch unlock
-    document.addEventListener('touchend', function _u() {
-      if (iosUnlocked) return;
-      iosUnlocked = true;
-      setTimeout(() => {
-        try {
-          const a = new Audio(SILENT_WAV);
-          a.setAttribute('playsinline', '');
-          a.volume = 0.01;
-          const p = a.play();
-          if (p && p.catch) p.catch(() => {});
-        } catch (_) {}
-      }, 0);
-    }, { once: true, passive: true });
-
-    function ensureAudio() {
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) audioCtx = new Ctx();
+    function ensurePlayAudio() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!playCtx || playCtx.state === 'closed') {
+        playCtx = new Ctx();
+        pcmCache = {};
       }
-      if (audioCtx && audioCtx.state !== 'running') {
-        audioCtx.resume().catch(() => {});
+      if (playCtx.state === 'suspended' || playCtx.state === 'interrupted') {
+        playCtx.resume().catch(() => {});
       }
+      return playCtx;
     }
 
-    // Pre-baked Pro Headphone Click Buffer (same crisp drum-penetrating tone as v7.4/v7.5)
-    function getClickBuffer(isAccent) {
-      if (!audioCtx) return null;
-      const sr = audioCtx.sampleRate || 44100;
+    // Unlock WebAudio cleanly on user gesture without competing HTML5 <audio> session
+    document.addEventListener('pointerdown', () => {
+      ensurePlayAudio();
+      if (micCtx && (micCtx.state === 'suspended' || micCtx.state === 'interrupted')) {
+        micCtx.resume().catch(() => {});
+      }
+    }, { passive: true });
+
+    // Clean 0.96-ceiling PCM synthesis: louder % increases harmonic density (drive) WITHOUT exceeding 1.0 digital ceiling!
+    function getClickBuffer(isAccent, volPct) {
+      if (!playCtx) return null;
+      const sr = playCtx.sampleRate || 48000;
       if (pcmSr !== sr) { pcmCache = {}; pcmSr = sr; }
-      const key = isAccent ? 'acc' : 'reg';
+      const driveTier = Math.round(Math.max(40, Math.min(400, volPct)) / 20) * 20;
+      const key = (isAccent ? 'A_' : 'R_') + driveTier;
       if (pcmCache[key]) return pcmCache[key];
 
-      const len = Math.floor(sr * 0.075);
-      const buf = audioCtx.createBuffer(1, len, sr);
+      const len = Math.floor(sr * 0.072);
+      const buf = playCtx.createBuffer(1, len, sr);
       const out = buf.getChannelData(0);
-      const drive = 2.6;
+
+      // Variable saturation drive gives big perceived loudness up to 400% while strictly capping sample peak <= 0.96!
+      const uNorm = driveTier / 100; // 0.4 .. 4.0
+      const drive = 1.05 + (uNorm * 0.68); // 1.32 .. 3.77
       const norm = Math.tanh(drive);
+      const envScale = Math.min(0.96, 0.32 + Math.min(1.0, uNorm / 2.2) * 0.64);
+
       const twoPi = Math.PI * 2;
       let seed = isAccent ? 54321 : 13579;
       const fMain = isAccent ? 1760.0 : 1174.66;
@@ -403,39 +417,60 @@
         const t = i / sr;
         seed = (seed * 16807) % 2147483647;
         const nz = (seed / 1073741823.5) - 1.0;
-        const snapEnv = t < 0.016 ? Math.exp(-t / 0.0042) : 0.0;
-        const fInst = fMain * (1.0 + 0.30 * Math.exp(-t / 0.003));
-        const bodyEnv = t < 0.014 ? 1.0 : Math.exp(-(t - 0.014) / 0.016);
+        const snapEnv = t < 0.015 ? Math.exp(-t / 0.004) : 0.0;
+        const fInst = fMain * (1.0 + 0.28 * Math.exp(-t / 0.003));
+        const bodyEnv = t < 0.013 ? 1.0 : Math.exp(-(t - 0.013) / 0.016);
         const core = Math.sin(twoPi * fInst * t);
         const sub = Math.sin(twoPi * (fMain * 0.5) * t);
-        const pres = Math.sin(twoPi * (isAccent ? 3150.0 : 2650.0) * t) * Math.exp(-t / 0.018);
-        const raw = (0.86 * core + 0.54 * sub) * bodyEnv + 0.52 * pres + 0.65 * nz * snapEnv;
-        out[i] = (Math.tanh(raw * drive) / norm) * 0.97;
+        const pres = Math.sin(twoPi * (isAccent ? 3100.0 : 2620.0) * t) * Math.exp(-t / 0.017);
+        const raw = (0.85 * core + 0.52 * sub) * bodyEnv + 0.50 * pres + 0.62 * nz * snapEnv;
+        out[i] = (Math.tanh(raw * drive) / norm) * envScale;
       }
       pcmCache[key] = buf;
       return buf;
     }
 
     function scheduleClickAt(audioTime, isAccent) {
-      if (!audioCtx || !st.audioOn) return;
-      const buf = getClickBuffer(isAccent);
+      if (!playCtx || !st.audioOn) return;
+      const buf = getClickBuffer(isAccent, st.volPct);
       if (!buf) return;
-      const src = audioCtx.createBufferSource();
-      const gain = audioCtx.createGain();
+      const src = playCtx.createBufferSource();
       src.buffer = buf;
-      const uVol = Math.max(0.4, Math.min(4.0, st.volPct / 100));
-      const gVal = uVol <= 2.4 ? (uVol / 2.4) * 1.0 : 1.0 + ((uVol - 2.4) / 1.6) * 0.4;
-      const startT = Math.max(audioCtx.currentTime, audioTime);
-      gain.gain.setValueAtTime(Math.min(1.42, gVal), startT);
-      src.connect(gain);
-      gain.connect(audioCtx.destination);
+      const startT = Math.max(playCtx.currentTime, audioTime);
+      src.connect(playCtx.destination);
       src.onended = () => {
-        try { src.disconnect(); gain.disconnect(); } catch (_) {}
+        try { src.disconnect(); } catch (_) {}
       };
       src.start(startT);
     }
 
-    // Hardware-Clock Metronome Scheduler (supports adaptive beat interval blending!)
+    // Shield mic hardware track during speaker metronome playback so iOS NEVER engages anti-howling Voice EQ!
+    let micShieldTimer = null;
+    function setMicTrackShielded(shielded) {
+      if (micShieldTimer) { clearTimeout(micShieldTimer); micShieldTimer = null; }
+      if (!micStream) return;
+      const tracks = micStream.getAudioTracks();
+      if (!tracks.length) return;
+      if (shielded) {
+        tracks.forEach(t => { t.enabled = false; });
+        syncMicNote('🛡️ スピーカー再生中マイク保護');
+      } else {
+        // Re-enable 130ms after speaker click stops so room echo has completely died out
+        micShieldTimer = setTimeout(() => {
+          if (micStream && !metroRunning) {
+            micStream.getAudioTracks().forEach(t => { t.enabled = true; });
+            syncMicNote('(スティック検知待機中)');
+          }
+        }, 130);
+      }
+    }
+
+    function syncMicNote(txt) {
+      const el = document.getElementById('micStateNote');
+      if (el) el.textContent = txt;
+    }
+
+    // ================= HARDWARE-CLOCK METRONOME SCHEDULER =================
     let metroRunning = false;
     let metroTimerId = null;
     let metroToken = 0;
@@ -455,7 +490,8 @@
       visTimers = [];
       metroRunning = false;
       if (was) {
-        micMuteUntil = Math.max(micMuteUntil, performance.now() + 250);
+        micMuteUntil = Math.max(micMuteUntil, performance.now() + 220);
+        if (micActive) setMicTrackShielded(false);
       }
     }
 
@@ -464,13 +500,33 @@
       cancelClickSyncCalib(false);
       stickLevelCalibrating = false;
       hits = [];
+      if (micActive) setMicTrackShielded(false);
       clearDots();
       document.getElementById('padBig').textContent = 'READY';
       document.getElementById('padHint').textContent = st.mode === 'B'
         ? '案B：1・2・3・4・5(曲アタマ)の5打を叩いてください'
         : '1・2・3・4と叩いて5打目の繋がりを体感してください';
-      setStatus('停止・リセットしました。そのまま1打目から叩けます');
+      setStatus('停止・リセットしました。そのまま1打目からスティックで叩けます');
       syncUI();
+    }
+
+    async function hardResetAudioEngine() {
+      const wasMic = micActive;
+      stopAll();
+      stopMic();
+      if (playCtx) {
+        try { await playCtx.close(); } catch (_) {}
+        playCtx = null;
+      }
+      pcmCache = {};
+      ensurePlayAudio();
+      if (playCtx && st.audioOn) {
+        scheduleClickAt(playCtx.currentTime + 0.02, true);
+      }
+      if (wasMic) {
+        setTimeout(() => { startMic(); }, 180);
+      }
+      setStatus('🔄 スピーカー＆マイク音声回路をクリーンな初期状態へリフレッシュしました！');
     }
 
     function flashDot(dotIdx, isAccent, subTxt) {
@@ -498,12 +554,10 @@
     }
 
     function tickMetroScheduler(tok) {
-      if (!metroRunning || tok !== metroToken || !audioCtx) return;
-      if (audioCtx.state !== 'running') {
-        audioCtx.resume().catch(() => {});
-        return;
-      }
-      const nowA = audioCtx.currentTime;
+      if (!metroRunning || tok !== metroToken || !playCtx) return;
+      if (playCtx.state !== 'running') return;
+
+      const nowA = playCtx.currentTime;
       if (metroNextAudioT < nowA - 0.14) {
         metroNextAudioT = nowA + 0.015;
       }
@@ -518,7 +572,7 @@
 
         const dotToFlash = (metroBeatNum === 5) ? 5 : beatInBar;
         const bpmNow = Math.round(60.0 / metroCurrentBeatSec);
-        const delayMs = Math.max(0, Math.round((schedT - audioCtx.currentTime) * 1000));
+        const delayMs = Math.max(0, Math.round((schedT - playCtx.currentTime) * 1000));
         const tid = setTimeout(() => {
           if (metroRunning && tok === metroToken) {
             flashDot(dotToFlash, isAcc, bpmNow + '');
@@ -528,7 +582,6 @@
         visTimers.push(tid);
         if (visTimers.length > 10) visTimers.shift();
 
-        // Advance interval: in Plan A "blend", smoothly pull 55% closer to targetBeatSec each beat after Beat 5!
         metroNextAudioT += metroCurrentBeatSec;
         if (metroBlendToTarget) {
           metroCurrentBeatSec = metroCurrentBeatSec * 0.42 + metroTargetBeatSec * 0.58;
@@ -540,23 +593,27 @@
     }
 
     function launchMetronomeAtBeat(startBeatBefore, anchorPerf, firstGapSec, nextBeatSec, targetBeatSec, blendFlag) {
-      ensureAudio();
+      ensurePlayAudio();
       stopMetroOnly();
+      // CRITICAL FIX: Shield mic input while speaker clicks play so iOS never engages anti-howling speaker coloration!
+      if (micActive) {
+        setMicTrackShielded(true);
+      }
       metroRunning = true;
-      metroBeatNum = startBeatBefore; // 4 -> next scheduled beat is 5; 5 -> next scheduled beat is 6!
+      metroBeatNum = startBeatBefore;
       metroCurrentBeatSec = nextBeatSec;
       metroTargetBeatSec = targetBeatSec;
       metroBlendToTarget = blendFlag;
       metroToken++;
       const myTok = metroToken;
 
-      getClickBuffer(true);
-      getClickBuffer(false);
+      getClickBuffer(true, st.volPct);
+      getClickBuffer(false, st.volPct);
 
       const nowPerf = performance.now();
       const elapsedSec = Math.max(0, (nowPerf - anchorPerf) / 1000.0);
       const remSec = Math.max(0.004, firstGapSec - elapsedSec);
-      metroNextAudioT = audioCtx.currentTime + remSec;
+      metroNextAudioT = playCtx.currentTime + remSec;
 
       tickMetroScheduler(myTok);
       metroTimerId = setInterval(() => tickMetroScheduler(myTok), 22);
@@ -567,16 +624,21 @@
 
     function onFingerTap(e) {
       if (e) e.preventDefault();
+      // If metronome is currently playing and mic is ON, tapping the big pad stops the click & immediately arms mic for the next stick count!
+      if (metroRunning && micActive && !cSyncState.active) {
+        stopAll();
+        setStatus('🎤 クリックを停止し、マイク再待機しました！そのままスティックで1打目から叩けます');
+        return;
+      }
       registerHit(performance.now(), false);
     }
 
     function registerHit(hitPerf, fromMic) {
-      ensureAudio();
+      ensurePlayAudio();
       const pad = document.getElementById('tapPad');
       pad.classList.add('flash');
       setTimeout(() => pad.classList.remove('flash'), 75);
 
-      // If Mode C click-sync calibration is active, route hit to C!
       if (cSyncState.active) {
         recordClickSyncHit(hitPerf, fromMic);
         return;
@@ -591,6 +653,8 @@
 
       if (hits.length === 0) {
         hits = [hitPerf];
+        getClickBuffer(true, st.volPct);
+        getClickBuffer(false, st.volPct);
         clearDots();
         flashDot(1, false, '1st');
         document.getElementById('padBig').textContent = '1';
@@ -604,7 +668,6 @@
       const dtMs = hitPerf - prev;
       if (dtMs < (fromMic ? 215 : 130)) return;
 
-      // Pause > 1.75x target beat resets cleanly to Beat 1
       if (dtMs > Math.max(1250, targetSec * 1000 * 1.75)) {
         hits = [hitPerf];
         clearDots();
@@ -627,7 +690,6 @@
         return;
       }
 
-      // Compute intervals
       const d1 = hits[1] - hits[0];
       const d2 = hits[2] - hits[1];
       const d3 = hits[3] - hits[2];
@@ -638,7 +700,6 @@
       const anchorPerf = hitPerf - effAdvMs;
 
       if (st.mode === 'B' && d4 !== null) {
-        // PLAN B: 4 full intervals measured (Beats 1..5)! Join click seamlessly on Beat 6 (Beat 2 of Bar 1)!
         const avg4Ms = (d1 + d2 + d3 + d4) / 4;
         const weighted4Ms = 0.10 * d1 + 0.20 * d2 + 0.30 * d3 + 0.40 * d4;
         const measBpm = 60000 / avg4Ms;
@@ -649,23 +710,20 @@
         const runSec = useOwnTempo ? (avg4Ms / 1000.0) : targetSec;
         launchMetronomeAtBeat(5, anchorPerf, beat6GapSec, runSec, targetSec, !useOwnTempo);
 
-        document.getElementById('padHint').textContent = `4区間実測 ${measBpm.toFixed(1)} BPM ➔ 6打目(2拍目)から合流！`;
+        document.getElementById('padHint').textContent = `4区間実測 ${measBpm.toFixed(1)} BPM ➔ 6打目合流！（ここをタップで停止＆次へ）`;
         setStatus(`🅱️ 案B：5打目まで4区間フル計測 (${measBpm.toFixed(1)} BPM) ➔ 6打目合流中！`);
         return;
       }
 
-      // Modes 'A' / 'C' (uses A engine + C calibrated offset) vs Mode '0' (Baseline)
       const avg3Ms = (d1 + d2 + d3) / 3;
       const measBpm = 60000 / avg3Ms;
 
       if (st.mode === '0') {
-        // Baseline: Beat 5 strictly uses targetSec
         updateTelemetry(d1, d2, d3, targetSec * 1000, '④ 目標固定', measBpm);
         launchMetronomeAtBeat(4, anchorPerf, targetSec, targetSec, targetSec, false);
-        document.getElementById('padHint').textContent = `従来型：実測 ${measBpm.toFixed(1)} ➔ 5打目は目標 ${st.targetBpm} BPM固定`;
+        document.getElementById('padHint').textContent = `従来型：実測 ${measBpm.toFixed(1)} ➔ 5打目は目標 ${st.targetBpm} BPM固定（タップで停止）`;
         setStatus(`⚙️ 従来型：5打目を目標 ${st.targetBpm} BPM (${Math.round(targetSec * 1000)}ms) で発音中`);
       } else {
-        // Plan A (and Plan C test play): Predict natural 4->5 landing interval from drummer's actual momentum!
         let pred45Ms;
         if (st.aPred === 'trend') {
           const rawTrend = d3 + 0.38 * (d3 - d2);
@@ -681,7 +739,7 @@
         launchMetronomeAtBeat(4, anchorPerf, firstGapSec, initialNextSec, targetSec, blendToTarget);
 
         const predBpm = (60000 / pred45Ms).toFixed(1);
-        document.getElementById('padHint').textContent = `実測 ${measBpm.toFixed(1)} ➔ 5打目を予測 ${predBpm} BPM (${Math.round(pred45Ms)}ms) で着地！`;
+        document.getElementById('padHint').textContent = `実測 ${measBpm.toFixed(1)} ➔ 予測 ${predBpm} BPMで5打目着地！（タップで停止＆次へ）`;
         setStatus(`🅰️ 案A：あなたの勢い (${Math.round(pred45Ms)}ms) に合わせて5打目をジャスト着地！`);
       }
     }
@@ -703,7 +761,7 @@
       });
     }
 
-    // ================= PLAN C: CLICK-SYNC ROUND-TRIP LATENCY CALIBRATION =================
+    // ================= PLAN C: CLICK-SYNC CALIBRATION =================
     let cSyncState = { active: false, beatPerfTimes: [], offsets: [], timers: [] };
 
     function cancelClickSyncCalib(updateMsg = true) {
@@ -711,11 +769,12 @@
       cSyncState = { active: false, beatPerfTimes: [], offsets: [], timers: [] };
       const btn = document.getElementById('cStartCalibBtn');
       if (btn) btn.textContent = '🎯 クリック同時4打で自動計測スタート';
+      if (micActive && !metroRunning) setMicTrackShielded(false);
       if (updateMsg) setStatus('自動計測をキャンセルしました');
     }
 
     function startClickSyncCalibration() {
-      ensureAudio();
+      ensurePlayAudio();
       if (cSyncState.active) {
         cancelClickSyncCalib(true);
         return;
@@ -724,21 +783,23 @@
       hits = [];
       clearDots();
 
-      if (!audioCtx) return;
+      if (!playCtx) return;
+      // Shield mic during prep beats 1..4 so speaker doesn't trigger feedback DSP!
+      if (micActive) setMicTrackShielded(true);
+
       const runCalib = () => {
-        getClickBuffer(true);
-        getClickBuffer(false);
+        getClickBuffer(true, st.volPct);
+        getClickBuffer(false, st.volPct);
         cSyncState.active = true;
         cSyncState.beatPerfTimes = [];
         cSyncState.offsets = [];
         document.getElementById('cStartCalibBtn').textContent = '⏹ 計測中...（後半4拍に合わせて叩く／押すと中止）';
 
         const beatSec = 60.0 / Math.max(90, Math.min(145, st.targetBpm || 120));
-        const nowA = audioCtx.currentTime;
+        const nowA = playCtx.currentTime;
         const nowP = performance.now();
         const startDelaySec = 0.25;
 
-        // Schedule 8 clicks: 1..4 = Prep listen, 5..8 = Measure!
         for (let k = 0; k < 8; k++) {
           const clickAudioT = nowA + startDelaySec + k * beatSec;
           const clickPerfT = nowP + (startDelaySec + k * beatSec) * 1000.0;
@@ -756,19 +817,18 @@
             flashDot(stepIn4, isAcc, k < 4 ? '聴く' : '叩く!');
             document.getElementById('padBig').textContent = k < 4 ? ('準備' + stepIn4) : ('打' + stepIn4);
             document.getElementById('padHint').textContent = k < 4
-              ? 'まずはテンポを聴いてください... 次の1から一緒に4回叩きます！'
-              : '👉 今！クリック音と「完全に同時」に4回叩いてください！';
-            setStatus(k < 4 ? `🎧 準備カウント ${stepIn4}/4（次から一緒に叩きます）` : `🥢 同時打ち計測中 ${stepIn4}/4！`);
+              ? 'まずはテンポを聴いてください... 次の1から画面タップ(またはヘッドフォン併用スティック)で4打！'
+              : '👉 今！クリック音と「完全に同時」にここを4回タップしてください！';
+            setStatus(k < 4 ? `🎧 準備カウント ${stepIn4}/4` : `🥢 同時打ち計測中 ${stepIn4}/4！`);
           }, delayMs));
         }
 
-        // Finish evaluation 0.55 beat after 8th click
         const finishMs = Math.round((startDelaySec + 7.65 * beatSec) * 1000);
         cSyncState.timers.push(setTimeout(() => finishClickSyncCalibration(), finishMs));
       };
 
-      if (audioCtx.state !== 'running') {
-        audioCtx.resume().then(runCalib).catch(() => {});
+      if (playCtx.state !== 'running') {
+        playCtx.resume().then(runCalib).catch(() => {});
       } else {
         runCalib();
       }
@@ -776,7 +836,6 @@
 
     function recordClickSyncHit(hitPerf, fromMic) {
       if (!cSyncState.active || !cSyncState.beatPerfTimes.length) return;
-      // Match hitPerf to closest target click among beats 5..8
       let bestGap = Infinity;
       let signedDelta = null;
       for (const targetP of cSyncState.beatPerfTimes) {
@@ -786,7 +845,6 @@
           signedDelta = d;
         }
       }
-      // Valid window within +/- 240ms of a measured beat
       if (signedDelta !== null && Math.abs(signedDelta) <= 245) {
         cSyncState.offsets.push({ delta: signedDelta, fromMic });
       }
@@ -799,30 +857,29 @@
 
       if (samples.length < 2) {
         document.getElementById('padBig').textContent = 'RETRY';
-        document.getElementById('padHint').textContent = '打音が2回以上拾えませんでした（ヘッドフォン推奨・マイクONを確認）';
-        setStatus('⚠️ 後半4拍に合わせてスティック（または画面）を叩いてください');
+        document.getElementById('padHint').textContent = '後半4拍に合わせて大きなパッドを4回タップしてください';
+        setStatus('⚠️ 同時タップが2回以上検出されませんでした。もう一度お試しください');
         return;
       }
 
-      // Average measured round-trip + personal pocket offset
       const avgDelta = samples.reduce((s, x) => s + x.delta, 0) / samples.length;
       const usedMic = samples.some(x => x.fromMic);
-      // If user tapped with finger while mic was off, scale up for mic ADC (~2.2x) or store directly if mic was used!
       const calibratedMs = usedMic
         ? Math.max(0, Math.min(270, Math.round(avgDelta)))
-        : Math.max(0, Math.min(270, Math.round(avgDelta * 2.1)));
+        : Math.max(35, Math.min(270, Math.round(avgDelta + 46)));
 
       st.advanceMs = calibratedMs;
       saveLab();
       syncUI();
 
       document.getElementById('padBig').textContent = calibratedMs + 'ms';
-      document.getElementById('padHint').textContent = `学習完了！往復遅延＋打点クセ = ${calibratedMs}ms前倒し（案Aに切り替えて試打できます）`;
-      setStatus(`✅ 案C実測完了！最適補正「${calibratedMs}ms」をセットしました。そのまま1-2-3-4で試せます！`);
+      document.getElementById('padHint').textContent = `学習完了！最適補正 = ${calibratedMs}ms前倒し（そのままスティック4打で試打できます）`;
+      setStatus(`✅ 案C実測完了！最適補正「${calibratedMs}ms」をセットしました！`);
     }
 
-    // ================= PROVEN ZERO-FREEZE STICK MIC ENGINE (v7.4_fix core) =================
+    // ================= DEDICATED SAMPLE-RATE-SAFE STICK MIC ENGINE (v2) =================
     let micActive = false;
+    let micStarting = false;
     let micStream = null;
     let micNodes = null;
     let micTimer = null;
@@ -830,55 +887,87 @@
     let stickPeaks = [];
 
     async function toggleMic() {
+      if (micStarting) return;
       if (micActive) stopMic();
       else await startMic();
     }
 
     async function startMic() {
+      if (micStarting) return;
+      micStarting = true;
+      let acquiredStream = null;
       try {
         stopMic();
-        ensureAudio();
-        let stream = null;
+        stopMetroOnly();
+        setStatus('🎤 マイク回路を起動しています...');
+
         try {
-          stream = await navigator.mediaDevices.getUserMedia({
+          acquiredStream = await navigator.mediaDevices.getUserMedia({
             audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
           });
         } catch (_) {
-          stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        }
-        micStream = stream;
-        if (!audioCtx) {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (Ctx) audioCtx = new Ctx();
-        }
-        if (audioCtx && audioCtx.state !== 'running') {
-          audioCtx.resume().catch(() => {});
+          acquiredStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         }
 
-        const source = audioCtx.createMediaStreamSource(micStream);
-        const hp = audioCtx.createBiquadFilter();
+        // CRITICAL FIX: Create a brand-new dedicated micCtx AFTER getUserMedia resolves!
+        // Even if iOS shifted hardware sample-rate (48kHz <-> 44.1kHz <-> 24kHz), micCtx matches 100%!
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        let trackSr = 0;
+        try {
+          const settings = acquiredStream.getAudioTracks()[0]?.getSettings?.();
+          if (settings && settings.sampleRate) trackSr = settings.sampleRate;
+        } catch (_) {}
+
+        try {
+          micCtx = trackSr ? new Ctx({ sampleRate: trackSr }) : new Ctx();
+        } catch (_) {
+          micCtx = new Ctx();
+        }
+        if (micCtx.state !== 'running') {
+          micCtx.resume().catch(() => {});
+        }
+        // Also gently wake playCtx if it got paused during iOS route switch
+        if (playCtx && playCtx.state !== 'running') {
+          playCtx.resume().catch(() => {});
+        }
+
+        micStream = acquiredStream;
+        const mainTrack = micStream.getAudioTracks()[0];
+        if (mainTrack) {
+          mainTrack.enabled = true;
+          mainTrack.onended = () => {
+            if (micActive) {
+              stopMic();
+              setStatus('ℹ️ iOSによりマイクが休止されました。「● OFF」を押して再度ONにできます');
+            }
+          };
+        }
+
+        const source = micCtx.createMediaStreamSource(micStream);
+        const hp = micCtx.createBiquadFilter();
         hp.type = 'highpass';
         hp.frequency.value = 880;
         hp.Q.value = 0.72;
 
-        const woodPeak = audioCtx.createBiquadFilter();
+        const woodPeak = micCtx.createBiquadFilter();
         woodPeak.type = 'peaking';
         woodPeak.frequency.value = 2850;
         woodPeak.Q.value = 0.95;
-        woodPeak.gain.value = 12.0;
+        woodPeak.gain.value = 11.5;
 
-        const analyser = audioCtx.createAnalyser();
+        const analyser = micCtx.createAnalyser();
         analyser.fftSize = 1024;
         analyser.smoothingTimeConstant = 0;
 
-        // Isolated from audioCtx.destination -> ZERO iOS full-duplex freeze!
         source.connect(hp);
         hp.connect(woodPeak);
         woodPeak.connect(analyser);
         micNodes = { source, hp, woodPeak, analyser };
 
         micActive = true;
+        syncMicNote('(スティック検知待機中)');
         syncUI();
+        setStatus('🎤 マイク検知ON！スティックでカウントしてください');
 
         const buf = new Float32Array(analyser.fftSize);
         let lastPoll = performance.now();
@@ -890,14 +979,22 @@
         let lastPeak = 0;
 
         micTimer = setInterval(() => {
-          if (!micActive) return;
+          if (!micActive || !micCtx) return;
+          if (micCtx.state !== 'running') return; // Never spam resume() inside 12ms timer!
+
           const now = performance.now();
-          if (audioCtx && audioCtx.state !== 'running') {
-            audioCtx.resume().catch(() => {});
+          const trk = micStream && micStream.getAudioTracks()[0];
+          if (!trk || !trk.enabled || now < micMuteUntil || metroRunning) {
+            if (now - lastUi > 80) {
+              lastUi = now;
+              document.getElementById('micFill').style.width = '0%';
+            }
+            prevLvl = 0;
             return;
           }
+
           analyser.getFloatTimeDomainData(buf);
-          const sr = audioCtx.sampleRate || 48000;
+          const sr = micCtx.sampleRate || 48000;
           const nSamp = Math.min(buf.length, Math.max(256, Math.ceil(((now - lastPoll) / 1000) * sr) + 64));
           lastPoll = now;
           const sIdx = buf.length - nSamp;
@@ -912,12 +1009,6 @@
           if (now - lastUi > 42) {
             lastUi = now;
             document.getElementById('micFill').style.width = lvl + '%';
-          }
-
-          // Block mic trigger while metronome is clicking (EXCEPT during Plan C click-sync calibration with headphones!)
-          if (now < micMuteUntil || (metroRunning && !cSyncState.active)) {
-            prevLvl = lvl;
-            return;
           }
 
           const dt = now - lastHitAt;
@@ -968,20 +1059,41 @@
           }
         }, 12);
       } catch (err) {
-        alert('マイク権限を許可してください（SafariのURLバー左の設定からマイクを許可できます）');
+        // Guaranteed cleanup so a failed attempt NEVER leaks micStream or permanently locks iOS mic!
+        if (acquiredStream) {
+          try { acquiredStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+        }
+        stopMic();
+        setStatus('⚠️ マイク起動エラー：右上の「🔄 音声リセット」またはSafariタブ再読込をお試しください');
+      } finally {
+        micStarting = false;
       }
     }
 
     function stopMic() {
+      if (micShieldTimer) { clearTimeout(micShieldTimer); micShieldTimer = null; }
       if (micTimer) { clearInterval(micTimer); micTimer = null; }
       if (micNodes) {
-        try { micNodes.source.disconnect(); micNodes.hp.disconnect(); micNodes.woodPeak.disconnect(); micNodes.analyser.disconnect(); } catch (_) {}
+        try { micNodes.source.disconnect(); } catch (_) {}
+        try { micNodes.hp.disconnect(); } catch (_) {}
+        try { micNodes.woodPeak.disconnect(); } catch (_) {}
+        try { micNodes.analyser.disconnect(); } catch (_) {}
         micNodes = null;
       }
-      if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+      if (micStream) {
+        try { micStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+        micStream = null;
+      }
+      if (micCtx) {
+        try { micCtx.close(); } catch (_) {}
+        micCtx = null;
+      }
       micActive = false;
       stickLevelCalibrating = false;
       stickPeaks = [];
+      syncMicNote('(独立回路・干渉防止)');
+      const fill = document.getElementById('micFill');
+      if (fill) fill.style.width = '0%';
       syncUI();
     }
 
@@ -993,11 +1105,13 @@
         setStatus('感度調整をキャンセルしました');
         return;
       }
+      stopMetroOnly();
       if (!micActive) {
         await startMic();
         if (!micActive) return;
+      } else {
+        setMicTrackShielded(false);
       }
-      stopMetroOnly();
       stickLevelCalibrating = true;
       stickPeaks = [];
       st.micSens = 7;
@@ -1014,7 +1128,7 @@
       const desc = {
         'A': '案A選択中：1・2・3・4と叩くと、後半の勢いから5打目を予測して鳴らします',
         'B': '案B選択中：5打目(曲頭)まで自分で叩き、4区間計測➔6打目からクリックが合流します',
-        'C': '案C選択中：まず上の黄色ボタンで同時4打計測し、その後1-2-3-4で試打できます',
+        'C': '案C選択中：上の黄色ボタンで同時4打計測し、その後1-2-3-4で試打できます',
         '0': '比較0（従来型）：5打目を最初から目標BPM固定間隔で鳴らします'
       };
       setStatus(desc[m] || '');
@@ -1024,11 +1138,17 @@
     function setAAfter(v) { st.aAfter = v; saveLab(); syncUI(); }
     function setBSub(v) { st.bSub = v; saveLab(); syncUI(); }
     function addBpm(d) { st.targetBpm = Math.max(40, Math.min(240, st.targetBpm + d)); saveLab(); syncUI(); }
-    function setVol(v) { st.volPct = parseInt(v, 10) || 260; saveLab(); syncUI(); }
+    function setVol(v) { st.volPct = parseInt(v, 10) || 220; saveLab(); syncUI(); }
     function setMicSens(v) { st.micSens = Math.max(5, Math.min(70, parseInt(v, 10) || 15)); saveLab(); syncUI(); }
     function addAdv(d) { st.advanceMs = Math.max(0, Math.min(270, st.advanceMs + d)); saveLab(); syncUI(); }
     function setAdv(v) { st.advanceMs = v; saveLab(); syncUI(); setStatus(`⚡ 前倒し補正を ${v}ms にセットしました`); }
-    function toggleAudioMute() { ensureAudio(); st.audioOn = !st.audioOn; saveLab(); syncUI(); if (st.audioOn) scheduleClickAt(audioCtx.currentTime, true); }
+    function toggleAudioMute() {
+      const ctx = ensurePlayAudio();
+      st.audioOn = !st.audioOn;
+      saveLab();
+      syncUI();
+      if (st.audioOn && ctx) scheduleClickAt(ctx.currentTime + 0.01, true);
+    }
     function setStatus(msg) { document.getElementById('statusBar').textContent = msg; }
 
     function syncUI() {
@@ -1056,8 +1176,7 @@
       document.getElementById('aAfter-keep').classList.toggle('active', st.aAfter === 'keep');
 
       document.getElementById('bSub-join6').classList.toggle('active', st.bSub === 'join6');
-      const bKeep = document.getElementById('bSub-keepOwn');
-      if (bKeep) bKeep.classList.toggle('active', st.bSub === 'keepOwn');
+      document.getElementById('bSub-keepOwn').classList.toggle('active', st.bSub === 'keepOwn');
 
       const muteBtn = document.getElementById('audioMuteBtn');
       muteBtn.textContent = st.audioOn ? '🔊 音ON' : '🔇 消音';
@@ -1079,10 +1198,7 @@
           ? '比較0（従来型・目標BPM固定）'
           : `案A（${st.aPred === 'trend' ? '加速度トレンド予測' : '後半ウェイト予測'} ／ ${st.aAfter === 'keep' ? '実測BPM維持' : '6打目〜目標BPM滑らか合流'}${st.mode === 'C' ? ' ＋ 案C実測キャリブレーション' : ''}）`);
 
-      const summary = `【5打目ラボ試打結果：これを本編に採用！】
-・選んだ方式：${modeDesc}
-・ベストな前倒し補正値：${st.advanceMs}ms
-・マイク感度：${st.micSens}`;
+      const summary = `【5打目ラボ試打結果：これを本編に採用！】\n・選んだ方式：${modeDesc}\n・ベストな前倒し補正値：${st.advanceMs}ms\n・マイク感度：${st.micSens}`;
       const showDone = () => {
         const el = document.getElementById('copyMsg');
         el.style.display = 'block';
