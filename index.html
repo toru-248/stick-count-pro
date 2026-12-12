@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Stick Count Pro v7.6</title>
+  <title>Stick Count Pro v7.7</title>
   <meta id="appThemeColorMeta" name="theme-color" content="#060b16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -852,10 +852,12 @@
         flex-shrink: 0;
       }
       #liveDockTitle {
-        -webkit-line-clamp: 1 !important;
+        -webkit-line-clamp: 2 !important;
+        line-height: 1.2 !important;
       }
       html.landscape-topbar-hidden #liveDockTitle {
         -webkit-line-clamp: 2 !important;
+        line-height: 1.24 !important;
       }
       #liveBlinkerDock > div:nth-child(2) {
         min-height: 0 !important;
@@ -1158,7 +1160,6 @@
 
     <!-- Sticky Safe-Area Top Header & Navigation Wrapper (v5.7 Portrait + Landscape Cockpit) -->
     <div id="topFixedBar" class="safe-top-pad">
-    <input type="file" id="directCameraCaptureInput" accept="image/*" capture="environment" onchange="handleDirectCameraCapture(event)" class="hidden">
     <div id="landscapeTopRow" class="portrait-contents">
       <!-- ================= HEADER CARD ================= -->
       <header id="appHeaderCard" class="navy-card rounded-2xl p-3 mb-2 flex items-center justify-between">
@@ -1168,7 +1169,7 @@
           <div id="headerTitleBlock">
             <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5">
               <span class="header-app-name-text">Stick Count Pro</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v7.6</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v7.7</span>
             </h1>
             <p class="header-app-sub-text text-[11px] text-slate-400 font-medium">Precision Drum Tempo &amp; Live System</p>
           </div>
@@ -1202,9 +1203,9 @@
           <button type="button" id="tabBtn4" onclick="switchTab(4)" class="py-2 px-1.5 text-xs font-extrabold rounded-xl transition text-slate-300 bg-slate-900/75 hover:text-white border border-slate-800 whitespace-nowrap">✏️ セトリ編集</button>
           <button type="button" id="mainBtnPractice" onclick="openPracticeGroup()" class="py-2 px-1.5 text-xs font-extrabold rounded-xl transition text-slate-300 bg-slate-900/75 hover:text-white border border-slate-800 whitespace-nowrap">🥁 カウント練習</button>
         </div>
-        <!-- Row 2: 4 One-Tap Direct Tools (カメラ取込 / 曲出し / 曲追加 / 曲DB) -->
+        <!-- Row 2: 4 One-Tap Direct Tools (セトリ貼付 / 曲出し / 曲追加 / 曲DB) -->
         <div id="mainNavRow2" class="grid grid-cols-4 gap-1">
-          <label for="directCameraCaptureInput" id="quickBtnCamera" class="cursor-pointer py-1.5 px-1 text-[11px] font-extrabold rounded-xl transition text-cyan-200 bg-cyan-950/55 hover:bg-cyan-900/65 active:scale-95 border border-cyan-500/35 text-center whitespace-nowrap flex items-center justify-center gap-0.5 shadow-sm">📸 カメラ取込</label>
+          <button type="button" id="quickBtnCamera" onclick="openPasteSetlistModal()" class="py-1.5 px-1 text-[11px] font-extrabold rounded-xl transition text-cyan-200 bg-cyan-950/55 hover:bg-cyan-900/65 active:scale-95 border border-cyan-500/35 text-center whitespace-nowrap flex items-center justify-center gap-0.5 shadow-sm" title="セトリ貼付（コピペ一括取込）">📋 セトリ貼付</button>
           <button type="button" id="quickBtnSongFinder" onclick="switchTab(8)" class="py-1.5 px-1 text-[11px] font-extrabold rounded-xl transition text-fuchsia-200 bg-fuchsia-950/45 hover:bg-fuchsia-900/60 active:scale-95 border border-fuchsia-500/35 whitespace-nowrap">🎵 曲出し</button>
           <button type="button" id="tabBtn6" onclick="switchTab(6)" class="py-1.5 px-1 text-[11px] font-extrabold rounded-xl transition text-slate-300 bg-slate-900/70 hover:text-white border border-slate-800 whitespace-nowrap">➕ 曲追加</button>
           <button type="button" id="quickBtnVault" onclick="openMasterVaultModal()" class="py-1.5 px-1 text-[11px] font-extrabold rounded-xl transition text-indigo-200 bg-indigo-950/45 hover:bg-indigo-900/60 border border-indigo-500/35 whitespace-nowrap">🗂️ 曲DB</button>
@@ -2000,8 +2001,8 @@
         <div class="flex items-center justify-between gap-1 pt-0.5 text-[11px]">
           <button id="liveVisualOnlyBtn" onclick="toggleLiveVisualOnly()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-500/45 font-extrabold truncate min-w-0 whitespace-nowrap">🔇 無音(光のみ) ➔ 音出す</button>
           <div class="flex items-center gap-1 shrink-0">
-            <button id="liveQuickSizeBtn" onclick="cycleDockTextSize()" class="live-only-el px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-extrabold active:scale-95 transition" title="曲名とBPMの文字サイズを切り替え">
-              🔎 標準
+            <button id="liveQuickSizeBtn" onclick="cycleDockTextSize()" class="live-only-el px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-extrabold active:scale-95 transition" title="曲名とBPMの文字サイズを切り替え（自動最大／標準／大／特大／最大）">
+              🔎 自動最大
             </button>
             <button onclick="openCurrentSongKarteViewer()" class="px-2 py-1 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 border border-indigo-400/40 font-bold">
               📂 譜面・動画
@@ -2105,8 +2106,9 @@
           <span id="editDockSizeSummary" class="text-[10px] font-mono font-bold text-slate-400">曲名14px / BPM24px</span>
         </div>
 
-        <div class="grid grid-cols-4 gap-1.5 text-[11px] font-extrabold">
-          <button type="button" id="editDockPreset-normal" onclick="setDockSizePreset('normal')" class="py-1.5 rounded-xl bg-cyan-600 text-white border border-cyan-400 shadow-sm">標準</button>
+        <div class="grid grid-cols-5 gap-1 text-[11px] font-extrabold">
+          <button type="button" id="editDockPreset-autoMax" onclick="setDockSizePreset('autoMax')" class="py-1.5 rounded-xl bg-cyan-600 text-white border border-cyan-400 shadow-sm">自動最大</button>
+          <button type="button" id="editDockPreset-normal" onclick="setDockSizePreset('normal')" class="py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">標準</button>
           <button type="button" id="editDockPreset-large" onclick="setDockSizePreset('large')" class="py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">大</button>
           <button type="button" id="editDockPreset-xlarge" onclick="setDockSizePreset('xlarge')" class="py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">特大</button>
           <button type="button" id="editDockPreset-max" onclick="setDockSizePreset('max')" class="py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">最大</button>
@@ -2192,13 +2194,13 @@
         </div>
       </section>
 
-      <!-- Action Button Grid (A4, OCR/PDF, Vault, DB, Lock) -->
+      <!-- Action Button Grid (A4, Paste Import, Vault, DB, Lock) -->
       <div class="edit-only-el hidden grid grid-cols-2 gap-2 text-xs font-bold">
         <button onclick="openModal('a4PrintModal')" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
           🖨️ A4印刷
         </button>
-        <button onclick="openModal('importModal')" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
-          📷 写真・PDF読込
+        <button onclick="openPasteSetlistModal()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
+          📋 セトリ貼付（一括取込）
         </button>
         <button onclick="openModal('vaultModal')" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
           ☁️ バックアップ
@@ -2527,8 +2529,9 @@
             <label class="font-extrabold text-cyan-300">🎸 LIVEパネル「曲名・BPM」文字サイズ</label>
             <span id="settingsDockSizeSummary" class="text-[10px] font-mono font-bold text-slate-400">14px / 24px</span>
           </div>
-          <div class="grid grid-cols-4 gap-1.5 text-[11px] font-extrabold">
-            <button type="button" id="setDockPreset-normal" onclick="setDockSizePreset('normal')" class="py-1.5 rounded-xl bg-cyan-600 text-white border border-cyan-400 shadow-sm">標準</button>
+          <div class="grid grid-cols-5 gap-1 text-[11px] font-extrabold">
+            <button type="button" id="setDockPreset-autoMax" onclick="setDockSizePreset('autoMax')" class="py-1.5 rounded-xl bg-cyan-600 text-white border border-cyan-400 shadow-sm">自動最大</button>
+            <button type="button" id="setDockPreset-normal" onclick="setDockSizePreset('normal')" class="py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">標準</button>
             <button type="button" id="setDockPreset-large" onclick="setDockSizePreset('large')" class="py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">大</button>
             <button type="button" id="setDockPreset-xlarge" onclick="setDockSizePreset('xlarge')" class="py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">特大</button>
             <button type="button" id="setDockPreset-max" onclick="setDockSizePreset('max')" class="py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">最大</button>
@@ -2572,7 +2575,7 @@
         <div class="navy-card-alt p-3 rounded-2xl space-y-2.5 border border-indigo-500/35">
           <div class="flex items-center justify-between">
             <span class="font-extrabold text-indigo-300">🧪 モニター検証・診断＆データ初期化</span>
-            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v7.6 製品版</span>
+            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v7.7 製品版</span>
           </div>
           <p class="text-[10px] text-slate-300 leading-relaxed">
             モニターの方からの動作確認レポート作成や、テスト・出荷用の初期データ切替が行えます。
@@ -2904,13 +2907,13 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 5: PHOTO -> PDF CONVERSION, ZERO-MOJIBAKE SCAN & DB/NEW SETLIST IMPORT (v5.5) ================= -->
+  <!-- ================= MODAL 5: LIGHTWEIGHT SETLIST PASTE & BULK DB AUTO-MATCH IMPORT (v7.7) ================= -->
   <div id="importModal" onclick="if(event.target===this)closeModal('importModal')" class="safe-modal-pad hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center px-2.5">
     <div class="safe-modal-card navy-card w-full max-w-md rounded-3xl flex flex-col overflow-hidden shadow-2xl border-2 border-cyan-500/40">
       <!-- Header -->
       <div class="p-3.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
         <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5 truncate">
-          📷 写真撮影➔PDF化 ＆ DB/新規リスト登録
+          📋 セトリ貼付（コピペ一括取込 ＆ 曲DB自動照合）
         </h3>
         <button type="button" onclick="closeModal('importModal')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow shrink-0">← 戻る</button>
       </div>
@@ -2918,103 +2921,77 @@
       <!-- Scrollable Body -->
       <div class="p-3.5 space-y-3 overflow-y-auto flex-1 text-xs">
 
-        <!-- STEP 1A: 1-Tap Direct Camera OR Photo Album OR PDF -->
-        <div class="grid grid-cols-3 gap-1.5">
-          <label class="cursor-pointer bg-gradient-to-b from-cyan-950/95 to-slate-900 hover:border-cyan-400 border-2 border-cyan-500/55 p-2 rounded-2xl text-center space-y-0.5 shadow-md transition">
-            <div class="text-lg">📸</div>
-            <div class="font-black text-cyan-300 text-[10px] leading-tight">カメラ直起動</div>
-            <div class="text-[8px] text-slate-300 leading-tight">1タップで撮影<br>自動PDF＋読込</div>
-            <input type="file" accept="image/*" capture="environment" onchange="handleOcrPhotoFile(event)" class="hidden">
-          </label>
+        <!-- 1. HERO ACTION: 1-TAP PASTE + AI TRANSCRIPTION PROMPT COPY -->
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="pasteClipboardToImport()" class="py-3 px-2.5 rounded-2xl bg-gradient-to-b from-cyan-600 to-sky-700 hover:from-cyan-500 hover:to-sky-600 active:scale-95 text-white border border-cyan-300/60 shadow-lg text-center space-y-0.5 transition">
+            <div class="text-base leading-none">📋</div>
+            <div class="font-black text-xs leading-tight">コピー済みを一発貼付</div>
+            <div class="text-[9px] text-cyan-100/90 leading-tight">LINE・メモ・AI結果を即取込</div>
+          </button>
 
-          <label class="cursor-pointer bg-gradient-to-b from-sky-950/85 to-slate-900 hover:border-sky-400 border-2 border-sky-500/45 p-2 rounded-2xl text-center space-y-0.5 shadow-md transition">
-            <div class="text-lg">🖼️</div>
-            <div class="font-black text-sky-300 text-[10px] leading-tight">アルバム写真</div>
-            <div class="text-[8px] text-slate-300 leading-tight">保存済み写真から<br>PDF化＋読込</div>
-            <input type="file" accept="image/*" onchange="handleOcrPhotoFile(event)" class="hidden">
-          </label>
-
-          <label class="cursor-pointer bg-gradient-to-b from-emerald-950/80 to-slate-900 hover:border-emerald-400 border-2 border-emerald-500/45 p-2.5 rounded-2xl text-center space-y-1 shadow-md transition">
-            <div class="text-xl">📄</div>
-            <div class="font-black text-emerald-300 text-[11px] leading-tight">PDFファイル読込</div>
-            <div class="text-[9px] text-slate-300 leading-tight">文字入りPDF／スキャンPDF<br>どちらも自動判別して抽出</div>
-            <input type="file" accept="application/pdf,.pdf" onchange="handlePdfSetlistFile(event)" class="hidden">
-          </label>
+          <button type="button" onclick="copyAiSetlistPrompt()" class="py-3 px-2.5 rounded-2xl bg-gradient-to-b from-amber-600/90 to-amber-800/90 hover:from-amber-500 hover:to-amber-700 active:scale-95 text-white border border-amber-300/55 shadow-lg text-center space-y-0.5 transition">
+            <div class="text-base leading-none">🤖</div>
+            <div class="font-black text-xs leading-tight">AI文字起こし指示文コピー</div>
+            <div class="text-[9px] text-amber-100/90 leading-tight">紙セトリ写真をAIで高精度文字化</div>
+          </button>
         </div>
 
-        <!-- ZERO-MOJIBAKE iOS NATIVE DOCUMENT SCANNER / LIVE TEXT SHORTCUT -->
-        <div class="bg-indigo-950/55 border border-indigo-400/45 rounded-2xl p-2.5 space-y-1.5">
+        <!-- 2. iPhone NATIVE LIVE TEXT SCANNER GUIDE -->
+        <div class="bg-indigo-950/60 border border-indigo-400/45 rounded-2xl p-2.5 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-extrabold text-indigo-200">✨ 文字化けゼロ機能（iPhone純正カメラ文字認識）</span>
-            <button type="button" onclick="focusLiveTextScanInput()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-[10px] shrink-0 shadow">
-              📲 カメラ文字入力を開く
+            <span class="text-[11px] font-extrabold text-indigo-200">📲 iPhoneテキストスキャン案内（紙セトリ直接読取）</span>
+            <button type="button" onclick="focusLiveTextScanInput()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-extrabold text-[10px] shrink-0 shadow transition">
+              入力枠へ移動
             </button>
           </div>
           <p class="text-[10px] text-slate-300 leading-snug">
-            下の入力枠を<strong>1回タップして「テキストをスキャン」マーク</strong>を押して紙を映すと、iPhone本体のAI文字認識で<strong>日本語も英語も100%文字化けなし</strong>で入ります。
+            ①下のテキスト枠を<strong>タップし、もう一度カーソル位置をタップ</strong> ➔ ②メニューの<strong>「テキストをスキャン」</strong>を押して紙のセットリストを映すと、iPhone純正文字認識で文字化けゼロで一括入力されます（写真アプリの文字長押しコピーからの貼付もOK！）。
           </p>
         </div>
 
-        <!-- OCR Language Mode Switch (Fixes gibberish caused by Japanese OCR misreading English song titles!) -->
-        <div class="flex items-center justify-between bg-slate-900/90 px-2.5 py-1.5 rounded-xl border border-slate-800">
-          <span class="text-[10px] font-extrabold text-slate-300">🔤 写真の文字種類（文字化け防止）:</span>
-          <div class="flex gap-1 text-[10px] font-extrabold">
-            <button type="button" id="ocrLangBtn-eng" onclick="setImportOcrLang('eng')" class="px-2 py-1 rounded-lg bg-cyan-600 text-white shadow">英語曲メイン(推奨)</button>
-            <button type="button" id="ocrLangBtn-jpn_eng" onclick="setImportOcrLang('jpn+eng')" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-400 border border-slate-700">日本語＋英語</button>
-          </div>
-        </div>
+        <!-- Status Notice -->
+        <div id="importPasteStatus" class="hidden bg-slate-900 border border-cyan-500/40 rounded-xl px-3 py-2 text-[11px] font-bold text-cyan-300 leading-snug"></div>
 
-        <!-- Status & Progress Bar + Generated Scanned PDF Download Box -->
-        <div id="importOcrStatus" class="hidden bg-slate-900 border border-cyan-500/40 rounded-xl px-3 py-2 text-[11px] font-bold text-cyan-300 leading-snug"></div>
-
-        <div id="generatedScanPdfBar" class="hidden bg-emerald-950/65 border border-emerald-500/50 rounded-xl p-2.5 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="text-[11px] font-extrabold text-emerald-300 truncate">📄 写真を高精細A4・PDFに変換しました！</div>
-            <div id="generatedScanPdfName" class="text-[9px] text-slate-300 font-mono truncate">Setlist_Scan.pdf</div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="downloadGeneratedScanPdf()" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-[10px] shadow">
-              💾 PDFを保存
-            </button>
-          </div>
-        </div>
-
-        <!-- Editable Raw Text Box -->
+        <!-- 3. EDITABLE PASTE TEXTAREA -->
         <div class="space-y-1">
           <div class="flex justify-between items-center text-[11px] text-slate-300 font-bold">
-            <span>① 読み取りテキスト（自由修正・貼り付けOK）</span>
+            <span>① セトリテキスト貼付・直接入力（1行に1曲）</span>
             <div class="flex items-center gap-2">
-              <button type="button" onclick="pasteClipboardToImport()" class="text-cyan-400 hover:underline text-[10px] font-extrabold">📋 貼付</button>
+              <button type="button" onclick="reMatchImportWithDb(true)" class="text-emerald-300 hover:underline text-[10px] font-extrabold">🔍 曲DB再照合</button>
               <button type="button" onclick="clearImportAll()" class="text-slate-400 hover:text-rose-400 text-[10px]">クリア</button>
             </div>
           </div>
-          <textarea id="importRawText" rows="3" oninput="parseImportText()" placeholder="写真を撮ると自動で文字が入ります（直接入力・コピペ・iPhoneの『テキストをスキャン』もここへ！）
-例: 01. A Hard Day's Night 139" class="w-full bg-slate-900 text-white p-2.5 rounded-xl border border-slate-700 focus:outline-none focus:border-cyan-400 font-mono text-xs"></textarea>
+          <textarea id="importRawText" rows="4" oninput="parseImportText()" placeholder="ここにコピーした曲リストを貼り付け！（BPMが無くても既存曲DBから自動補完します）
+例:
+1. A Hard Day's Night
+2. Get Back 123 / イントロ注意
+3. オリジナル新曲 142" class="w-full bg-slate-900 text-white p-2.5 rounded-xl border border-slate-700 focus:outline-none focus:border-cyan-400 font-mono text-xs leading-relaxed"></textarea>
         </div>
 
-        <!-- Clean Editable Song Cards Table (Fix any typo or BPM cleanly before registering!) -->
+        <!-- 4. EXISTING SONG DB AUTO-MATCHING PREVIEW & INLINE FIX -->
         <div id="importPreviewSection" class="hidden space-y-1.5 bg-slate-950/85 p-2.5 rounded-2xl border border-cyan-500/35">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-extrabold text-amber-300">② 抽出された曲リスト確認・手直し (<span id="parsedCountDisplay" class="text-white font-mono">0</span>曲)</span>
-            <button type="button" onclick="addBlankRowToImportPreview()" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-[10px] font-bold">＋ 1曲行追加</button>
+          <div class="flex items-center justify-between gap-1 flex-wrap">
+            <span class="text-[11px] font-extrabold text-amber-300">② 既存曲DB自動照合プレビュー (<span id="parsedCountDisplay" class="text-white font-mono">0</span>曲)</span>
+            <div class="flex items-center gap-1.5">
+              <span id="importDbMatchSummaryBadge" class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/35 text-[9px] font-extrabold">DB照合済</span>
+              <button type="button" onclick="addBlankRowToImportPreview()" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-[10px] font-bold">＋ 行追加</button>
+            </div>
           </div>
-          <p class="text-[9px] text-slate-400">※ DB登録済みの曲は自動で正しい曲名・基準BPMに補正済みです（曲名やBPMをタップして直接直せます）</p>
+          <p class="text-[9px] text-slate-400 leading-snug">※ 既存曲DB（保管庫・標準曲）と自動照合し、正式曲名・基準BPM・拍子・メモを自動セットしています（手動修正も可）。</p>
           <div id="importPreviewCardsList" class="space-y-1.5 max-h-52 overflow-y-auto pr-0.5"></div>
         </div>
 
-        <!-- New Setlist Title Input & Simultaneous DB Registration CTA -->
+        <!-- 5. SAVE AS NEW SETLIST / APPEND / REPLACE -->
         <div class="bg-slate-900/95 p-2.5 rounded-2xl border border-emerald-500/40 space-y-2">
           <div class="flex items-center justify-between">
             <label class="text-[11px] font-extrabold text-emerald-300">③ 新しいセットリスト名（未登録曲はDBへ自動採番登録）</label>
           </div>
           <input type="text" id="importNewSetlistNameInput" placeholder="例: 2026 12/20 LIVE本番セット" class="w-full bg-slate-950 text-white font-bold text-xs px-3 py-2 rounded-xl border border-emerald-500/45 focus:outline-none focus:border-emerald-400">
 
-          <!-- Primary Hero CTA: Always creates a brand-new setlist safely without touching past setlists! -->
           <button type="button" onclick="executeImport('new')" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white font-black text-sm shadow-lg border border-emerald-400/50 active:scale-98 transition">
             ✨ 新規セットリストとして保存！（DB自動登録）
           </button>
 
-          <!-- Tucked Secondary Options to prevent accidental overwrite of past setlists -->
           <details class="pt-1 text-[10px]">
             <summary class="cursor-pointer text-slate-400 hover:text-slate-200 font-bold select-none py-0.5">
               ▸ 今開いているセットリストに追加・入れ替えする場合はこちら
@@ -3030,7 +3007,7 @@
 
       <!-- Bottom Return Bar -->
       <div class="p-2.5 bg-slate-900 border-t border-slate-800 shrink-0">
-        <button type="button" onclick="closeModal('importModal')" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-extrabold text-xs border border-slate-600">← 閉じて編集画面へ戻る</button>
+        <button type="button" onclick="closeModal('importModal')" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-extrabold text-xs border border-slate-600">← 閉じて元の画面へ戻る</button>
       </div>
     </div>
   </div>
@@ -3167,9 +3144,10 @@
       autoMetroMode: 'always', // 'always', 'passOnly', 'off'
       language: 'ja',
       uiScale: 'normal',
-      dockSizePreset: 'normal',
-      dockTitleSize: 14,
-      dockBpmSize: 24,
+      dockAutoMax: true,
+      dockSizePreset: 'autoMax',
+      dockTitleSize: 28,
+      dockBpmSize: 52,
       stageLocked: false,
       liveVisualOnly: true, // LIVEタブでは初期値「光のみ無音点滅」(ワンタップで音あり切替可)
       liveTextOnlyBlink: false, // 暗転ステージ用：「1・2・3・4」の文字だけ光る減光モード
@@ -3231,19 +3209,20 @@
       updateBannerSong();
     });
 
-    document.addEventListener('pointerdown', initAudioOnInteraction, { once: false });
-    document.addEventListener('touchstart', initAudioOnInteraction, { once: false });
+    function getOrCreateSingleAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      return audioCtx;
+    }
 
     function initAudioOnInteraction() {
-      if (!audioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (AudioContext) {
-          audioCtx = new AudioContext();
-        }
+      const ctx = getOrCreateSingleAudioCtx();
+      if (ctx && (ctx.state === 'suspended' || ctx.state === 'interrupted')) {
+        ctx.resume().catch(() => {});
       }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
+      return ctx;
     }
 
     /* ==========================================================================
@@ -5578,64 +5557,84 @@
       setStatus(`曲「${title}」をリストに追加しました`, "text-cyan-400");
     }
 
-    /* Import Modal Parsers */
-    function loadExternalLibOnce(url, globalKey) {
-      return new Promise((resolve, reject) => {
-        if (window[globalKey]) return resolve(window[globalKey]);
-        const s = document.createElement('script');
-        s.src = url;
-        s.async = true;
-        s.onload = () => resolve(window[globalKey]);
-        s.onerror = () => reject(new Error('Load error'));
-        document.head.appendChild(s);
-      });
-    }
-
     /* ==========================================================================
-       v5.5 PHOTO -> CLEAN SCANNED PDF CONVERTER + ANTI-MOJIBAKE OCR + FUZZY DB SYNC
+       v7.7 LIGHTWEIGHT SETLIST PASTE, AI PROMPT HELPER & FUZZY SONG DB MATCHER
        ========================================================================== */
-    let importOcrLangMode = 'eng'; // Default 'eng' prevents Japanese Kanji mojibake on English/Beatles setlists!
-    let lastGeneratedScanPdfBlob = null;
-    let lastGeneratedScanPdfFilename = 'Setlist_Scan.pdf';
     let parsedImportSongsCache = [];
 
-    function setImportOcrLang(lang) {
-      importOcrLangMode = lang === 'jpn+eng' ? 'jpn+eng' : 'eng';
-      const btnEng = document.getElementById('ocrLangBtn-eng');
-      const btnMix = document.getElementById('ocrLangBtn-jpn_eng');
-      if (btnEng && btnMix) {
-        if (importOcrLangMode === 'eng') {
-          btnEng.className = 'px-2 py-1 rounded-lg bg-cyan-600 text-white shadow';
-          btnMix.className = 'px-2 py-1 rounded-lg bg-slate-800 text-slate-400 border border-slate-700';
-        } else {
-          btnMix.className = 'px-2 py-1 rounded-lg bg-cyan-600 text-white shadow';
-          btnEng.className = 'px-2 py-1 rounded-lg bg-slate-800 text-slate-400 border border-slate-700';
-        }
+    function openPasteSetlistModal() {
+      openModal('importModal');
+      const nameInp = document.getElementById('importNewSetlistNameInput');
+      if (nameInp && !nameInp.value.trim()) {
+        const now = new Date();
+        nameInp.value = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} LIVEセトリ`;
       }
+      if ((document.getElementById('importRawText')?.value || '').trim()) {
+        parseImportText();
+      }
+    }
+
+    function copyAiSetlistPrompt() {
+      const promptText = [
+        '添付したセットリストの画像（またはメモ）から、曲名リストを1行に1曲ずつ文字起こししてください。',
+        '・番号や余計な挨拶・解説は省き、1行1曲のプレーンテキストのみ出力してください。',
+        '・もし画像内にBPM（数字）やメモが書かれている場合は「曲名 BPM / メモ」の形式で残してください。',
+        '・英語や日本語の曲名のスペルミスがないよう正確に書き出してください。',
+        '',
+        '出力例:',
+        "A Hard Day's Night 139",
+        'Get Back 123 / イントロ注意',
+        'Let It Be'
+      ].join('\n');
+      copyToClipboard(promptText);
+      const st = document.getElementById('importPasteStatus');
+      if (st) {
+        st.classList.remove('hidden');
+        st.innerHTML = '🤖 <strong>AI文字起こし指示文をコピーしました！</strong><br>ChatGPTやGemini等にセトリ写真と一緒に貼り付け、返ってきた曲リストをコピーして上の<strong>「📋 コピー済みを一発貼付」</strong>を押してください。';
+      }
+      showFloatingToast('🤖 AI文字起こし指示文をコピーしました！');
     }
 
     function focusLiveTextScanInput() {
       const ta = document.getElementById('importRawText');
       if (!ta) return;
       ta.focus();
-      showFloatingToast('📲 入力枠をもう1回タップして「テキストをスキャン」を選ぶとカメラが起動します');
+      const st = document.getElementById('importPasteStatus');
+      if (st) {
+        st.classList.remove('hidden');
+        st.innerHTML = '📲 下の入力枠のカーソル位置を<strong>もう一度タップ ➔「テキストをスキャン」</strong>を選ぶと、iPhoneカメラで紙セトリを直接文字入力できます。';
+      }
+      showFloatingToast('📲 入力枠をもう1回タップして「テキストをスキャン」を選んでください');
     }
 
     async function pasteClipboardToImport() {
+      const ta = document.getElementById('importRawText');
       try {
+        if (!navigator.clipboard || !navigator.clipboard.readText) throw new Error('no-clipboard-read');
         const txt = await navigator.clipboard.readText();
         if (txt && txt.trim()) {
-          const ta = document.getElementById('importRawText');
-          ta.value = (ta.value ? ta.value + '\n' : '') + txt.trim();
-          parseImportText();
-          showFloatingToast('📋 クリップボードから曲リストを貼り付けました！');
+          if (ta) {
+            ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + txt.trim();
+          }
+          const songs = parseImportText();
+          const matchedCnt = songs.filter(s => s.isDbMatched).length;
+          const st = document.getElementById('importPasteStatus');
+          if (st) {
+            st.classList.remove('hidden');
+            st.innerHTML = `✅ <strong>${songs.length}曲</strong>を一発貼付＆解析しました！（既存曲DB自動一致: <strong>${matchedCnt}曲</strong> ／ 新規: <strong>${Math.max(0, songs.length - matchedCnt)}曲</strong>）`;
+          }
+          showFloatingToast(`📋 ${songs.length}曲を貼り付け＆DB照合しました！`);
         } else {
-          showFloatingToast('ℹ️ クリップボードが空です');
+          showFloatingToast('ℹ️ クリップボードにテキストがありません');
         }
       } catch (_) {
-        const ta = document.getElementById('importRawText');
         if (ta) ta.focus();
-        showFloatingToast('📲 テキスト枠を長押しして「ペースト」を押してください');
+        const st = document.getElementById('importPasteStatus');
+        if (st) {
+          st.classList.remove('hidden');
+          st.innerHTML = '📲 iOSの貼り付け保護のため、下のテキスト枠を<strong>長押し（または2回タップ）➔「ペースト」</strong>を押してください（貼り付けと同時に自動でDB照合されます）。';
+        }
+        showFloatingToast('📲 テキスト枠をタップして「ペースト」を押してください');
       }
     }
 
@@ -5644,171 +5643,15 @@
       if (ta) ta.value = '';
       parsedImportSongsCache = [];
       renderImportPreviewCards();
-      document.getElementById('generatedScanPdfBar')?.classList.add('hidden');
-      document.getElementById('importOcrStatus')?.classList.add('hidden');
+      document.getElementById('importPasteStatus')?.classList.add('hidden');
     }
 
-    // 1. Document Scanner Filter: Auto-resize, remove shadows, boost contrast & binarize paper so OCR doesn't produce Mojibake!
-    async function preprocessImageToDocumentCanvas(sourceBlobOrCanvas) {
-      let w = 0, h = 0, drawSource = null;
-      if (sourceBlobOrCanvas instanceof HTMLCanvasElement) {
-        drawSource = sourceBlobOrCanvas;
-        w = sourceBlobOrCanvas.width;
-        h = sourceBlobOrCanvas.height;
-      } else if (typeof createImageBitmap === 'function') {
-        drawSource = await createImageBitmap(sourceBlobOrCanvas);
-        w = drawSource.width;
-        h = drawSource.height;
-      } else {
-        drawSource = await new Promise((resolve, reject) => {
-          const img = new Image();
-          const u = URL.createObjectURL(sourceBlobOrCanvas);
-          img.onload = () => { URL.revokeObjectURL(u); resolve(img); };
-          img.onerror = (err) => { URL.revokeObjectURL(u); reject(err); };
-          img.src = u;
-        });
-        w = drawSource.naturalWidth || drawSource.width;
-        h = drawSource.naturalHeight || drawSource.height;
+    function reMatchImportWithDb(showToast = false) {
+      const songs = parseImportText();
+      if (showToast) {
+        const matchedCnt = songs.filter(s => s.isDbMatched).length;
+        showFloatingToast(`🔍 既存曲DBと再照合完了（${songs.length}曲中 ${matchedCnt}曲一致）`);
       }
-
-      const maxDim = 2000;
-      if (Math.max(w, h) > maxDim) {
-        const scale = maxDim / Math.max(w, h);
-        w = Math.round(w * scale);
-        h = Math.round(h * scale);
-      } else if (Math.max(w, h) < 1100) {
-        const scale = 1400 / Math.max(1, Math.max(w, h));
-        w = Math.round(w * scale);
-        h = Math.round(h * scale);
-      }
-
-      const canvas = document.createElement('canvas');
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d', { willReadFrequently: true });
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, w, h);
-      ctx.drawImage(drawSource, 0, 0, w, h);
-
-      const imgData = ctx.getImageData(0, 0, w, h);
-      const data = imgData.data;
-
-      let sumLum = 0;
-      const lumArr = new Uint8Array(w * h);
-      for (let i = 0, p = 0; i < data.length; i += 4, p++) {
-        const lum = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
-        lumArr[p] = lum;
-        sumLum += lum;
-      }
-      const avgLum = sumLum / Math.max(1, w * h);
-      const isDarkBg = avgLum < 105;
-
-      const cutoff = isDarkBg ? Math.max(55, avgLum + 28) : Math.min(205, Math.max(128, avgLum * 0.88));
-      for (let i = 0, p = 0; i < data.length; i += 4, p++) {
-        let v = lumArr[p];
-        if (isDarkBg) v = 255 - v;
-        let out;
-        if (v > cutoff + 22) {
-          out = 255;
-        } else if (v < cutoff - 28) {
-          out = 0;
-        } else {
-          out = Math.max(0, Math.min(255, Math.round(((v - (cutoff - 28)) / 50) * 255)));
-        }
-        data[i] = out;
-        data[i + 1] = out;
-        data[i + 2] = out;
-        data[i + 3] = 255;
-      }
-      ctx.putImageData(imgData, 0, 0);
-      return canvas;
-    }
-
-    // 2. Pure Zero-Dependency JPEG-to-A4 PDF Binary Generator (Converts scanned setlist photo directly into a clean A4 PDF!)
-    function buildCleanPdfFromCanvas(canvas) {
-      const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.88);
-      const b64 = jpegDataUrl.split(',')[1];
-      const binStr = atob(b64);
-      const imgBytes = new Uint8Array(binStr.length);
-      for (let i = 0; i < binStr.length; i++) imgBytes[i] = binStr.charCodeAt(i);
-
-      const pageW = 595.28;
-      const pageH = 841.89;
-      const margin = 24;
-      const availW = pageW - margin * 2;
-      const availH = pageH - margin * 2;
-      const scale = Math.min(availW / canvas.width, availH / canvas.height);
-      const drawW = (canvas.width * scale).toFixed(2);
-      const drawH = (canvas.height * scale).toFixed(2);
-      const posX = ((pageW - canvas.width * scale) / 2).toFixed(2);
-      const posY = ((pageH - canvas.height * scale) / 2).toFixed(2);
-
-      const contentStream = `q\n${drawW} 0 0 ${drawH} ${posX} ${posY} cm\n/Im0 Do\nQ\n`;
-
-      const encoder = new TextEncoder();
-      const chunks = [];
-      const offsets = [0];
-      let byteLen = 0;
-      const pushStr = (s) => {
-        const b = encoder.encode(s);
-        chunks.push(b);
-        byteLen += b.length;
-      };
-      const pushBytes = (b) => {
-        chunks.push(b);
-        byteLen += b.length;
-      };
-
-      pushStr('%PDF-1.4\n');
-
-      offsets.push(byteLen);
-      pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
-
-      offsets.push(byteLen);
-      pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
-
-      offsets.push(byteLen);
-      pushStr(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
-
-      offsets.push(byteLen);
-      pushStr(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`);
-      pushBytes(imgBytes);
-      pushStr('\nendstream\nendobj\n');
-
-      offsets.push(byteLen);
-      pushStr(`5 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\nendobj\n`);
-
-      const xrefStart = byteLen;
-      pushStr('xref\n0 6\n0000000000 65535 f \n');
-      for (let i = 1; i <= 5; i++) {
-        pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
-      }
-      pushStr(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
-
-      return new Blob(chunks, { type: 'application/pdf' });
-    }
-
-    function downloadGeneratedScanPdf() {
-      if (!lastGeneratedScanPdfBlob) return;
-      const url = URL.createObjectURL(lastGeneratedScanPdfBlob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = lastGeneratedScanPdfFilename;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 3000);
-      showFloatingToast('💾 変換したセットリストPDFを保存しました！');
-    }
-
-    // 3. Anti-Mojibake Text Sanitizer & Levenshtein Fuzzy Song Matcher against Master Catalog!
-    function cleanOcrMojibakeLine(rawLine) {
-      let s = String(rawLine || '').normalize('NFKC');
-      s = s.replace(/[|｜¦§¶©®™•·∙°¤¢£¥«»„“”‟‹›※〒〓♪♫♬♩♭♯]+/g, ' ');
-      s = s.replace(/[~〜─━ー_＿=＝+＋*＊^＾\\]+/g, ' ');
-      if (importOcrLangMode === 'eng') {
-        s = s.replace(/[ぁ-んァ-ヶ一-龠々〆〤]+/g, ' ');
-      }
-      s = s.replace(/\s{2,}/g, ' ').trim();
-      return s;
     }
 
     function editDistanceNorm(a, b) {
@@ -5859,136 +5702,7 @@
           best = m;
         }
       }
-      return bestScore >= 0.72 ? best : null;
-    }
-
-    async function runSmartOcrOnCanvas(canvas, statusEl) {
-      await loadExternalLibOnce('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js', 'Tesseract');
-      const res = await window.Tesseract.recognize(canvas, importOcrLangMode, {
-        logger: (m) => {
-          if (statusEl && m.status === 'recognizing text' && typeof m.progress === 'number') {
-            statusEl.textContent = `🔍 スキャンPDFから曲名を解析中... ${Math.round(m.progress * 100)}%`;
-          }
-        }
-      });
-
-      const rawLines = (res.data && Array.isArray(res.data.lines) && res.data.lines.length)
-        ? res.data.lines
-            .filter(ln => (ln.confidence ?? 70) >= 32)
-            .map(ln => cleanOcrMojibakeLine(ln.text))
-        : String(res.data?.text || '').split(/\r?\n/).map(cleanOcrMojibakeLine);
-
-      return rawLines
-        .filter(ln => ln.length >= 2 && /[A-Za-z0-9ぁ-んァ-ヶ一-龠]/.test(ln))
-        .join('\n')
-        .trim();
-    }
-
-    async function handleOcrPhotoFile(e) {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const st = document.getElementById('importOcrStatus');
-      st.classList.remove('hidden');
-      st.textContent = '📸 写真をスキャン補正し、高精細A4・PDFへ変換しています...';
-
-      try {
-        const cleanCanvas = await preprocessImageToDocumentCanvas(file);
-
-        const dateTag = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-        lastGeneratedScanPdfFilename = `Setlist_Scan_${dateTag}.pdf`;
-        lastGeneratedScanPdfBlob = buildCleanPdfFromCanvas(cleanCanvas);
-
-        const pdfBar = document.getElementById('generatedScanPdfBar');
-        const pdfNameEl = document.getElementById('generatedScanPdfName');
-        if (pdfNameEl) pdfNameEl.textContent = `${lastGeneratedScanPdfFilename} (${(lastGeneratedScanPdfBlob.size / 1024).toFixed(0)} KB)`;
-        if (pdfBar) pdfBar.classList.remove('hidden');
-
-        const nameInp = document.getElementById('importNewSetlistNameInput');
-        if (nameInp && !nameInp.value.trim()) {
-          nameInp.value = `スキャンLIVEセット (${new Date().toLocaleDateString('ja-JP')})`;
-        }
-
-        st.textContent = '📄 PDF変換完了！続けて曲リストを文字化け除去モードで読み取り中...';
-        const cleanedText = await runSmartOcrOnCanvas(cleanCanvas, st);
-
-        document.getElementById('importRawText').value = cleanedText;
-        const songs = parseImportText();
-        st.innerHTML = songs.length
-          ? `✅ 写真➔PDF変換＆曲リスト抽出が完了しました！（<strong>${songs.length}曲</strong>検出・下の表で手直しして登録できます）`
-          : '⚠️ 文字が薄いか角度がついています。もう一度明るい場所で撮るか、上の「📲 カメラ文字入力」をお試しください';
-      } catch (err) {
-        st.textContent = '⚠️ 読み取りに失敗しました。上の「📲 カメラ文字入力」またはテキスト貼り付けをお試しください';
-      } finally {
-        e.target.value = '';
-      }
-    }
-
-    async function handlePdfSetlistFile(e) {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const st = document.getElementById('importOcrStatus');
-      st.classList.remove('hidden');
-      st.textContent = '📄 PDFからセットリストを解析中...';
-
-      try {
-        await loadExternalLibOnce('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', 'pdfjsLib');
-        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-        const buf = await file.arrayBuffer();
-        const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
-        const lines = [];
-
-        for (let p = 1; p <= pdf.numPages; p++) {
-          const page = await pdf.getPage(p);
-          const content = await page.getTextContent();
-          const rowMap = new Map();
-          content.items.forEach(item => {
-            const t = (item.str || '').trim();
-            if (!t) return;
-            const y = Math.round(item.transform[5] / 5) * 5;
-            if (!rowMap.has(y)) rowMap.set(y, []);
-            rowMap.get(y).push({ x: item.transform[4], text: t });
-          });
-          Array.from(rowMap.keys()).sort((a, b) => b - a).forEach(y => {
-            const line = rowMap.get(y).sort((a, b) => a.x - b.x).map(i => i.text).join(' ').trim();
-            if (line) lines.push(line);
-          });
-        }
-
-        let extractedText = lines.join('\n').trim();
-
-        // If PDF was created from a photo/scanner (no embedded text), render pages to canvas & run clean OCR!
-        if (extractedText.replace(/\s+/g, '').length < 4) {
-          st.textContent = '📄 写真スキャンPDFを検出！画像から曲リストを高精度OCR抽出しています...';
-          const ocrPageTexts = [];
-          const maxPages = Math.min(pdf.numPages, 3);
-          for (let p = 1; p <= maxPages; p++) {
-            const page = await pdf.getPage(p);
-            const viewport = page.getViewport({ scale: 2.2 });
-            const rawCanvas = document.createElement('canvas');
-            rawCanvas.width = viewport.width;
-            rawCanvas.height = viewport.height;
-            await page.render({ canvasContext: rawCanvas.getContext('2d'), viewport }).promise;
-            const cleanCanvas = await preprocessImageToDocumentCanvas(rawCanvas);
-            const pageTxt = await runSmartOcrOnCanvas(cleanCanvas, st);
-            if (pageTxt) ocrPageTexts.push(pageTxt);
-          }
-          extractedText = ocrPageTexts.join('\n').trim();
-        }
-
-        const nameInp = document.getElementById('importNewSetlistNameInput');
-        if (nameInp && !nameInp.value.trim() && file.name) {
-          const baseName = file.name.replace(/\.pdf$/i, '').trim();
-          nameInp.value = baseName || `PDF読込セット (${new Date().toLocaleDateString('ja-JP')})`;
-        }
-
-        document.getElementById('importRawText').value = extractedText;
-        const songs = parseImportText();
-        st.innerHTML = `✅ PDFからの抽出が完了しました！（<strong>${songs.length}曲</strong>検出・下のボタンでDB＆新規リスト登録できます）`;
-      } catch (err) {
-        st.textContent = '⚠️ PDF読み込みに失敗しました';
-      } finally {
-        e.target.value = '';
-      }
+      return bestScore >= 0.74 ? best : null;
     }
 
     function parseImportText() {
@@ -6003,17 +5717,20 @@
       const result = [];
 
       lines.forEach(line => {
-        if (/^(total\s+\d+|set\s*list|セットリスト|stick\s*count\s*pro|page\s*\d+)$/i.test(line)) return;
+        const cleanedLine = line.normalize('NFKC').replace(/^[・•●▪▸►\-*＊]+\s*/, '').trim();
+        if (!cleanedLine) return;
+        if (/^(total\s+\d+|set\s*list|セットリスト|セトリ|stick\s*count\s*pro|page\s*\d+|アンコール|encore|本編|第[0-9一二三]+部)$/i.test(cleanedLine)) return;
+
         let explicitCode = '';
-        const codeBracket = line.match(/\[\s*(\d{3})\s*\]/);
+        const codeBracket = cleanedLine.match(/\[\s*(\d{3})\s*\]/);
         if (codeBracket) explicitCode = codeBracket[1];
 
-        let work = line
-          .replace(/^\s*(?:#?\d{1,2}[\.\)\s:\-、]+|M-?\d{1,2}[\.\)\s:\-]+|\(\d{1,2}\)\s*)/i, '')
+        let work = cleanedLine
+          .replace(/^\s*(?:#?\d{1,2}[\.\)\s:\-、．]+|M-?\d{1,2}[\.\)\s:\-、]+|EN-?\d{1,2}[\.\)\s:\-、]+|\(\d{1,2}\)\s*)/i, '')
           .replace(/\[\s*\d{3}\s*\]/g, '')
           .trim();
         if (!work) return;
-        if ((work.match(/[A-Za-z0-9ぁ-んァ-ヶ一-龠]/g) || []).length < 2) return;
+        if ((work.match(/[A-Za-z0-9ぁ-んァ-ヶ一-龠]/g) || []).length < 1) return;
 
         let beat = '4拍';
         if (/シャッフル|shuffle/i.test(work)) beat = 'シャッフル';
@@ -6021,23 +5738,25 @@
         else if (/2拍|2\s*\/\s*4/.test(work)) beat = '2拍';
 
         let bpm = null;
-        const m = work.match(/(?:BPM\s*[:=]?\s*(\d{2,3})|(\d{2,3})\s*BPM|\[\s*(\d{2,3})\s*\]|\s(\d{2,3})$)/i);
+        const m = work.match(/(?:BPM\s*[:=]?\s*(\d{2,3})|(\d{2,3})\s*BPM|\[\s*(\d{2,3})\s*\]|[(（]\s*(\d{2,3})\s*[)）]|\s(\d{2,3})$)/i);
         if (m) {
-          const cand = parseInt(m[1] || m[2] || m[3] || m[4], 10);
+          const cand = parseInt(m[1] || m[2] || m[3] || m[4] || m[5], 10);
           if (cand >= 40 && cand <= 240) bpm = cand;
         }
 
         const parts = work.split(/\s*(?:\/|｜|\||📝)\s*/);
         let title = parts[0]
           .replace(/\[\s*\d{2,3}\s*(?:BPM)?\s*\]/gi, '')
-          .replace(/\(?\s*(?:BPM\s*\d{2,3}|\d{2,3}\s*BPM)\s*\)?/gi, '')
+          .replace(/[(（]?\s*(?:BPM\s*[:=]?\s*\d{2,3}|\d{2,3}\s*BPM)\s*[)）]?/gi, '')
+          .replace(/[(（]\s*\d{2,3}\s*[)）]/g, '')
           .replace(/\s+\d{2,3}$/, '')
           .replace(/\(\s*(?:4拍|2拍|6\/8拍子|シャッフル)\s*\)/g, '')
+          .replace(/\s+[\-ー—]\s*$/, '')
           .trim() || work;
 
         const masterHit = (explicitCode && appState.masterCatalog?.[explicitCode])
           ? appState.masterCatalog[explicitCode]
-          : findBestFuzzyMasterMatch(title);
+          : ((typeof findMasterByFuzzyTitle === 'function' ? findMasterByFuzzyTitle(title, '') : null) || findBestFuzzyMasterMatch(title));
 
         const builtinHit = !masterHit
           ? BUILTIN_SONG_DB.find(d => normalizeSongKey(d.title) === normalizeSongKey(title))
@@ -6067,7 +5786,13 @@
       const sec = document.getElementById('importPreviewSection');
       const listEl = document.getElementById('importPreviewCardsList');
       const cntEl = document.getElementById('parsedCountDisplay');
+      const sumEl = document.getElementById('importDbMatchSummaryBadge');
       if (cntEl) cntEl.textContent = String(parsedImportSongsCache.length);
+      if (sumEl) {
+        const matchedCnt = parsedImportSongsCache.filter(x => x.isDbMatched).length;
+        const newCnt = Math.max(0, parsedImportSongsCache.length - matchedCnt);
+        sumEl.textContent = `DB一致 ${matchedCnt} / 新規 ${newCnt}`;
+      }
       if (!sec || !listEl) return;
 
       if (!parsedImportSongsCache.length) {
@@ -6135,7 +5860,7 @@
         .filter(s => s.title.length > 0);
 
       if (!songs.length) {
-        showFloatingToast('⚠️ 取り込む曲がありません。写真・PDFを選ぶか曲名を入力してください');
+        showFloatingToast('⚠️ 取り込む曲がありません。セトリを貼り付けるか曲名を入力してください');
         return;
       }
 
@@ -6224,7 +5949,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v7.6.html';
+      const fileName = customFilename || 'StickCountPro_v7.7.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -6449,6 +6174,11 @@
               ...saved,
               countTapSound: saved.countTapSound === true ? true : false
             };
+            if (!appState._v77AutoMaxReady) {
+              appState._v77AutoMaxReady = true;
+              appState.dockAutoMax = true;
+              appState.dockSizePreset = 'autoMax';
+            }
           }
         }
         micThreshold = appState.micThreshold || 15;
@@ -6921,43 +6651,90 @@
       saveState();
     }
 
-    /* v4.1 Stage Panel Song Title & BPM Size Controls */
+    /* v7.7 Stage Panel Song Title & BPM Auto-Maximizer (autoMax initial ON) */
     const DOCK_SIZE_PRESETS = {
-      normal: { label: '標準', titlePx: 14, bpmPx: 24 },
-      large:  { label: '大',   titlePx: 19, bpmPx: 34 },
-      xlarge: { label: '特大', titlePx: 24, bpmPx: 46 },
-      max:    { label: '最大', titlePx: 30, bpmPx: 58 }
+      autoMax: { label: '自動最大', auto: true,  titlePx: 30, bpmPx: 52 },
+      normal:  { label: '標準',     auto: false, titlePx: 16, bpmPx: 28 },
+      large:   { label: '大',       auto: false, titlePx: 21, bpmPx: 38 },
+      xlarge:  { label: '特大',     auto: false, titlePx: 26, bpmPx: 48 },
+      max:     { label: '最大',     auto: false, titlePx: 32, bpmPx: 58 }
     };
 
+    function computeAutoMaxDockSizes() {
+      const song = appState.setlists?.[appState.activeSetlistId]?.songs?.[appState.currentLiveSongIdx];
+      const rawTitle = String(song?.title || document.getElementById('liveDockTitle')?.textContent || '');
+      let visualUnits = 0;
+      for (let i = 0; i < rawTitle.length; i++) {
+        visualUnits += rawTitle.charCodeAt(i) > 255 ? 1.72 : 1.0;
+      }
+
+      const isLand = !!(window.matchMedia && window.matchMedia('(orientation: landscape) and (min-width: 560px)').matches);
+      const topHidden = document.documentElement.classList.contains('landscape-topbar-hidden');
+
+      let titlePx;
+      if (visualUnits <= 11) titlePx = 32;
+      else if (visualUnits <= 16) titlePx = 28;
+      else if (visualUnits <= 23) titlePx = 24;
+      else if (visualUnits <= 31) titlePx = 21;
+      else if (visualUnits <= 40) titlePx = 18;
+      else titlePx = 16;
+
+      if (isLand) {
+        const landCap = (!topHidden && (window.innerHeight || 390) < 395) ? 24 : 28;
+        titlePx = Math.max(16, Math.min(landCap, titlePx));
+      }
+
+      let bpmPx = 52; // Portrait: 52px
+      if (isLand) {
+        // Landscape: 40~48px depending on available viewport height & topbar state
+        const vh = window.innerHeight || 390;
+        if (topHidden || vh >= 435) bpmPx = 48;
+        else if (vh >= 385) bpmPx = 44;
+        else bpmPx = 40;
+      }
+
+      return { titlePx, bpmPx, isLand };
+    }
+
     function setDockSizePreset(presetKey) {
-      const p = DOCK_SIZE_PRESETS[presetKey] || DOCK_SIZE_PRESETS.normal;
-      appState.dockSizePreset = presetKey in DOCK_SIZE_PRESETS ? presetKey : 'normal';
-      appState.dockTitleSize = p.titlePx;
-      appState.dockBpmSize = p.bpmPx;
+      const key = (presetKey in DOCK_SIZE_PRESETS) ? presetKey : 'autoMax';
+      const p = DOCK_SIZE_PRESETS[key];
+      appState.dockSizePreset = key;
+      appState.dockAutoMax = !!p.auto;
+      if (!p.auto) {
+        appState.dockTitleSize = p.titlePx;
+        appState.dockBpmSize = p.bpmPx;
+      }
       applyDockSizesUI();
       saveState();
     }
 
     function cycleDockTextSize() {
-      const order = ['normal', 'large', 'xlarge', 'max'];
-      const curIdx = order.indexOf(appState.dockSizePreset);
+      const order = ['autoMax', 'normal', 'large', 'xlarge', 'max'];
+      const curKey = appState.dockAutoMax ? 'autoMax' : (appState.dockSizePreset || 'normal');
+      const curIdx = order.indexOf(curKey);
       const nextKey = order[(curIdx + 1) % order.length];
       setDockSizePreset(nextKey);
       const p = DOCK_SIZE_PRESETS[nextKey];
-      showFloatingToast(`🔎 パネル文字サイズ：${p.label}（曲名 ${p.titlePx}px / BPM ${p.bpmPx}px）`);
+      if (nextKey === 'autoMax') {
+        const autoSz = computeAutoMaxDockSizes();
+        showFloatingToast(`🔎 自動最大ON（曲名 ${autoSz.titlePx}px・2行以内 ／ BPM ${autoSz.bpmPx}px）`);
+      } else {
+        showFloatingToast(`🔎 パネル文字サイズ：${p.label}（曲名 ${p.titlePx}px ／ BPM ${p.bpmPx}px）`);
+      }
     }
 
     function setCustomDockSizes(titleVal, bpmVal) {
+      appState.dockAutoMax = false;
       if (titleVal !== null && titleVal !== undefined) {
-        appState.dockTitleSize = Math.max(14, Math.min(36, parseInt(titleVal, 10) || 14));
+        appState.dockTitleSize = Math.max(14, Math.min(36, parseInt(titleVal, 10) || 16));
       }
       if (bpmVal !== null && bpmVal !== undefined) {
-        appState.dockBpmSize = Math.max(24, Math.min(68, parseInt(bpmVal, 10) || 24));
+        appState.dockBpmSize = Math.max(24, Math.min(68, parseInt(bpmVal, 10) || 28));
       }
-      // Match preset if exact, else mark custom
       let matched = 'custom';
       for (const [k, p] of Object.entries(DOCK_SIZE_PRESETS)) {
-        if (p.titlePx === appState.dockTitleSize && p.bpmPx === appState.dockBpmSize) {
+        if (!p.auto && p.titlePx === appState.dockTitleSize && p.bpmPx === appState.dockBpmSize) {
           matched = k;
           break;
         }
@@ -6968,20 +6745,35 @@
     }
 
     function adjustDockTitleSize(delta) {
-      const cur = Number(appState.dockTitleSize) || 14;
+      const cur = Number(appState.dockTitleSize) || 24;
       setCustomDockSizes(cur + delta, null);
     }
 
     function adjustDockBpmSize(delta) {
-      const cur = Number(appState.dockBpmSize) || 24;
+      const cur = Number(appState.dockBpmSize) || 48;
       setCustomDockSizes(null, cur + delta);
     }
 
     function applyDockSizesUI() {
-      const titlePx = Math.max(14, Math.min(36, Number(appState.dockTitleSize) || 14));
-      const bpmPx = Math.max(24, Math.min(68, Number(appState.dockBpmSize) || 24));
-      appState.dockTitleSize = titlePx;
-      appState.dockBpmSize = bpmPx;
+      const isAuto = (appState.dockAutoMax !== false && (appState.dockSizePreset === 'autoMax' || appState.dockAutoMax === true));
+      const isLand = !!(window.matchMedia && window.matchMedia('(orientation: landscape) and (min-width: 560px)').matches);
+      let titlePx, bpmPx;
+
+      if (isAuto) {
+        appState.dockAutoMax = true;
+        appState.dockSizePreset = 'autoMax';
+        const calc = computeAutoMaxDockSizes();
+        titlePx = calc.titlePx;
+        bpmPx = calc.bpmPx;
+        appState.dockTitleSize = titlePx;
+        appState.dockBpmSize = bpmPx;
+      } else {
+        titlePx = Math.max(14, Math.min(36, Number(appState.dockTitleSize) || 16));
+        const rawBpmPx = Math.max(24, Math.min(68, Number(appState.dockBpmSize) || 28));
+        bpmPx = isLand ? Math.min(48, rawBpmPx) : rawBpmPx;
+        appState.dockTitleSize = titlePx;
+        appState.dockBpmSize = rawBpmPx;
+      }
 
       const titleEl = document.getElementById('liveDockTitle');
       const bpmEl = document.getElementById('liveDockBpm');
@@ -6991,37 +6783,37 @@
 
       if (titleEl) {
         titleEl.style.fontSize = `${titlePx}px`;
-        titleEl.style.lineHeight = '1.32';
+        titleEl.style.lineHeight = titlePx >= 26 ? '1.22' : '1.28';
         titleEl.classList.remove('truncate', 'text-sm');
         titleEl.classList.add('dock-title-clamp-2');
       }
       if (bpmEl) {
         bpmEl.style.fontSize = `${bpmPx}px`;
-        bpmEl.style.lineHeight = '1.02';
+        bpmEl.style.lineHeight = '1.0';
       }
       if (numEl) {
-        const numPx = titlePx >= 26 ? 14 : (titlePx >= 19 ? 13 : 12);
+        const numPx = titlePx >= 26 ? 15 : (titlePx >= 20 ? 13 : 12);
         numEl.style.fontSize = `${numPx}px`;
         numEl.style.lineHeight = '1.2';
       }
       if (subEl) {
-        const subPx = titlePx >= 24 ? 13 : (titlePx >= 18 ? 12 : 11);
+        const subPx = isLand ? 11.5 : (titlePx >= 24 ? 13 : 12);
         subEl.style.fontSize = `${subPx}px`;
-        subEl.style.lineHeight = '1.35';
+        subEl.style.lineHeight = '1.34';
       }
       if (unitEl) {
-        const unitPx = bpmPx >= 48 ? 14 : (bpmPx >= 34 ? 12 : 11);
+        const unitPx = bpmPx >= 46 ? 13 : (bpmPx >= 34 ? 12 : 11);
         unitEl.style.fontSize = `${unitPx}px`;
       }
 
-      const presetKey = appState.dockSizePreset || 'normal';
+      const presetKey = isAuto ? 'autoMax' : (appState.dockSizePreset || 'normal');
       const quickBtn = document.getElementById('liveQuickSizeBtn');
       if (quickBtn) {
         const lbl = DOCK_SIZE_PRESETS[presetKey] ? DOCK_SIZE_PRESETS[presetKey].label : 'カスタム';
         quickBtn.textContent = `🔎 ${lbl}`;
       }
 
-      ['normal', 'large', 'xlarge', 'max'].forEach(k => {
+      ['autoMax', 'normal', 'large', 'xlarge', 'max'].forEach(k => {
         const activeCls = 'py-1.5 rounded-xl bg-cyan-600 text-white border border-cyan-400 shadow-sm';
         const idleCls = 'py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700';
         const eb = document.getElementById(`editDockPreset-${k}`);
@@ -7030,10 +6822,13 @@
         if (sb) sb.className = (k === presetKey) ? activeCls : idleCls;
       });
 
+      const summaryTxt = isAuto
+        ? `自動最大 (曲名${titlePx}px / BPM${bpmPx}px)`
+        : `曲名 ${titlePx}px / BPM ${appState.dockBpmSize}px`;
       const s1 = document.getElementById('editDockSizeSummary');
       const s2 = document.getElementById('settingsDockSizeSummary');
-      if (s1) s1.textContent = `曲名 ${titlePx}px / BPM ${bpmPx}px`;
-      if (s2) s2.textContent = `${titlePx}px / ${bpmPx}px`;
+      if (s1) s1.textContent = summaryTxt;
+      if (s2) s2.textContent = isAuto ? `自動(${titlePx}/${bpmPx}px)` : `${titlePx}px / ${appState.dockBpmSize}px`;
 
       const ts1 = document.getElementById('editDockTitleSlider');
       const ts2 = document.getElementById('setDockTitleSlider');
@@ -7044,6 +6839,12 @@
       if (bs1) bs1.value = bpmPx;
       if (bs2) bs2.value = bpmPx;
     }
+
+    window.addEventListener('resize', () => {
+      if (appState.dockAutoMax || appState.dockSizePreset === 'autoMax') {
+        applyDockSizesUI();
+      }
+    });
 
     function openModal(id) {
       const el = document.getElementById(id);
@@ -7306,7 +7107,7 @@
     <div class="safe-modal-card navy-card w-full max-w-md rounded-3xl flex flex-col overflow-hidden shadow-2xl border-2 border-cyan-500/40">
       <div class="p-3.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
         <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5 truncate">
-          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v7.6)
+          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v7.7)
         </h3>
         <button type="button" onclick="closeModal('privacyLegalModal')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow shrink-0">← 戻る</button>
       </div>
@@ -7321,7 +7122,7 @@
           <div class="font-extrabold text-emerald-300">2. マイク・カメラ権限の利用目的</div>
           <ul class="list-disc pl-4 space-y-1 text-[11px] text-slate-300">
             <li><strong>マイク権限：</strong>ドラムスティックの打音カウントによるリアルタイムBPM計測、および「曲追加」画面でお客様が明示的にボタンを押した際の楽曲認識・BPM波形解析にのみ使用します。バックグラウンドでの録音や無断送信は一切行いません。</li>
-            <li><strong>カメラ／写真権限：</strong>紙のセットリストを撮影してPDF化・文字認識（OCR）するため、および楽曲カルテへ譜面写真や練習動画を添付するためにのみ使用します。</li>
+            <li><strong>写真／ファイル添付権限：</strong>楽曲カルテへ譜面写真・PDFや練習動画を添付・端末内保管するためにのみ使用します。</li>
           </ul>
         </div>
         <div class="navy-card-alt p-3 rounded-2xl space-y-1.5">
@@ -7334,7 +7135,7 @@
           <div class="font-extrabold text-indigo-300">4. 免責事項・製品情報</div>
           <p class="text-[11px] text-slate-300">
             重要な本番前には「☁️ バックアップ」機能よりデータの控えを保存することを推奨いたします。ステージ演奏時の音量および端末の固定・落下防止には十分ご注意ください。<br>
-            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v7.6 (Commercial Release Edition)</span>
+            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v7.7 (Commercial Release Edition)</span>
           </p>
         </div>
       </div>
@@ -8353,22 +8154,23 @@
 
         if (isSimpleLive) {
           return `
-          <div id="liveSongCard-${idx}" onclick="selectLiveSongAndBlink(${idx})" class="live-song-scroll-target navy-card rounded-2xl p-3 flex items-center justify-between cursor-pointer transition-all border-l-4 ${isCurrent ? 'border-l-cyan-400 border-cyan-500/50 bg-slate-850' : 'border-l-transparent'}">
-            <div class="flex-1 min-w-0 pr-2">
-              <div class="flex items-center gap-1.5">
-                <span class="text-xs font-mono font-bold ${isCurrent ? 'text-slate-950 bg-cyan-400' : 'text-cyan-400 bg-cyan-950 border border-cyan-800'} px-1.5 py-0.5 rounded shrink-0">#${String(idx + 1).padStart(2, '0')}</span>
-                ${showCode && song.code ? `<span class="text-[11px] font-mono font-black px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-300 border border-amber-400/50 shrink-0">[${song.code}]</span>` : ''}
-                <span class="text-sm font-bold text-white truncate">${escapeHtmlSafe(song.title)}</span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-medium shrink-0">${song.beat || '4拍'}</span>
+          <div id="liveSongCard-${idx}" onclick="selectLiveSongAndBlink(${idx})" class="live-song-scroll-target navy-card rounded-2xl px-3.5 py-3.5 flex items-center justify-between gap-2.5 cursor-pointer transition-all border-l-4 ${isCurrent ? 'border-l-cyan-400 border-cyan-500/60 bg-slate-850 shadow-lg' : 'border-l-transparent'}">
+            <div class="flex-1 min-w-0 pr-1">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-mono font-black ${isCurrent ? 'text-slate-950 bg-cyan-400' : 'text-cyan-300 bg-cyan-950 border border-cyan-700/80'} px-2 py-0.5 rounded-lg shrink-0">#${String(idx + 1).padStart(2, '0')}</span>
+                ${showCode && song.code ? `<span class="text-xs font-mono font-black px-1.5 py-0.5 rounded-lg bg-amber-500/25 text-amber-300 border border-amber-400/50 shrink-0">[${song.code}]</span>` : ''}
+                <span class="text-[17px] leading-snug font-extrabold text-white truncate">${escapeHtmlSafe(song.title)}</span>
+                <span class="text-[11px] px-1.5 py-0.5 rounded-md bg-slate-800 text-slate-200 font-bold shrink-0">${song.beat || '4拍'}</span>
               </div>
 
-              ${showArtist && song.artist ? `<p class="text-[10px] text-slate-400 mt-0.5 truncate">💿 ${escapeHtmlSafe(song.artist)}${song.album ? ' — ' + escapeHtmlSafe(song.album) : ''}</p>` : ''}
-              ${showMemo && song.memo ? `<p class="text-[11px] text-slate-300 mt-0.5 truncate">📝 ${escapeHtmlSafe(song.memo)}</p>` : ''}
+              ${showArtist && song.artist ? `<p class="text-xs text-slate-400 mt-1 truncate">💿 ${escapeHtmlSafe(song.artist)}${song.album ? ' — ' + escapeHtmlSafe(song.album) : ''}</p>` : ''}
+              ${showMemo && song.memo ? `<p class="text-[13px] text-slate-200 font-semibold mt-1 truncate">📝 ${escapeHtmlSafe(song.memo)}</p>` : ''}
             </div>
 
             <div class="flex items-center flex-shrink-0">
-              <button onclick="event.stopPropagation(); selectLiveSongAndBlink(${idx})" class="px-3 py-1.5 ${isCurrent && isMetronomeRunning ? 'bg-emerald-500 text-slate-950 font-black' : 'bg-cyan-600 hover:bg-cyan-500 text-white font-bold'} rounded-xl text-xs shadow-sm">
-                ${isCurrent && isMetronomeRunning ? '⚡ ' : ''}${song.bpm} BPM
+              <button onclick="event.stopPropagation(); selectLiveSongAndBlink(${idx})" class="min-w-[88px] px-3.5 py-2.5 ${isCurrent && isMetronomeRunning ? 'bg-emerald-500 text-slate-950 font-black ring-2 ring-emerald-200/70' : 'bg-cyan-600 hover:bg-cyan-500 active:scale-95 text-white font-black'} rounded-2xl shadow-md flex flex-col items-center justify-center leading-none transition">
+                <span class="text-xl font-mono font-black tracking-tight">${isCurrent && isMetronomeRunning ? '⚡' : ''}${song.bpm}</span>
+                <span class="text-[9px] font-extrabold tracking-widest opacity-90 mt-0.5">BPM</span>
               </button>
             </div>
           </div>
@@ -8424,6 +8226,9 @@
         if (bNum) bNum.textContent = numStr;
         if (dNum) dNum.textContent = numStr;
       }
+      if (typeof applyDockSizesUI === 'function') {
+        applyDockSizesUI();
+      }
     };
 
     renderA4Sheet = function() {
@@ -8440,7 +8245,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${escapeHtmlSafe(setlistName)}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v7.6 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v7.7 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -9261,8 +9066,8 @@
     async function computeAudioBufferBpm(arrayBuffer) {
       try {
         const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-        const AudioContextCls = window.AudioContext || window.webkitAudioContext;
-        const decodeCtx = audioCtx || new AudioContextCls();
+        const decodeCtx = getOrCreateSingleAudioCtx();
+        if (!decodeCtx) return null;
         const audioBuf = await decodeCtx.decodeAudioData(arrayBuffer.slice(0));
 
         // Analyze up to 22 seconds from the middle/active part of the track
@@ -9535,8 +9340,7 @@
       if (progBar) progBar.style.width = '5%';
 
       // Also capture raw PCM via Web Audio ScriptProcessor/Analyser for direct live BPM calculation even if song is an unknown band original!
-      const AudioContextCls = window.AudioContext || window.webkitAudioContext;
-      const recCtx = audioCtx || new AudioContextCls();
+      const recCtx = getOrCreateSingleAudioCtx();
       if (recCtx.state === 'suspended') await recCtx.resume();
       const micSrc = recCtx.createMediaStreamSource(liveListenStream);
       const pcmChunks = [];
@@ -10089,16 +9893,9 @@
       switchTab(target);
     }
 
-    // 1-Tap Direct Camera Capture from Main Control Panel Row 2
-    async function handleDirectCameraCapture(e) {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      openModal('importModal');
-      const now = new Date();
-      const stamp = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} スキャンセット ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      const nameInp = document.getElementById('importNewSetlistNameInput');
-      if (nameInp) nameInp.value = stamp;
-      await handleOcrPhotoFile(e);
+    // 1-Tap Setlist Paste & Bulk DB Import Shortcut from Main Control Panel Row 2
+    function handleDirectCameraCapture() {
+      openPasteSetlistModal();
     }
 
     // Override executeImport slightly so saving a new setlist from ANY screen switches straight to LIVE/Setlist view to show it!
@@ -10804,6 +10601,7 @@
       isLandscapeTopBarHidden = !!hide;
       document.documentElement.classList.toggle('landscape-topbar-hidden', isLandscapeTopBarHidden);
       syncStageTopOrMenuBtnUI();
+      if (typeof applyDockSizesUI === 'function') applyDockSizesUI();
       resetLandscapeFixedOffsets();
       if (showHintToast && isLandscapeCockpitActive()) {
         const toast = document.getElementById('appToastBanner');
@@ -11103,9 +10901,6 @@
     document.addEventListener('visibilitychange', recoverAudioAndWakeLockOnForeground);
     window.addEventListener('pageshow', recoverAudioAndWakeLockOnForeground);
     document.addEventListener('touchend', () => {
-      if (audioCtx && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
-        audioCtx.resume().catch(() => {});
-      }
       if (appState.keepScreenAwake && (!activeWakeLockSentinel || activeWakeLockSentinel.released)) {
         requestStageWakeLock();
       }
@@ -11126,7 +10921,7 @@
       setTxt('tabBtn5', '🎸 LIVE', '🎸 LIVE');
       setTxt('tabBtn4', '✏️ セトリ編集', '✏️ Edit List');
       setTxt('mainBtnPractice', '🥁 カウント練習', '🥁 Practice');
-      setTxt('quickBtnCamera', '📸 カメラ取込', '📸 Scan');
+      setTxt('quickBtnCamera', '📋 セトリ貼付', '📋 Paste List');
       setTxt('quickBtnSongFinder', '🎵 曲出し', '🎵 Matcher');
       setTxt('tabBtn6', '➕ 曲追加', '➕ Add Song');
       setTxt('quickBtnVault', '🗂️ 曲DB', '🗂️ Song DB');
@@ -11155,7 +10950,7 @@
       const isLandscape = isLandscapeCockpitActive();
 
       const report = [
-        '【Stick Count Pro v7.6 モニター動作確認レポート】',
+        '【Stick Count Pro v7.7 モニター動作確認レポート】',
         `・日時: ${new Date().toLocaleString('ja-JP')}`,
         `・端末画面: ${window.innerWidth}x${window.innerHeight} (${isLandscape ? '横向き2画面モード' : '縦向きモード'})`,
         `・起動形態: ${isStandalone ? 'ホーム画面アプリ(PWA)' : 'ブラウザ起動'}`,
@@ -11170,7 +10965,7 @@
 
       if (navigator.share) {
         try {
-          await navigator.share({ title: 'Stick Count Pro v7.6 モニターレポート', text: report });
+          await navigator.share({ title: 'Stick Count Pro v7.7 モニターレポート', text: report });
           showFloatingToast('📤 モニターレポート共有シートを開きました');
           return;
         } catch (err) {
@@ -11704,8 +11499,7 @@
            (No navigator.audioSession lock, No WaveShaper/Compressor graph bloat,
             Debounced slider save, 1-shot non-blocking iOS silent unlock)
        ========================================================================== */
-    const _IOS_UNLOCK_WAV_B64 = 'data:audio/wav;base64,UklGRpYDAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YXIDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
-    let _iosSilentTried = false;
+    let _iosPwaAudioUnlocked = false;
     let _pcmClickCache = {};
     let _pcmCacheSampleRate = 0;
     let _audioSaveDebounceId = null;
@@ -11732,29 +11526,42 @@
       }, 180);
     }
 
-    // Strictly 1-shot, asynchronous, non-blocking iOS silent-switch media channel primer
-    document.addEventListener('touchend', function _unlockIosOnce() {
-      if (_iosSilentTried) return;
-      _iosSilentTried = true;
-      setTimeout(() => {
-        try {
-          const a = new Audio(_IOS_UNLOCK_WAV_B64);
-          a.setAttribute('playsinline', '');
-          a.volume = 0.01;
-          const p = a.play();
-          if (p && typeof p.catch === 'function') p.catch(() => {});
-        } catch (_) {}
-      }, 0);
-    }, { once: true, passive: true });
+    // v7.7 iOS Home Screen App (PWA) 1-Shot Single AudioContext Unlock:
+    // Plays a 1-sample silent AudioBuffer ONCE on the very first touchend/click and immediately removes listeners!
+    function unlockSingleAudioCtxOnce() {
+      if (_iosPwaAudioUnlocked) return;
+      _iosPwaAudioUnlocked = true;
+      document.removeEventListener('touchend', unlockSingleAudioCtxOnce, true);
+      document.removeEventListener('click', unlockSingleAudioCtxOnce, true);
+
+      try {
+        const ctx = getOrCreateSingleAudioCtx();
+        if (!ctx) return;
+        if (ctx.state !== 'running') {
+          ctx.resume().catch(() => {});
+        }
+        const silentBuf = ctx.createBuffer(1, 1, ctx.sampleRate || 44100);
+        const src = ctx.createBufferSource();
+        src.buffer = silentBuf;
+        src.connect(ctx.destination);
+        src.onended = () => {
+          try { src.disconnect(); } catch (_) {}
+        };
+        src.start(0);
+        if (typeof warmActiveClickBuffers === 'function') {
+          warmActiveClickBuffers();
+        }
+      } catch (_) {}
+    }
+    document.addEventListener('touchend', unlockSingleAudioCtxOnce, { capture: true, passive: true });
+    document.addEventListener('click', unlockSingleAudioCtxOnce, { capture: true, passive: true });
 
     initAudioOnInteraction = function() {
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) audioCtx = new Ctx();
+      const ctx = getOrCreateSingleAudioCtx();
+      if (ctx && ctx.state !== 'running') {
+        ctx.resume().catch(() => {});
       }
-      if (audioCtx && audioCtx.state !== 'running') {
-        audioCtx.resume().catch(() => {});
-      }
+      return ctx;
     };
 
     function buildPrebakedClickBuffer(soundType, isAccent, boostOn) {
@@ -12582,7 +12389,7 @@
       const passCnt = recent.filter(x => x.pass).length;
       const avgJit = Math.round(recent.reduce((s, x) => s + (x.jit || 0), 0) / recent.length);
       const lines = [
-        `【Stick Count Pro v7.6 カウント成長カルテ】`,
+        `【Stick Count Pro v7.7 カウント成長カルテ】`,
         `・累計カウント記録: ${logs.length}回`,
         `・直近${recent.length}回の合格率: ${Math.round((passCnt / recent.length) * 100)}% ／ 平均ブレ幅: ${avgJit}ms`,
         `・現在の設定: ${appState.fifthPredMode === 'trend' ? '②加速度予測' : '①後半重視'} ＋ ${appState.sixthAfterMode === 'keep' ? '実測BPM維持' : '目標BPM合流'}`,
