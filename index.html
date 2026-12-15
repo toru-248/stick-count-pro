@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Stick Count Pro v7.9</title>
+  <title>Stick Count Pro v8.0</title>
   <meta id="appThemeColorMeta" name="theme-color" content="#060b16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1288,7 +1288,7 @@
           <div id="headerTitleBlock">
             <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5 flex-wrap">
               <span class="header-app-name-text">Stick Count Pro</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v7.9</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v8.0</span>
               <button type="button" id="headerStudioNameBadge" onclick="openMyStudioSetupModal(true)" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/45 font-extrabold transition active:scale-95" title="マイスタジオ登録・好きな曲やアルバムの一括追加">✨ マイスタジオ登録</button>
             </h1>
             <p id="headerSubTagline" class="header-app-sub-text text-[11px] text-slate-400 font-medium">Precision Drum Tempo &amp; Live System</p>
@@ -1322,7 +1322,7 @@
           <button type="button" id="tabBtn5" onclick="switchTab(5)" class="py-2 px-1 text-xs font-extrabold rounded-xl transition text-white bg-cyan-600 border border-cyan-400/60 shadow-md whitespace-nowrap">🎸 LIVE</button>
           <button type="button" id="tabBtn9" onclick="switchTab(9)" class="py-2 px-1 text-xs font-extrabold rounded-xl transition text-slate-300 bg-slate-900/75 hover:text-white border border-slate-800 whitespace-nowrap">⏱️ メトロ</button>
           <button type="button" id="tabBtn4" onclick="switchTab(4)" class="py-2 px-1 text-xs font-extrabold rounded-xl transition text-slate-300 bg-slate-900/75 hover:text-white border border-slate-800 whitespace-nowrap">✏️ 編集</button>
-          <button type="button" id="mainBtnPractice" onclick="openPracticeGroup()" class="py-2 px-1 text-xs font-extrabold rounded-xl transition text-slate-300 bg-slate-900/75 hover:text-white border border-slate-800 whitespace-nowrap">🥁 練習</button>
+          <button type="button" id="mainBtnPractice" onclick="openPracticeGroup()" class="py-2 px-1 text-xs font-extrabold rounded-xl transition text-slate-300 bg-slate-900/75 hover:text-white border border-slate-800 whitespace-nowrap">🎮 ゲーム</button>
         </div>
         <!-- Row 2: 4 One-Tap Direct Tools (カメラ取込 / 曲出し / 曲追加 / 曲DB) -->
         <div id="mainNavRow2" class="grid grid-cols-4 gap-1">
@@ -1334,11 +1334,11 @@
       </nav>
     </div>
 
-    <!-- Practice Sub-Mode Bar (Visible ONLY inside カウント練習 / 曲出し modes: Tabs 1, 7, 2, 3, 8) -->
+    <!-- Practice & Game Sub-Mode Bar (Visible inside ゲーム・練習 modes: Tabs 7, 1, 2, 3, 8) -->
     <div id="practiceSubBar" class="hidden mt-1.5 p-1 rounded-xl navy-card-alt border border-cyan-500/30 grid grid-cols-5 gap-1">
-      <button type="button" id="tabBtn1" onclick="switchTab(1)" class="py-1.5 px-0.5 text-[10px] font-extrabold rounded-lg transition text-white bg-cyan-600 border border-cyan-400/50 whitespace-nowrap">🎯 通常</button>
-      <button type="button" id="tabBtn7" onclick="switchTab(7)" class="py-1.5 px-0.5 text-[10px] font-extrabold rounded-lg transition text-slate-300 bg-slate-900/80 border border-slate-800 whitespace-nowrap">🥁 特訓</button>
-      <button type="button" id="tabBtn2" onclick="switchTab(2)" class="py-1.5 px-0.5 text-[10px] font-extrabold rounded-lg transition text-slate-300 bg-slate-900/80 border border-slate-800 whitespace-nowrap">🔥 集中</button>
+      <button type="button" id="tabBtn7" onclick="switchTab(7)" class="py-1.5 px-0.5 text-[10px] font-extrabold rounded-lg transition text-white bg-emerald-600 border border-emerald-400/60 whitespace-nowrap">🎯 ピタリ</button>
+      <button type="button" id="tabBtn1" onclick="switchTab(1)" class="py-1.5 px-0.5 text-[10px] font-extrabold rounded-lg transition text-slate-300 bg-slate-900/80 border border-slate-800 whitespace-nowrap">🥁 通常</button>
+      <button type="button" id="tabBtn2" onclick="switchTab(2)" class="py-1.5 px-0.5 text-[10px] font-extrabold rounded-lg transition text-slate-300 bg-slate-900/80 border border-slate-800 whitespace-nowrap">🔥 コンボ</button>
       <button type="button" id="tabBtn3" onclick="switchTab(3)" class="py-1.5 px-0.5 text-[10px] font-extrabold rounded-lg transition text-slate-300 bg-slate-900/80 border border-slate-800 whitespace-nowrap">🎲 テスト</button>
       <button type="button" id="tabBtn8" onclick="switchTab(8)" class="py-1.5 px-0.5 text-[10px] font-extrabold rounded-lg transition text-fuchsia-200 bg-fuchsia-950/50 border border-fuchsia-500/40 whitespace-nowrap">🎵 曲出し</button>
     </div>
@@ -1577,10 +1577,22 @@
     <!-- ================= TAB 7: COUNT SPECIAL TRAINING (PING-PONG & HIGH/LOW BUZZER) ================= -->
     <section id="tab7Content" class="hidden space-y-2 mb-2.5">
       <div class="navy-card rounded-2xl p-3 space-y-2.5 border border-emerald-500/35">
-        <!-- Song & Sound Test Row -->
+        <!-- v8.0 Instant 3-Second Tempo Game Welcome Banner -->
+        <div id="gameWelcomeChallengeBox" class="bg-gradient-to-r from-emerald-950/80 via-slate-900 to-cyan-950/80 border border-emerald-400/45 rounded-xl px-2.5 py-2 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div id="gameWelcomeTitle" class="text-[11px] font-black text-emerald-300 leading-tight">🎮 体内時計ピタリ当てゲーム！</div>
+            <p id="gameWelcomeDesc" class="text-[10px] text-slate-200 leading-snug mt-0.5">下のパッド（またはスティック／🎸ギター叩き）で目標BPMを<strong>「1・2・3・4！」</strong>と4回刻んでみよう！</p>
+          </div>
+          <div id="gameComboPill" class="px-2 py-1 rounded-xl bg-slate-950/90 border border-amber-400/50 text-center shrink-0">
+            <span class="text-[8.5px] font-extrabold text-amber-200 block leading-none" id="gameComboTopLbl">COMBO</span>
+            <span id="gameComboNum" class="text-sm font-mono font-black text-amber-300 leading-tight">0</span>
+          </div>
+        </div>
+
+        <!-- Song & Quick Preset Row -->
         <div class="flex items-center justify-between gap-1.5">
           <div class="flex items-center gap-1.5 min-w-0 flex-1">
-            <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-extrabold shrink-0">🥁 特訓</span>
+            <span id="tokkunBadgeLabel" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-extrabold shrink-0">🎯 ピタリ</span>
             <span id="tokkunSongName" class="text-xs font-extrabold text-white truncate">Standard 120 Groove</span>
           </div>
           <div class="flex items-center gap-1 shrink-0">
@@ -1653,6 +1665,17 @@
           <div class="text-[10px] text-slate-400 text-center font-bold leading-none pt-0.5">
             💡 タップで試聴 ／ <span class="text-cyan-300">上から押し続けると音切替（各5種・自動保存）</span>
           </div>
+        </div>
+
+        <!-- v8.0 Natural "Try With Your Favorite Songs!" Bridge CTA (Lights up after playing!) -->
+        <div id="gameToStudioBridgeCard" class="pt-2 border-t border-slate-800/90 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div id="gameBridgeHeadline" class="text-[10.5px] font-extrabold text-amber-300 truncate">✨ 次はあなたの好きな曲のテンポで遊ぼう！</div>
+            <div id="gameBridgeSub" class="text-[9.5px] text-slate-400 truncate">よく聴く曲やアルバムを一括登録してピタリ判定できます</div>
+          </div>
+          <button type="button" id="gameOpenStudioBtn" onclick="openMyStudioSetupModal(true)" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-[10.5px] whitespace-nowrap shrink-0 shadow-md active:scale-95 transition">
+            🎵 好きな曲を登録
+          </button>
         </div>
       </div>
     </section>
@@ -1785,13 +1808,20 @@
           <p id="padResultDiff" class="text-xs font-bold text-emerald-400 leading-snug">+0.2 BPM 誤差</p>
         </div>
       </div>
-      <!-- Quick Stick Mic Bar (Direct access & live sensitivity meter) -->
+      <!-- Quick Dual-Instrument Mic Bar: Stick Click & Guitar Body/Mute Tap (v8.0) -->
       <div class="navy-card rounded-xl px-3 py-2 space-y-1.5">
-        <div class="flex items-center justify-between gap-2 text-xs">
-          <span class="font-bold text-slate-300 truncate">🎤 スティック打音マイク検知 <span id="quickMicHint" class="text-[10px] text-slate-400 font-normal">(ズレ音なし)</span></span>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" id="quickMicCalibBtn" onclick="autoCalibrateMic()" class="px-2 py-1 rounded-lg bg-purple-600/30 border border-purple-500/40 text-purple-200 font-bold text-[10px] transition">4打自動調整</button>
-            <button id="quickMicToggleBtn" onclick="toggleMicDetection()" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-800 text-slate-400 border border-slate-700">● OFF</button>
+        <div class="flex items-center justify-between gap-1.5 text-xs">
+          <div class="flex items-center gap-1 min-w-0">
+            <span id="quickMicTitleLabel" class="font-extrabold text-slate-200 shrink-0">🎤 打音検知</span>
+            <div class="inline-flex bg-slate-950/90 p-0.5 rounded-lg border border-slate-700/90 text-[10px] font-extrabold shrink-0">
+              <button type="button" id="quickMicModeStickBtn" onclick="setMicDetectInstrument('stick')" class="px-1.5 py-0.5 rounded-md bg-cyan-600 text-white shadow-sm transition whitespace-nowrap">🥢 スティック</button>
+              <button type="button" id="quickMicModeGuitarBtn" onclick="setMicDetectInstrument('guitar')" class="px-1.5 py-0.5 rounded-md text-slate-400 hover:text-white transition whitespace-nowrap">🎸 ギター叩き</button>
+            </div>
+            <span id="quickMicHint" class="text-[9.5px] text-slate-400 font-normal truncate hidden sm:inline">(ズレ音なし)</span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" id="quickMicCalibBtn" onclick="autoCalibrateMic()" class="px-2 py-1 rounded-lg bg-purple-600/30 border border-purple-500/40 text-purple-200 font-bold text-[10px] transition whitespace-nowrap">4打調整</button>
+            <button type="button" id="quickMicToggleBtn" onclick="toggleMicDetection()" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-800 text-slate-400 border border-slate-700 whitespace-nowrap">● OFF</button>
           </div>
         </div>
         <div id="quickMicMeterRow" class="hidden flex items-center gap-2">
@@ -2606,6 +2636,32 @@
           </button>
         </div>
 
+        <!-- Card 00B: Startup Mode Switcher (v8.0 Game-First or Favorite Mode Launch) -->
+        <div class="navy-card-alt p-3.5 rounded-2xl space-y-2.5 border-2 border-emerald-500/45 bg-gradient-to-b from-emerald-950/25 to-slate-900/90">
+          <div class="flex items-center justify-between gap-2">
+            <label id="setStartupModeHeading" class="font-extrabold text-emerald-300 flex items-center gap-1.5">🚀 アプリ起動時の初期画面（スタートモード）</label>
+            <span id="setStartupModeActivePill" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 shrink-0">🎮 ゲーム</span>
+          </div>
+          <p id="setStartupModeDesc" class="text-[10px] text-slate-300 leading-snug">最初はゲームで楽しく感覚を磨き、本格的にバンドや練習で使う時は「LIVE」や「メトロノーム」など好きな画面から直接スタートできます。</p>
+          <div class="grid grid-cols-2 gap-1.5 text-[11px] font-extrabold">
+            <button type="button" id="startupModeBtn-game" onclick="setAppStartupMode('game')" class="py-2.5 px-2 rounded-xl bg-emerald-600 text-white border border-emerald-400 shadow-md text-left flex items-center gap-1.5 transition">
+              <span>🎮</span><span id="startupModeLbl-game" class="truncate">ピタリゲーム (初期値)</span>
+            </button>
+            <button type="button" id="startupModeBtn-live" onclick="setAppStartupMode('live')" class="py-2.5 px-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:text-white text-left flex items-center gap-1.5 transition">
+              <span>🎸</span><span id="startupModeLbl-live" class="truncate">LIVEステージ</span>
+            </button>
+            <button type="button" id="startupModeBtn-metro" onclick="setAppStartupMode('metro')" class="py-2.5 px-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:text-white text-left flex items-center gap-1.5 transition">
+              <span>⏱️</span><span id="startupModeLbl-metro" class="truncate">プロ・メトロノーム</span>
+            </button>
+            <button type="button" id="startupModeBtn-practice" onclick="setAppStartupMode('practice')" class="py-2.5 px-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:text-white text-left flex items-center gap-1.5 transition">
+              <span>🥁</span><span id="startupModeLbl-practice" class="truncate">通常カウント (5打目移行)</span>
+            </button>
+            <button type="button" id="startupModeBtn-last" onclick="setAppStartupMode('last')" class="col-span-2 py-2 px-2.5 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:text-white text-center flex items-center justify-center gap-1.5 transition">
+              <span>🔄</span><span id="startupModeLbl-last" class="truncate">前回閉じた画面を記憶して開く</span>
+            </button>
+          </div>
+        </div>
+
         <!-- Card 0: 5-Color Overall App Theme Selector (v7.1) -->
         <div class="navy-card-alt p-3.5 rounded-2xl space-y-2.5 border border-cyan-500/35">
           <div class="flex items-center justify-between gap-2">
@@ -2831,23 +2887,33 @@
           </div>
         </div>
 
-        <!-- Card 4: Microphone Stick Detection Settings -->
-        <div class="navy-card-alt p-3 rounded-2xl space-y-2.5">
+        <!-- Card 4: Dual-Instrument Microphone Detection Settings (v8.0 Stick + Guitar Tap) -->
+        <div class="navy-card-alt p-3 rounded-2xl space-y-2.5 border border-cyan-500/30">
           <div class="flex items-center justify-between">
-            <span class="font-bold text-slate-200 flex items-center gap-1">🎤 スティック打音マイク検知</span>
+            <span id="settingsMicCardTitle" class="font-extrabold text-cyan-300 flex items-center gap-1">🎤 楽器別・打音マイク検知（スティック／ギター）</span>
             <div class="flex items-center gap-1.5">
               <button type="button" id="settingsMicCalibBtn" onclick="autoCalibrateMic()" class="px-2 py-0.5 bg-purple-600 hover:bg-purple-500 text-white rounded text-[10px] font-bold shadow-sm transition">4打自動調整</button>
-              <button id="micToggleBtn" onclick="toggleMicDetection()" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-800 text-slate-400 border border-slate-700">● OFF</button>
+              <button type="button" id="micToggleBtn" onclick="toggleMicDetection()" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-800 text-slate-400 border border-slate-700">● OFF</button>
             </div>
           </div>
 
-          <!-- Sub-Card: Wood Sound Filter -->
-          <div class="p-2 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between">
-            <div>
-              <div class="font-bold text-slate-300 text-[11px]">🥢 スティック木音増幅フィルター</div>
-              <p class="text-[9px] text-slate-400">950Hz以下低音遮断 ＋ 2.9kHz木音アタック増幅</p>
+          <!-- Instrument Filter Selector: Stick vs Guitar Body/Mute Tap -->
+          <div class="grid grid-cols-2 gap-1.5 text-[11px] font-extrabold">
+            <button type="button" id="setMicModeStickBtn" onclick="setMicDetectInstrument('stick')" class="py-2 px-2 rounded-xl bg-cyan-600 text-white border border-cyan-400 shadow-sm flex items-center justify-center gap-1 transition">
+              <span>🥢</span><span id="setMicModeStickLbl">スティック木音</span>
+            </button>
+            <button type="button" id="setMicModeGuitarBtn" onclick="setMicDetectInstrument('guitar')" class="py-2 px-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:text-white flex items-center justify-center gap-1 transition">
+              <span>🎸</span><span id="setMicModeGuitarLbl">ギター叩き / 手拍子</span>
+            </button>
+          </div>
+
+          <!-- Active Acoustic Filter Description Sub-Card -->
+          <div class="p-2 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div id="settingsMicFilterTitle" class="font-bold text-slate-200 text-[11px] truncate">🥢 スティック木音増幅フィルター</div>
+              <p id="settingsMicFilterDesc" class="text-[9.5px] text-slate-400 leading-snug">880Hz以下低音遮断 ＋ 2.85kHz硬質木音アタック増幅</p>
             </div>
-            <span class="px-1.5 py-0.5 bg-emerald-500/20 text-emerald-400 text-[9px] font-bold rounded border border-emerald-500/30">● ON (高感度)</span>
+            <span id="settingsMicFilterBadge" class="px-1.5 py-0.5 bg-emerald-500/20 text-emerald-400 text-[9px] font-bold rounded border border-emerald-500/30 shrink-0">● 高精度DSP</span>
           </div>
 
           <!-- Live Meter Bar & Threshold Slider -->
@@ -2918,7 +2984,7 @@
         <div class="navy-card-alt p-3 rounded-2xl space-y-2.5 border border-indigo-500/35">
           <div class="flex items-center justify-between">
             <span class="font-extrabold text-indigo-300">🧪 モニター検証・診断＆データ初期化</span>
-            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v7.9 製品版</span>
+            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v8.0 製品版</span>
           </div>
           <p class="text-[10px] text-slate-300 leading-relaxed">
             モニターの方からの動作確認レポート作成や、テスト・出荷用の初期データ切替が行えます。
@@ -6334,7 +6400,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v7.9.html';
+      const fileName = customFilename || 'StickCountPro_v8.0.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -7419,7 +7485,7 @@
     <div class="safe-modal-card navy-card w-full max-w-md rounded-3xl flex flex-col overflow-hidden shadow-2xl border-2 border-cyan-500/40">
       <div class="p-3.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
         <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5 truncate">
-          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v7.9)
+          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v8.0)
         </h3>
         <button type="button" onclick="closeModal('privacyLegalModal')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow shrink-0">← 戻る</button>
       </div>
@@ -7447,7 +7513,7 @@
           <div class="font-extrabold text-indigo-300">4. 免責事項・製品情報</div>
           <p class="text-[11px] text-slate-300">
             重要な本番前には「☁️ バックアップ」機能よりデータの控えを保存することを推奨いたします。ステージ演奏時の音量および端末の固定・落下防止には十分ご注意ください。<br>
-            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v7.9 (Commercial Release Edition)</span>
+            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v8.0 (Commercial Release Edition)</span>
           </p>
         </div>
       </div>
@@ -8553,7 +8619,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${escapeHtmlSafe(setlistName)}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v7.9 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v8.0 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -11258,7 +11324,7 @@
       const isLandscape = isLandscapeCockpitActive();
 
       const report = [
-        '【Stick Count Pro v7.9 モニター動作確認レポート】',
+        '【Stick Count Pro v8.0 モニター動作確認レポート】',
         `・日時: ${new Date().toLocaleString('ja-JP')}`,
         `・端末画面: ${window.innerWidth}x${window.innerHeight} (${isLandscape ? '横向き2画面モード' : '縦向きモード'})`,
         `・起動形態: ${isStandalone ? 'ホーム画面アプリ(PWA)' : 'ブラウザ起動'}`,
@@ -11273,7 +11339,7 @@
 
       if (navigator.share) {
         try {
-          await navigator.share({ title: 'Stick Count Pro v7.9 モニターレポート', text: report });
+          await navigator.share({ title: 'Stick Count Pro v8.0 モニターレポート', text: report });
           showFloatingToast('📤 モニターレポート共有シートを開きました');
           return;
         } catch (err) {
@@ -12689,7 +12755,7 @@
       const passCnt = recent.filter(x => x.pass).length;
       const avgJit = Math.round(recent.reduce((s, x) => s + (x.jit || 0), 0) / recent.length);
       const lines = [
-        `【Stick Count Pro v7.9 カウント成長カルテ】`,
+        `【Stick Count Pro v8.0 カウント成長カルテ】`,
         `・累計カウント記録: ${logs.length}回`,
         `・直近${recent.length}回の合格率: ${Math.round((passCnt / recent.length) * 100)}% ／ 平均ブレ幅: ${avgJit}ms`,
         `・現在の設定: ${appState.fifthPredMode === 'trend' ? '②加速度予測' : '①後半重視'} ＋ ${appState.sixthAfterMode === 'keep' ? '実測BPM維持' : '目標BPM合流'}`,
@@ -14932,6 +14998,755 @@
         const curTab = [1, 2, 3, 4, 5, 6, 7, 8, 9].includes(appState.activeTab) ? appState.activeTab : 5;
         switchTab(curTab);
       }
+    });
+
+
+    /* ==========================================================================
+       27. v8.0 GAME-FIRST EXPERIENCE, STARTUP MODE SWITCHER &
+           DUAL INSTRUMENT MIC ENGINE (🥢 STICK CLICK + 🎸 GUITAR BODY/MUTE TAP)
+           - Preserves Single AudioContext, Landscape 2-Screen Cockpit & All v7.9 Features
+       ========================================================================== */
+    const STARTUP_MODES_V80 = {
+      game:     { tab: 7, jaShort: '🎮 ゲーム',   enShort: '🎮 Game',     jaFull: 'ピタリゲーム (初期値)',      enFull: 'Tempo Game (Default)' },
+      live:     { tab: 5, jaShort: '🎸 LIVE',     enShort: '🎸 LIVE',     jaFull: 'LIVEステージ',               enFull: 'LIVE Stage' },
+      metro:    { tab: 9, jaShort: '⏱️ メトロ',   enShort: '⏱️ Metro',    jaFull: 'プロ・メトロノーム',         enFull: 'Pro Metronome' },
+      practice: { tab: 1, jaShort: '🥁 通常練習', enShort: '🥁 Practice', jaFull: '通常カウント (5打目移行)',   enFull: 'Normal Count (5th Click)' },
+      last:     { tab: 0, jaShort: '🔄 前回記憶', enShort: '🔄 Last Tab', jaFull: '前回閉じた画面を記憶して開く', enFull: 'Resume Last Active Screen' }
+    };
+
+    const MIC_INSTRUMENT_PROFILES_V80 = {
+      stick: {
+        hpFreq: 880,
+        hpQ: 0.72,
+        peak1Freq: 2850,
+        peak1Q: 0.95,
+        peak1Gain: 12.0,
+        peak2Freq: 1800,
+        peak2Q: 1.0,
+        peak2Gain: 0.0,
+        minIntervalMs: 215,
+        defaultThresh: 15,
+        jaName: '🥢 スティック木音',
+        enName: '🥢 Drumstick Click',
+        jaFilterTitle: '🥢 スティック木音増幅フィルター',
+        enFilterTitle: '🥢 Stick Wood-Click Filter',
+        jaFilterDesc: '880Hz以下低音遮断 ＋ 2.85kHz硬質木音アタック増幅',
+        enFilterDesc: '880Hz High-Pass + 2.85kHz Wood Transient Boost'
+      },
+      guitar: {
+        hpFreq: 115,
+        hpQ: 0.70,
+        peak1Freq: 250,
+        peak1Q: 0.90,
+        peak1Gain: 8.5,
+        peak2Freq: 1650,
+        peak2Q: 0.85,
+        peak2Gain: 9.5,
+        minIntervalMs: 235,
+        defaultThresh: 16,
+        jaName: '🎸 ギター叩き / 手拍子',
+        enName: '🎸 Guitar Body / Mute Tap',
+        jaFilterTitle: '🎸 ギター胴鳴り＆ミュート打音フィルター',
+        enFilterTitle: '🎸 Guitar Body Thump & String-Slap Filter',
+        jaFilterDesc: '250Hzボディ箱鳴り ＋ 1.65kHz弦チャッ音・手拍子を同時増幅（余韻誤検知ガード付）',
+        enFilterDesc: '250Hz Body Thump + 1.65kHz String Mute/Clap Boost'
+      }
+    };
+
+    // Initialize persisted v8.0 preferences cleanly
+    if (!STARTUP_MODES_V80[appState.startupMode]) {
+      appState.startupMode = 'game';
+    }
+    if (!MIC_INSTRUMENT_PROFILES_V80[appState.micInstrument]) {
+      appState.micInstrument = 'stick';
+    }
+    if (typeof appState.micStickThreshold !== 'number') {
+      appState.micStickThreshold = appState.micThreshold || 15;
+    }
+    if (typeof appState.micGuitarThreshold !== 'number') {
+      appState.micGuitarThreshold = 16;
+    }
+
+    let gameComboStreak = 0;
+    let gameBestComboSession = 0;
+    let gameTotalPlaysSession = 0;
+
+    // --- 27A. Startup Mode Switcher (Settings Modal + Boot Routing) ---
+    function syncStartupModeUI() {
+      const mode = STARTUP_MODES_V80[appState.startupMode] ? appState.startupMode : 'game';
+      const isEn = (appState.language === 'en');
+      const info = STARTUP_MODES_V80[mode];
+
+      const pill = document.getElementById('setStartupModeActivePill');
+      if (pill && info) {
+        pill.textContent = isEn ? info.enShort : info.jaShort;
+      }
+
+      Object.keys(STARTUP_MODES_V80).forEach(k => {
+        const btn = document.getElementById(`startupModeBtn-${k}`);
+        const lbl = document.getElementById(`startupModeLbl-${k}`);
+        if (lbl) {
+          lbl.textContent = isEn ? STARTUP_MODES_V80[k].enFull : STARTUP_MODES_V80[k].jaFull;
+        }
+        if (!btn) return;
+        const isLastWide = (k === 'last');
+        const spanCls = isLastWide ? 'col-span-2 justify-center text-center ' : 'text-left ';
+        const padCls = isLastWide ? 'py-2 px-2.5' : 'py-2.5 px-2';
+        if (k === mode) {
+          btn.className = `${spanCls}${padCls} rounded-xl bg-emerald-600 text-white border border-emerald-400 shadow-md flex items-center gap-1.5 transition`;
+        } else {
+          btn.className = `${spanCls}${padCls} rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:text-white flex items-center gap-1.5 transition`;
+        }
+      });
+    }
+
+    function setAppStartupMode(modeKey, showToast = true) {
+      const valid = STARTUP_MODES_V80[modeKey] ? modeKey : 'game';
+      appState.startupMode = valid;
+      syncStartupModeUI();
+      saveState();
+      if (showToast) {
+        const isEn = (appState.language === 'en');
+        const info = STARTUP_MODES_V80[valid];
+        showFloatingToast(
+          isEn
+            ? `🚀 Startup screen set to: ${info.enShort}`
+            : `🚀 次回からの起動画面を「${info.jaShort}」に設定しました！`
+        );
+      }
+    }
+
+    function resolveInitialBootTabV80() {
+      const mode = STARTUP_MODES_V80[appState.startupMode] ? appState.startupMode : 'game';
+      if (mode === 'last') {
+        const savedTab = Number(appState.activeTab);
+        return [1, 2, 3, 4, 5, 6, 7, 8, 9].includes(savedTab) ? savedTab : 7;
+      }
+      return STARTUP_MODES_V80[mode].tab || 7;
+    }
+
+    // Make `[🎮 ゲーム]` button default to Tab 7 (`🎯 ピタリ`) first unless user chose another sub-tab in this session
+    openPracticeGroup = function() {
+      const practiceTabs = [7, 1, 2, 3, 8];
+      const target = practiceTabs.includes(appState.lastPracticeTab) ? appState.lastPracticeTab : 7;
+      switchTab(target);
+    };
+
+    // Stop auto-forcing My Studio Setup popup on first visit so new users jump straight into the 3-second Tempo Game!
+    checkInAppBrowserAndBootOnboarding = function() {
+      const ua = navigator.userAgent || '';
+      const isLineOrSns = /\bLine\/|Instagram|FBAN|FBAV/i.test(ua);
+      if (isLineOrSns) {
+        const guard = document.getElementById('inAppBrowserGuard');
+        const link = document.getElementById('forceExtBrowserLink');
+        if (link) {
+          link.href = window.location.origin + window.location.pathname + '?openExternalBrowser=1';
+        }
+        if (guard) guard.classList.remove('hidden');
+      }
+      syncDrummerStudioBadgeUI();
+      syncGameBridgeBannerUI();
+    };
+
+    // --- 27B. Dual-Instrument Acoustic Mic Filter (🥢 Stick / 🎸 Guitar Body & Mute Tap) ---
+    function applyLiveMicFilterNodes() {
+      const prof = MIC_INSTRUMENT_PROFILES_V80[appState.micInstrument] || MIC_INSTRUMENT_PROFILES_V80.stick;
+      if (_micGraphNodes && audioCtx) {
+        const t = audioCtx.currentTime;
+        if (_micGraphNodes.hp) {
+          _micGraphNodes.hp.frequency.setTargetAtTime(prof.hpFreq, t, 0.015);
+          _micGraphNodes.hp.Q.setTargetAtTime(prof.hpQ, t, 0.015);
+        }
+        if (_micGraphNodes.woodPeak) {
+          _micGraphNodes.woodPeak.frequency.setTargetAtTime(prof.peak1Freq, t, 0.015);
+          _micGraphNodes.woodPeak.Q.setTargetAtTime(prof.peak1Q, t, 0.015);
+          _micGraphNodes.woodPeak.gain.setTargetAtTime(prof.peak1Gain, t, 0.015);
+        }
+        if (_micGraphNodes.guitarMidPeak) {
+          _micGraphNodes.guitarMidPeak.frequency.setTargetAtTime(prof.peak2Freq, t, 0.015);
+          _micGraphNodes.guitarMidPeak.Q.setTargetAtTime(prof.peak2Q, t, 0.015);
+          _micGraphNodes.guitarMidPeak.gain.setTargetAtTime(prof.peak2Gain, t, 0.015);
+        }
+      }
+    }
+
+    function syncMicInstrumentUI() {
+      const inst = MIC_INSTRUMENT_PROFILES_V80[appState.micInstrument] ? appState.micInstrument : 'stick';
+      const prof = MIC_INSTRUMENT_PROFILES_V80[inst];
+      const isEn = (appState.language === 'en');
+      const isGuitar = (inst === 'guitar');
+
+      // Quick Mic Bar pills
+      const qStick = document.getElementById('quickMicModeStickBtn');
+      const qGuitar = document.getElementById('quickMicModeGuitarBtn');
+      if (qStick) {
+        qStick.className = !isGuitar
+          ? 'px-1.5 py-0.5 rounded-md bg-cyan-600 text-white shadow-sm transition whitespace-nowrap'
+          : 'px-1.5 py-0.5 rounded-md text-slate-400 hover:text-white transition whitespace-nowrap';
+        qStick.textContent = isEn ? '🥢 Stick' : '🥢 スティック';
+      }
+      if (qGuitar) {
+        qGuitar.className = isGuitar
+          ? 'px-1.5 py-0.5 rounded-md bg-amber-500 text-slate-950 font-black shadow-sm transition whitespace-nowrap'
+          : 'px-1.5 py-0.5 rounded-md text-slate-400 hover:text-white transition whitespace-nowrap';
+        qGuitar.textContent = isEn ? '🎸 Guitar' : '🎸 ギター叩き';
+      }
+
+      // Settings Modal buttons & filter description
+      const sStick = document.getElementById('setMicModeStickBtn');
+      const sGuitar = document.getElementById('setMicModeGuitarBtn');
+      const sStickLbl = document.getElementById('setMicModeStickLbl');
+      const sGuitarLbl = document.getElementById('setMicModeGuitarLbl');
+      if (sStickLbl) sStickLbl.textContent = isEn ? 'Drumstick Click' : 'スティック木音';
+      if (sGuitarLbl) sGuitarLbl.textContent = isEn ? 'Guitar Tap / Clap' : 'ギター叩き / 手拍子';
+      if (sStick) {
+        sStick.className = !isGuitar
+          ? 'py-2 px-2 rounded-xl bg-cyan-600 text-white border border-cyan-400 shadow-sm flex items-center justify-center gap-1 transition'
+          : 'py-2 px-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:text-white flex items-center justify-center gap-1 transition';
+      }
+      if (sGuitar) {
+        sGuitar.className = isGuitar
+          ? 'py-2 px-2 rounded-xl bg-amber-500 text-slate-950 border border-amber-300 font-black shadow-sm flex items-center justify-center gap-1 transition'
+          : 'py-2 px-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:text-white flex items-center justify-center gap-1 transition';
+      }
+
+      const fTitle = document.getElementById('settingsMicFilterTitle');
+      const fDesc = document.getElementById('settingsMicFilterDesc');
+      if (fTitle) fTitle.textContent = isEn ? prof.enFilterTitle : prof.jaFilterTitle;
+      if (fDesc) fDesc.textContent = isEn ? prof.enFilterDesc : prof.jaFilterDesc;
+
+      const hint = document.getElementById('quickMicHint');
+      if (hint) {
+        if (micCalibrating) {
+          hint.textContent = isEn ? `(Calib ${micCalibPeaks.length}/4)` : `(自動調整 ${micCalibPeaks.length}/4)`;
+        } else if (isMicActive) {
+          hint.textContent = isGuitar
+            ? (isEn ? '(Guitar Tap Active)' : '(ギター叩き検知中)')
+            : (isEn ? '(Stick Active)' : '(スティック検知中)');
+        } else {
+          hint.textContent = isEn ? '(Zero-Lag)' : '(ズレ音なし)';
+        }
+      }
+    }
+
+    function setMicDetectInstrument(instKey, showToast = true) {
+      const valid = MIC_INSTRUMENT_PROFILES_V80[instKey] ? instKey : 'stick';
+      // Save current instrument's threshold before switching, then restore target instrument's saved threshold
+      if (appState.micInstrument === 'guitar') {
+        appState.micGuitarThreshold = micThreshold;
+      } else {
+        appState.micStickThreshold = micThreshold;
+      }
+
+      appState.micInstrument = valid;
+      const nextThresh = (valid === 'guitar')
+        ? (appState.micGuitarThreshold || 16)
+        : (appState.micStickThreshold || 15);
+      setMicThreshold(nextThresh, false);
+
+      micArmed = true;
+      micRollingFloor = 2.0;
+      applyLiveMicFilterNodes();
+      syncMicInstrumentUI();
+      if (appState.activeTab === 7 && typeof updateTokkunPadHint === 'function') {
+        updateTokkunPadHint();
+      }
+      saveState();
+
+      if (showToast) {
+        const isEn = (appState.language === 'en');
+        if (valid === 'guitar') {
+          showFloatingToast(
+            isEn
+              ? '🎸 Guitar Tap Mode: Tap acoustic body, muted strings, or clap 4 times!'
+              : '🎸「ギター叩き／手拍子モード」に切替！ボディ叩きやミュート弦のチャッ音で4カウントできます'
+          );
+        } else {
+          showFloatingToast(
+            isEn
+              ? '🥢 Stick Mode: Optimized for crisp drumstick clicks!'
+              : '🥢「スティック木音モード」に切替！スティックの鋭い打音を高精度に検知します'
+          );
+        }
+      }
+    }
+
+    const _origSetMicThresholdV79 = setMicThreshold;
+    setMicThreshold = function(val, persist = true) {
+      _origSetMicThresholdV79(val, false);
+      if (appState.micInstrument === 'guitar') {
+        appState.micGuitarThreshold = micThreshold;
+      } else {
+        appState.micStickThreshold = micThreshold;
+      }
+      if (persist) saveState();
+    };
+
+    const _origSyncMicUIV79 = syncMicUI;
+    syncMicUI = function() {
+      _origSyncMicUIV79();
+      const isEn = (appState.language === 'en');
+      const qcBtn = document.getElementById('quickMicCalibBtn');
+      if (qcBtn && !micCalibrating) {
+        qcBtn.textContent = isEn ? 'Auto 4-Hit' : '4打調整';
+      }
+      syncMicInstrumentUI();
+    };
+
+    // Upgrade startMicDetection & stopMicDetection to use 2-stage dual-band filter (HP -> Body/Wood Peak1 -> String/Slap Peak2 -> Analyser) on single audioCtx
+    startMicDetection = async function() {
+      try {
+        if (isMicActive || micPollTimerId || micStream) {
+          stopMicDetection();
+        }
+        initAudioOnInteraction();
+
+        let stream = null;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+          });
+        } catch (innerErr) {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        }
+        micStream = stream;
+
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state !== 'running') {
+          audioCtx.resume().catch(() => {});
+        }
+        if (typeof warmActiveClickBuffers === 'function') {
+          warmActiveClickBuffers();
+        }
+
+        const prof = MIC_INSTRUMENT_PROFILES_V80[appState.micInstrument] || MIC_INSTRUMENT_PROFILES_V80.stick;
+
+        const source = audioCtx.createMediaStreamSource(micStream);
+        const hp = audioCtx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = prof.hpFreq;
+        hp.Q.value = prof.hpQ;
+
+        const woodPeak = audioCtx.createBiquadFilter();
+        woodPeak.type = 'peaking';
+        woodPeak.frequency.value = prof.peak1Freq;
+        woodPeak.Q.value = prof.peak1Q;
+        woodPeak.gain.value = prof.peak1Gain;
+
+        const guitarMidPeak = audioCtx.createBiquadFilter();
+        guitarMidPeak.type = 'peaking';
+        guitarMidPeak.frequency.value = prof.peak2Freq;
+        guitarMidPeak.Q.value = prof.peak2Q;
+        guitarMidPeak.gain.value = prof.peak2Gain;
+
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 1024;
+        analyser.smoothingTimeConstant = 0;
+
+        // Isolated analysis chain (never connected to audioCtx.destination -> zero feedback & zero iOS duplex lock!)
+        source.connect(hp);
+        hp.connect(woodPeak);
+        woodPeak.connect(guitarMidPeak);
+        guitarMidPeak.connect(analyser);
+
+        _micGraphNodes = { source, hp, woodPeak, guitarMidPeak, analyser };
+
+        const primaryTrack = micStream.getAudioTracks()[0];
+        if (primaryTrack) {
+          primaryTrack.onended = () => {
+            if (isMicActive) stopMicDetection();
+          };
+        }
+
+        isMicActive = true;
+        micArmed = true;
+        micRollingFloor = 2.0;
+        lastMicTapTime = 0;
+        syncMicUI();
+
+        const floatBuf = new Float32Array(analyser.fftSize);
+        let lastUiPerf = 0;
+        let lastPollPerf = performance.now();
+        let prevLevel = 0;
+        let lastHitPeak = 0;
+        let calibFloorAcc = [];
+
+        micPollTimerId = setInterval(() => {
+          if (!isMicActive) return;
+          const now = performance.now();
+
+          if (audioCtx && audioCtx.state !== 'running' && document.visibilityState === 'visible') {
+            if (now - _lastMicResumeAttempt > 800) {
+              _lastMicResumeAttempt = now;
+              audioCtx.resume().catch(() => {});
+            }
+            return;
+          }
+
+          analyser.getFloatTimeDomainData(floatBuf);
+          const srVal = (audioCtx && audioCtx.sampleRate) ? audioCtx.sampleRate : 48000;
+          const elapsedSamples = Math.min(
+            floatBuf.length,
+            Math.max(256, Math.ceil(((now - lastPollPerf) / 1000) * srVal) + 64)
+          );
+          lastPollPerf = now;
+          const startIdx = floatBuf.length - elapsedSamples;
+
+          let maxAbs = 0;
+          for (let i = startIdx; i < floatBuf.length; i++) {
+            const a = Math.abs(floatBuf[i]);
+            if (a > maxAbs) maxAbs = a;
+          }
+
+          const isGuitarMode = (appState.micInstrument === 'guitar');
+          const gainMul = isGuitarMode ? 3.45 : 3.2;
+          const level = maxAbs <= 0.0008
+            ? 0
+            : Math.min(100, Math.max(0, Math.round(Math.pow(Math.min(1.0, maxAbs * gainMul), 0.72) * 105)));
+
+          if (now - lastUiPerf > 42) {
+            lastUiPerf = now;
+            const pct = `${level}%`;
+            const bar1 = document.getElementById('micLiveLevelBar');
+            const bar2 = document.getElementById('quickMicLevelBar');
+            if (bar1) bar1.style.width = pct;
+            if (bar2) bar2.style.width = pct;
+          }
+
+          if (now < micMuteUntilPerf || isMetronomeRunning) {
+            prevLevel = level;
+            return;
+          }
+
+          const dtSinceLastHit = now - lastMicTapTime;
+          if (!micArmed && level > lastHitPeak && dtSinceLastHit < 75) {
+            lastHitPeak = level;
+          }
+
+          // Guitar body resonance decays slightly longer (~75ms) than wooden stick clicks (~55ms)
+          const rearmWaitMs = isGuitarMode ? 75 : 55;
+          const rearmMaxMs = isGuitarMode ? 220 : 195;
+          const decayRatio = isGuitarMode ? 0.54 : 0.48;
+          const rearmFloor = Math.max(micRollingFloor + 2.2, micThreshold * 0.65);
+          if (!micArmed) {
+            if ((dtSinceLastHit > rearmWaitMs && (level <= rearmFloor || level <= lastHitPeak * decayRatio)) || dtSinceLastHit > rearmMaxMs) {
+              micArmed = true;
+            }
+          }
+
+          const onsetJump = level - prevLevel;
+          const floorRatio = isGuitarMode ? 1.45 : 1.38;
+          const minJump = isGuitarMode ? 2.4 : 2.0;
+          const aboveFloor = level >= (micRollingFloor * floorRatio + 2.5);
+          const isAttack = (level >= micThreshold) && aboveFloor && (onsetJump >= minJump || level >= micThreshold * 1.38);
+
+          if (level < micRollingFloor) {
+            micRollingFloor = micRollingFloor * 0.78 + level * 0.22;
+          } else if (!isAttack) {
+            micRollingFloor = micRollingFloor * 0.96 + level * 0.04;
+            if (micCalibrating && calibFloorAcc.length < 120) {
+              calibFloorAcc.push(level);
+            }
+          }
+          prevLevel = level;
+
+          const activeMinInterval = isGuitarMode ? 235 : 215;
+          if (micArmed && isAttack && dtSinceLastHit >= activeMinInterval) {
+            let onsetIdx = floatBuf.length - 1;
+            const onsetAmpThresh = Math.max(0.0025, maxAbs * (isGuitarMode ? 0.24 : 0.20));
+            for (let i = startIdx; i < floatBuf.length; i++) {
+              if (Math.abs(floatBuf[i]) >= onsetAmpThresh) {
+                onsetIdx = i;
+                break;
+              }
+            }
+            const samplesAgo = (floatBuf.length - 1) - onsetIdx;
+            const exactHitPerf = now - (samplesAgo / srVal) * 1000.0;
+
+            lastMicTapTime = now;
+            lastHitPeak = level;
+            micArmed = false;
+
+            if (micCalibrating) {
+              micCalibPeaks.push(level);
+              const hitNum = micCalibPeaks.length;
+              const instWord = isGuitarMode ? 'ギター（ボディまたはミュート弦）' : 'スティック';
+              resetDots();
+              for (let d = 1; d <= Math.min(4, hitNum); d++) {
+                const dotEl = document.getElementById(`beatDot${d}`);
+                if (dotEl) dotEl.classList.add('active');
+              }
+              document.getElementById('padInitialView')?.classList.add('hidden');
+              document.getElementById('padResultView')?.classList.add('hidden');
+              document.getElementById('padActiveView')?.classList.remove('hidden');
+              const numEl = document.getElementById('liveCountNum');
+              const subEl = document.getElementById('liveInstantBpm');
+              if (numEl) numEl.textContent = String(hitNum);
+              if (subEl) subEl.textContent = `自動感度調整 ${hitNum} / 4 打 (ピーク:${level})`;
+
+              syncMicUI();
+              if (hitNum < 4) {
+                setStatus(`${isGuitarMode ? '🎸' : '🥢'} 自動調整 ${hitNum}/4打 検知OK！ あと${4 - hitNum}回${instWord}を叩いてください`, 'text-purple-300');
+              } else {
+                const minPeak = Math.min(...micCalibPeaks);
+                const avgNoise = calibFloorAcc.length
+                  ? (calibFloorAcc.reduce((a, b) => a + b, 0) / calibFloorAcc.length)
+                  : micRollingFloor;
+                const opt = Math.max(
+                  6,
+                  Math.min(65, Math.round(Math.max(avgNoise * 1.65 + 4, minPeak * (isGuitarMode ? 0.58 : 0.56))))
+                );
+                calibFloorAcc = [];
+                cancelMicCalibrationIfActive(false);
+                setMicThreshold(opt, true);
+                syncMicUI();
+                tapTimes = [];
+                resetDots();
+                document.getElementById('padActiveView')?.classList.add('hidden');
+                document.getElementById('padResultView')?.classList.add('hidden');
+                document.getElementById('padInitialView')?.classList.remove('hidden');
+                setStatus(`✅ ${instWord}の4打自動調整完了！最適感度 (${opt}) に設定しました！`, 'text-emerald-400');
+                showFloatingToast(`🎤 ${instWord}感度を最適値 (${opt}) に自動設定しました！`);
+              }
+              return;
+            }
+
+            handleTap(null, true, exactHitPerf);
+          }
+        }, 12);
+      } catch (err) {
+        console.warn('Mic access blocked or failed:', err);
+        openModal('micDiagModal');
+      }
+    };
+
+    const _origStopMicDetectionV79 = stopMicDetection;
+    stopMicDetection = function() {
+      if (_micGraphNodes && _micGraphNodes.guitarMidPeak) {
+        try { _micGraphNodes.guitarMidPeak.disconnect(); } catch (_) {}
+      }
+      _origStopMicDetectionV79();
+    };
+
+    const _origAutoCalibrateMicV79 = autoCalibrateMic;
+    autoCalibrateMic = async function() {
+      const wasCalib = micCalibrating;
+      await _origAutoCalibrateMicV79();
+      if (!wasCalib && micCalibrating && appState.micInstrument === 'guitar') {
+        setStatus('🎸 普段の強さでギターのボディ（またはミュート弦）を4回叩いてください（再タップで取消）', 'text-amber-300');
+      }
+    };
+
+    // --- 27C. Playful Tempo Game Ranks, Combo Streak & Natural Song-Registration Bridge ---
+    function hasPersonalRegisteredSongsV80() {
+      const vals = Object.values(appState.masterCatalog || {});
+      if (vals.length > 3) return true;
+      return vals.some(m => m && m.artist && m.artist !== 'Tempo Anchor' && m.artist !== 'Stick Count Studio');
+    }
+
+    function syncGameBridgeBannerUI() {
+      const headEl = document.getElementById('gameBridgeHeadline');
+      const subEl = document.getElementById('gameBridgeSub');
+      const btnEl = document.getElementById('gameOpenStudioBtn');
+      const comboEl = document.getElementById('gameComboNum');
+      const isEn = (appState.language === 'en');
+
+      if (comboEl) comboEl.textContent = String(gameComboStreak);
+
+      if (!headEl || !subEl || !btnEl) return;
+      const hasCustom = hasPersonalRegisteredSongsV80();
+
+      if (!hasCustom) {
+        if (gameTotalPlaysSession >= 1) {
+          headEl.textContent = isEn
+            ? '🔥 Fun! Now try matching YOUR favorite songs!'
+            : '🔥 ナイスチャレンジ！次は「あなたの好きな曲」で当ててみませんか？';
+          subEl.textContent = isEn
+            ? 'Bulk-add favorite artists or albums with auto BPM analysis'
+            : '好きなアーティストやアルバムを検索するだけで原曲BPMごと一括登録！';
+          btnEl.className = 'px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 text-slate-950 font-black text-[11px] whitespace-nowrap shrink-0 shadow-lg glow-amber active:scale-95 transition';
+        } else {
+          headEl.textContent = isEn
+            ? '✨ Play with your favorite songs too!'
+            : '✨ 次はあなたの好きな曲のテンポで遊ぼう！';
+          subEl.textContent = isEn
+            ? 'Register favorite songs & albums in seconds'
+            : 'よく聴く曲やアルバムを一括登録してピタリ判定できます';
+          btnEl.className = 'px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-[10.5px] whitespace-nowrap shrink-0 shadow-md active:scale-95 transition';
+        }
+        btnEl.textContent = isEn ? '🎵 Add Favorites' : '🎵 好きな曲を登録';
+      } else {
+        headEl.textContent = isEn
+          ? '🎵 Add more favorite songs or switch startup screen!'
+          : '🎵 新しい曲の追加や「起動時の初期画面」切替もワンタップ！';
+        subEl.textContent = isEn
+          ? `Best Combo Today: ${gameBestComboSession} • Settings ⚙️ to change startup screen`
+          : `最高コンボ: ${gameBestComboSession}連続 ／ ⚙️設定からLIVE起動などにも切替OK`;
+        btnEl.textContent = isEn ? '➕ Add Songs' : '➕ 曲を追加';
+        btnEl.className = 'px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/45 font-extrabold text-[10.5px] whitespace-nowrap shrink-0 active:scale-95 transition';
+      }
+    }
+
+    updateTokkunPadHint = function() {
+      const el = document.getElementById('padSubHint');
+      if (!el || appState.activeTab !== 7) return;
+      const isEn = (appState.language === 'en');
+      const instHint = (appState.micInstrument === 'guitar')
+        ? (isEn ? '🎸Guitar Tap' : '🎸ギター叩き')
+        : (isEn ? '🥢Stick' : '🥢スティック');
+      el.textContent = isEn
+        ? `Tap 1-2-3-4 (Screen / ${instHint}) • Target ${appState.targetBpm} BPM!`
+        : `画面タップ・${instHint}対応！目標 ${appState.targetBpm} BPM を4回刻んでピタリ判定！`;
+    };
+
+    // Enhance Tab 7 4th-Tap Result with exciting Game Titles (👑 神ピタリ / ✨ ニアピン / 🔥 コンボ)
+    handleTokkunFourthTap = function(measuredBPM, diff, isPassed, signStr) {
+      gameTotalPlaysSession++;
+      const absDiff = Math.abs(diff);
+      const isEn = (appState.language === 'en');
+      const padResultBadge = document.getElementById('padResultBadge');
+
+      if (isPassed) {
+        tokkunStats.pass++;
+        gameComboStreak++;
+        if (gameComboStreak > gameBestComboSession) gameBestComboSession = gameComboStreak;
+        const p = getTokkunPreset('pass');
+        playTrainingJudgeSound('pass');
+
+        let rankTag = '';
+        if (absDiff <= 0.35) {
+          rankTag = isEn ? '👑 GODLIKE BULLSEYE!!' : '👑 神ピタリ賞！！';
+        } else if (absDiff <= 1.0) {
+          rankTag = isEn ? '🎯 SUPER BULLSEYE!' : '🎯 ジャストピタリ！';
+        } else {
+          rankTag = isEn ? '⭕ CLEAR!' : '⭕ ナイス適正！';
+        }
+        const comboTxt = gameComboStreak >= 2
+          ? (isEn ? ` 🔥${gameComboStreak} COMBO!` : ` 🔥${gameComboStreak}連続コンボ！`)
+          : '';
+
+        if (padResultBadge) {
+          padResultBadge.textContent = `${rankTag}${comboTxt}`;
+          padResultBadge.className = absDiff <= 1.0
+            ? 'inline-block px-3 py-0.5 rounded-lg text-xs font-black tracking-wider text-slate-950 bg-gradient-to-r from-amber-300 via-emerald-300 to-cyan-300 shadow-lg'
+            : 'inline-block px-3 py-0.5 rounded-lg text-xs font-black uppercase tracking-wider text-white bg-emerald-500 glow-emerald';
+        }
+        setStatus(`${rankTag}${comboTxt} (${measuredBPM.toFixed(1)} BPM / 誤差 ${signStr})`, 'text-emerald-400');
+      } else if (diff < 0) {
+        tokkunStats.slow++;
+        gameComboStreak = 0;
+        playTrainingJudgeSound('slow');
+        const nearTxt = absDiff <= (appState.tolerance + 1.5)
+          ? (isEn ? '🤏 SO CLOSE! Slightly Slow' : '🤏 おしい！あと少し速く')
+          : (isEn ? '🐢 TOO SLOW!' : '🐢 遅い！もう一歩軽快に');
+        if (padResultBadge) {
+          padResultBadge.textContent = nearTxt;
+        }
+        setStatus(`${nearTxt} (${measuredBPM.toFixed(1)} BPM / ${signStr} BPM)`, 'text-rose-400');
+      } else {
+        tokkunStats.fast++;
+        gameComboStreak = 0;
+        playTrainingJudgeSound('fast');
+        const nearTxt = absDiff <= (appState.tolerance + 1.5)
+          ? (isEn ? '🤏 SO CLOSE! Slightly Fast' : '🤏 おしい！あと少し落ち着いて')
+          : (isEn ? '⚡ TOO FAST!' : '⚡ 早い！少し重心を落として');
+        if (padResultBadge) {
+          padResultBadge.textContent = nearTxt;
+        }
+        setStatus(`${nearTxt} (${measuredBPM.toFixed(1)} BPM / ${signStr} BPM)`, 'text-amber-400');
+      }
+
+      refreshTokkunUI();
+      syncGameBridgeBannerUI();
+    };
+
+    // When user completes My Studio favorite songs registration, let them jump right into playing or offer keeping Game/LIVE startup!
+    const _origShowFirstSuccessCoachV79 = showFirstSuccessCoach;
+    showFirstSuccessCoach = function(firstSong, totalAdded, nick) {
+      _origShowFirstSuccessCoachV79(firstSong, totalAdded, nick);
+      syncGameBridgeBannerUI();
+    };
+
+    // Extend switchTab & changeLanguage & monitor diagnostic report for v8.0
+    const _origSwitchTabV79 = switchTab;
+    switchTab = function(tabNum) {
+      _origSwitchTabV79(tabNum);
+      if (tabNum === 7) {
+        const isEn = (appState.language === 'en');
+        updateTokkunPadHint();
+        syncGameBridgeBannerUI();
+        setStatus(
+          isEn
+            ? `🎮 Tempo Game: Tap 1-2-3-4 at ${appState.targetBpm} BPM!`
+            : `🎮 ピタリ当てゲーム：目標 ${appState.targetBpm} BPM をイメージして 1・2・3・4！`,
+          'text-emerald-400'
+        );
+      }
+    };
+
+    const _origChangeLanguageV79 = changeLanguage;
+    changeLanguage = function(lang) {
+      _origChangeLanguageV79(lang);
+      const isEn = (appState.language === 'en');
+      const setTxt = (id, jaTxt, enTxt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = isEn ? enTxt : jaTxt;
+      };
+
+      // Game-friendly Navigation Labels
+      setTxt('tabBtn5', '🎸 LIVE', '🎸 LIVE');
+      setTxt('tabBtn9', '⏱️ メトロ', '⏱️ Metro');
+      setTxt('tabBtn4', '✏️ 編集', '✏️ Edit');
+      setTxt('mainBtnPractice', '🎮 ゲーム', '🎮 Game');
+
+      setTxt('tabBtn7', '🎯 ピタリ', '🎯 Bullseye');
+      setTxt('tabBtn1', '🥁 通常', '🥁 Normal');
+      setTxt('tabBtn2', '🔥 コンボ', '🔥 Combo');
+      setTxt('tabBtn3', '🎲 テスト', '🎲 Test');
+      setTxt('tabBtn8', '🎵 曲出し', '🎵 Matcher');
+
+      // Tab 7 Game Header & Settings Labels
+      setTxt('gameWelcomeTitle', '🎮 体内時計ピタリ当てゲーム！', '🎮 Internal Clock Bullseye Game!');
+      const gwDesc = document.getElementById('gameWelcomeDesc');
+      if (gwDesc) {
+        gwDesc.innerHTML = isEn
+          ? 'Tap <strong>1-2-3-4</strong> on the pad (or use Stick / 🎸Guitar Tap mic) to hit the exact BPM!'
+          : '下のパッド（またはスティック／🎸ギター叩き）で目標BPMを<strong>「1・2・3・4！」</strong>と4回刻んでみよう！';
+      }
+      setTxt('tokkunBadgeLabel', '🎯 ピタリ', '🎯 Game');
+      setTxt('quickMicTitleLabel', '🎤 打音検知', '🎤 Mic');
+      setTxt('setStartupModeHeading', '🚀 アプリ起動時の初期画面（スタートモード）', '🚀 Startup Screen Mode');
+      setTxt(
+        'setStartupModeDesc',
+        '最初はゲームで楽しく感覚を磨き、本格的にバンドや練習で使う時は「LIVE」や「メトロノーム」など好きな画面から直接スタートできます。',
+        'Start with the Tempo Game for instant fun, or launch directly into LIVE Stage or Pro Metronome for gigs & rehearsals.'
+      );
+      setTxt('settingsMicCardTitle', '🎤 楽器別・打音マイク検知（スティック／ギター）', '🎤 Instrument Mic Detection (Stick / Guitar)');
+
+      syncStartupModeUI();
+      syncMicInstrumentUI();
+      syncGameBridgeBannerUI();
+      if (appState.activeTab === 7) updateTokkunPadHint();
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      // Restore active instrument's saved threshold
+      const initThresh = (appState.micInstrument === 'guitar')
+        ? (appState.micGuitarThreshold || 16)
+        : (appState.micStickThreshold || appState.micThreshold || 15);
+      setMicThreshold(initThresh, false);
+
+      syncStartupModeUI();
+      syncMicInstrumentUI();
+      syncGameBridgeBannerUI();
+      changeLanguage(appState.language === 'en' ? 'en' : 'ja');
+
+      // Launch into user's selected Startup Mode (Default: 'game' -> Tab 7 Bullseye Tempo Game!)
+      const bootTab = resolveInitialBootTabV80();
+      switchTab(bootTab);
     });
 
   </script>
