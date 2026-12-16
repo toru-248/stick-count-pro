@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Stick Count Pro v8.0</title>
+  <title>Stick Count Pro v8.1</title>
   <meta id="appThemeColorMeta" name="theme-color" content="#060b16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1146,6 +1146,9 @@
       #tab9Content:not(.hidden) > #metroLeftPane > #proMetroMainCard > * + * {
         margin-top: 0 !important;
       }
+      #tab9Content:not(.hidden) #pmPendulumBgLayer {
+        inset: 0 !important;
+      }
       #tab9Content:not(.hidden) #proMetroDialWrap {
         width: 126px !important;
         height: 126px !important;
@@ -1251,6 +1254,37 @@
       color: #fde68a !important;
       box-shadow: inset 0 0 8px rgba(245, 158, 11, 0.25) !important;
     }
+
+    /* v8.1 Translucent Dial & Background Glowing Neon Pendulum Styles */
+    #proMetroMainCard.pendulum-on .pro-metro-dial {
+      background: radial-gradient(circle at 50% 45%, rgb(var(--c-navy-850) / 0.72) 0%, rgb(var(--c-navy-900) / 0.80) 72%, rgb(var(--c-navy-950) / 0.88) 100%);
+      backdrop-filter: blur(1.5px);
+      -webkit-backdrop-filter: blur(1.5px);
+    }
+    #pmPendulumBgLayer {
+      pointer-events: none;
+      z-index: 0;
+      transition: opacity 0.25s ease;
+    }
+    #pmPendulumBgLayer.pendulum-hidden {
+      opacity: 0 !important;
+    }
+    #pmPendulumArmGroup {
+      transform-origin: 150px 232px;
+      will-change: transform;
+    }
+    .pm-pend-glow-pri {
+      filter: drop-shadow(0 0 8px rgb(var(--c-pri-400) / 0.78)) drop-shadow(0 0 18px rgb(var(--c-pri-500) / 0.45));
+    }
+    .pm-pend-glow-accent {
+      filter: drop-shadow(0 0 11px var(--theme-beat1-bg)) drop-shadow(0 0 24px rgb(var(--theme-beat1-glow) / 0.75)) !important;
+    }
+    .pm-pend-glow-gap {
+      filter: drop-shadow(0 0 9px rgba(251, 191, 36, 0.75)) drop-shadow(0 0 18px rgba(245, 158, 11, 0.45)) !important;
+    }
+    #pmPendulumPulseHalo {
+      transition: opacity 0.08s ease-out, fill 0.08s ease-out;
+    }
   </style>
   <script>
     if (window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)) {
@@ -1288,7 +1322,7 @@
           <div id="headerTitleBlock">
             <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5 flex-wrap">
               <span class="header-app-name-text">Stick Count Pro</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v8.0</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v8.1</span>
               <button type="button" id="headerStudioNameBadge" onclick="openMyStudioSetupModal(true)" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/45 font-extrabold transition active:scale-95" title="マイスタジオ登録・好きな曲やアルバムの一括追加">✨ マイスタジオ登録</button>
             </h1>
             <p id="headerSubTagline" class="header-app-sub-text text-[11px] text-slate-400 font-medium">Precision Drum Tempo &amp; Live System</p>
@@ -2109,24 +2143,82 @@
     <section id="tab9Content" class="hidden space-y-2.5 mb-2.5">
       <!-- LEFT PANE (Landscape Fixed Dial, LEDs, Big Play/Stop, Tap Tempo & Song Sync) -->
       <div id="metroLeftPane" class="portrait-contents">
-        <div id="proMetroMainCard" class="navy-card rounded-2xl p-3.5 space-y-2.5 border-2 border-cyan-500/40 shadow-2xl">
-          <!-- Header & Visual-Only / Audio Mode Toggle -->
-          <div class="flex items-center justify-between gap-1.5">
+        <div id="proMetroMainCard" class="pendulum-on relative overflow-hidden navy-card rounded-2xl p-3.5 space-y-2.5 border-2 border-cyan-500/40 shadow-2xl">
+          <!-- v8.1 Background Glowing Neon Pendulum Metronome Layer (Synced to Single AudioContext) -->
+          <div id="pmPendulumBgLayer" aria-hidden="true" class="absolute inset-0 pointer-events-none select-none flex items-center justify-center opacity-90">
+            <svg id="pmPendulumSvg" viewBox="0 0 300 265" preserveAspectRatio="xMidYMid meet" class="w-full h-full max-h-[340px]">
+              <defs>
+                <radialGradient id="pmPendAmbientGrad" cx="50%" cy="62%" r="52%">
+                  <stop offset="0%" stop-color="rgb(var(--c-pri-500))" stop-opacity="0.22" />
+                  <stop offset="65%" stop-color="rgb(var(--c-pri-600))" stop-opacity="0.06" />
+                  <stop offset="100%" stop-color="rgb(var(--c-navy-950))" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="pmPendTowerGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="rgb(var(--c-pri-300))" stop-opacity="0.34" />
+                  <stop offset="55%" stop-color="rgb(var(--c-pri-500))" stop-opacity="0.16" />
+                  <stop offset="100%" stop-color="rgb(var(--c-pri-700))" stop-opacity="0.28" />
+                </linearGradient>
+                <linearGradient id="pmPendRodGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+                  <stop offset="35%" stop-color="rgb(var(--c-pri-300))" stop-opacity="0.90" />
+                  <stop offset="100%" stop-color="rgb(var(--c-pri-500))" stop-opacity="0.45" />
+                </linearGradient>
+              </defs>
+
+              <!-- Ambient Backlight & Beat Pulse Halo -->
+              <circle cx="150" cy="145" r="118" fill="url(#pmPendAmbientGrad)" />
+              <circle id="pmPendulumPulseHalo" cx="150" cy="138" r="105" fill="rgb(var(--c-pri-400))" opacity="0.04" />
+
+              <!-- Classic Pyramid Metronome Neon Frame & Tempo Scale Arc -->
+              <path d="M 62 72 A 168 168 0 0 1 238 72" fill="none" stroke="rgb(var(--c-pri-400))" stroke-opacity="0.24" stroke-width="1.5" stroke-dasharray="3 7" />
+              <polygon points="150,16 226,244 74,244" fill="none" stroke="url(#pmPendTowerGrad)" stroke-width="2.2" stroke-linejoin="round" />
+              <polygon points="150,30 212,238 88,238" fill="none" stroke="rgb(var(--c-pri-400))" stroke-opacity="0.12" stroke-width="1" stroke-linejoin="round" />
+              <!-- Center Vertical Scale Ticks -->
+              <line x1="150" y1="34" x2="150" y2="226" stroke="rgb(var(--c-pri-300))" stroke-opacity="0.16" stroke-width="1.2" stroke-dasharray="2 8" />
+              <!-- Base Pedestal Line -->
+              <line x1="56" y1="244" x2="244" y2="244" stroke="rgb(var(--c-pri-400))" stroke-opacity="0.35" stroke-width="2.5" stroke-linecap="round" />
+
+              <!-- Left / Right Beat Limit Edge Sparks (Flash at swing apex!) -->
+              <circle id="pmPendApexLeft" cx="68" cy="76" r="4.5" fill="rgb(var(--c-pri-300))" opacity="0.15" />
+              <circle id="pmPendApexRight" cx="232" cy="76" r="4.5" fill="rgb(var(--c-pri-300))" opacity="0.15" />
+
+              <!-- Swinging Neon Pendulum Arm & Sliding Tempo Weight (Pivot at 150, 232) -->
+              <g id="pmPendulumArmGroup" class="pm-pend-glow-pri" style="transform: rotate(0deg);">
+                <!-- Main Glowing Rod -->
+                <line id="pmPendulumRodLine" x1="150" y1="238" x2="150" y2="24" stroke="url(#pmPendRodGrad)" stroke-width="3.6" stroke-linecap="round" />
+                <!-- Top Glowing Tip Beacon (Visible above the circular dial!) -->
+                <circle id="pmPendulumTipOrb" cx="150" cy="26" r="5.5" fill="#ffffff" stroke="rgb(var(--c-pri-300))" stroke-width="2.2" />
+                <!-- Sliding Trapezoid Metronome Weight (Y-position linked to BPM 40..240!) -->
+                <g id="pmPendulumWeightGroup" transform="translate(0, 0)">
+                  <polygon id="pmPendulumWeightBody" points="137,54 163,54 159,74 141,74" fill="rgb(var(--c-pri-400))" fill-opacity="0.88" stroke="#ffffff" stroke-opacity="0.9" stroke-width="1.5" stroke-linejoin="round" />
+                  <line x1="141" y1="64" x2="159" y2="64" stroke="rgb(var(--c-navy-950))" stroke-opacity="0.65" stroke-width="1.5" />
+                </g>
+              </g>
+
+              <!-- Bottom Fulcrum Pivot Jewel -->
+              <circle cx="150" cy="232" r="7.5" fill="rgb(var(--c-navy-900))" stroke="rgb(var(--c-pri-400))" stroke-width="2.4" />
+              <circle id="pmPendulumPivotCore" cx="150" cy="232" r="3.2" fill="rgb(var(--c-pri-300))" />
+            </svg>
+          </div>
+
+          <!-- Header & Pendulum / Visual-Only / Audio Mode Toggle -->
+          <div class="relative z-10 flex items-center justify-between gap-1">
             <div class="flex items-center gap-1.5 min-w-0">
               <span class="px-2 py-0.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-[11px] font-black shrink-0" id="pmBadgeTitle">⏱️ PRO METRO</span>
               <span id="pmStateSummaryPill" class="text-[11px] font-mono font-extrabold text-slate-300 truncate">4/4 • ♩4分 • ∞連続</span>
             </div>
             <div class="flex items-center gap-1 shrink-0">
+              <button type="button" id="pmPendulumToggleBtn" onclick="toggleProMetroPendulum()" class="px-2 py-1 rounded-lg bg-cyan-500/20 text-cyan-200 border border-cyan-400/50 text-[10.5px] font-extrabold whitespace-nowrap active:scale-95 transition" title="背後の光る振り子メトロノーム表示 ON / OFF">🕰️ 振り子ON</button>
               <button type="button" id="pmVisualOnlyBtn" onclick="toggleProMetroVisualOnly()" class="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 text-[10.5px] font-extrabold whitespace-nowrap active:scale-95 transition">🔊 音＋光</button>
               <button type="button" id="pmTopMenuBtn" onclick="scrollProMetroTop()" class="landscape-only-inline hidden px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-[10.5px] font-extrabold transition">⬆️ 上へ</button>
             </div>
           </div>
 
           <!-- Dynamic Multi-Beat High-Visibility LED Row (Auto-renders 2..7 Beats) -->
-          <div id="proMetroLedRow" class="grid grid-cols-4 gap-1.5"></div>
+          <div id="proMetroLedRow" class="relative z-10 grid grid-cols-4 gap-1.5"></div>
 
           <!-- Circular Rotary Tempo Dial + +/-1 & +/-5 Buttons -->
-          <div class="flex items-center justify-center gap-2.5 py-0.5">
+          <div class="relative z-10 flex items-center justify-center gap-2.5 py-0.5">
             <div class="flex flex-col gap-1.5 shrink-0">
               <button type="button" onclick="adjustBPM(-5)" class="w-11 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-cyan-300 font-mono font-black text-xs border border-slate-700 active:scale-95 transition shadow-sm">-5</button>
               <button type="button" onclick="adjustBPM(-1)" class="w-11 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-cyan-300 font-mono font-black text-sm border border-slate-700 active:scale-95 transition shadow-sm">-1</button>
@@ -2156,12 +2248,12 @@
           </div>
 
           <!-- Fine BPM Range Slider -->
-          <div class="px-1">
+          <div class="relative z-10 px-1">
             <input type="range" id="proMetroBpmSlider" min="40" max="240" value="120" oninput="onBpmSliderChange(this.value)" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-500">
           </div>
 
           <!-- Giant Play/Stop & Giant Real-Time TAP TEMPO Row -->
-          <div class="grid grid-cols-5 gap-2">
+          <div class="relative z-10 grid grid-cols-5 gap-2">
             <button type="button" id="proMetroPlayBtn" onclick="toggleProMetronomePlay()" class="col-span-3 py-3.5 px-3 rounded-2xl bg-gradient-to-r from-cyan-600 to-teal-500 hover:from-cyan-500 hover:to-teal-400 text-white font-black text-sm shadow-lg border border-cyan-300/50 flex items-center justify-center gap-1.5 active:scale-[0.985] transition">
               <span id="proMetroPlayIcon">▶️</span>
               <span id="proMetroPlayLabel">メトロノーム再生</span>
@@ -2173,7 +2265,7 @@
           </div>
 
           <!-- Selected Song Sync & Send to Song-Add Row -->
-          <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+          <div class="relative z-10 grid grid-cols-2 gap-1.5 pt-0.5">
             <button type="button" id="pmLoadSongBpmBtn" onclick="loadCurrentSongBpmToProMetro()" class="py-2 px-2.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 text-cyan-200 border border-cyan-500/35 text-[11px] font-extrabold flex flex-col items-center justify-center leading-tight active:scale-95 transition">
               <span id="pmLoadSongBtnTitle">🎵 選択曲BPMをセット</span>
               <span id="pmActiveSongPreview" class="text-[9.5px] text-slate-400 font-normal truncate max-w-full mt-0.5">#01 Standard 120 (120 BPM)</span>
@@ -2984,7 +3076,7 @@
         <div class="navy-card-alt p-3 rounded-2xl space-y-2.5 border border-indigo-500/35">
           <div class="flex items-center justify-between">
             <span class="font-extrabold text-indigo-300">🧪 モニター検証・診断＆データ初期化</span>
-            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v8.0 製品版</span>
+            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v8.1 製品版</span>
           </div>
           <p class="text-[10px] text-slate-300 leading-relaxed">
             モニターの方からの動作確認レポート作成や、テスト・出荷用の初期データ切替が行えます。
@@ -6400,7 +6492,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v8.0.html';
+      const fileName = customFilename || 'StickCountPro_v8.1.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -7485,7 +7577,7 @@
     <div class="safe-modal-card navy-card w-full max-w-md rounded-3xl flex flex-col overflow-hidden shadow-2xl border-2 border-cyan-500/40">
       <div class="p-3.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
         <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5 truncate">
-          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v8.0)
+          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v8.1)
         </h3>
         <button type="button" onclick="closeModal('privacyLegalModal')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow shrink-0">← 戻る</button>
       </div>
@@ -7513,7 +7605,7 @@
           <div class="font-extrabold text-indigo-300">4. 免責事項・製品情報</div>
           <p class="text-[11px] text-slate-300">
             重要な本番前には「☁️ バックアップ」機能よりデータの控えを保存することを推奨いたします。ステージ演奏時の音量および端末の固定・落下防止には十分ご注意ください。<br>
-            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v8.0 (Commercial Release Edition)</span>
+            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v8.1 (Commercial Release Edition)</span>
           </p>
         </div>
       </div>
@@ -8619,7 +8711,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${escapeHtmlSafe(setlistName)}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v8.0 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v8.1 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -11324,7 +11416,7 @@
       const isLandscape = isLandscapeCockpitActive();
 
       const report = [
-        '【Stick Count Pro v8.0 モニター動作確認レポート】',
+        '【Stick Count Pro v8.1 モニター動作確認レポート】',
         `・日時: ${new Date().toLocaleString('ja-JP')}`,
         `・端末画面: ${window.innerWidth}x${window.innerHeight} (${isLandscape ? '横向き2画面モード' : '縦向きモード'})`,
         `・起動形態: ${isStandalone ? 'ホーム画面アプリ(PWA)' : 'ブラウザ起動'}`,
@@ -11339,7 +11431,7 @@
 
       if (navigator.share) {
         try {
-          await navigator.share({ title: 'Stick Count Pro v8.0 モニターレポート', text: report });
+          await navigator.share({ title: 'Stick Count Pro v8.1 モニターレポート', text: report });
           showFloatingToast('📤 モニターレポート共有シートを開きました');
           return;
         } catch (err) {
@@ -12755,7 +12847,7 @@
       const passCnt = recent.filter(x => x.pass).length;
       const avgJit = Math.round(recent.reduce((s, x) => s + (x.jit || 0), 0) / recent.length);
       const lines = [
-        `【Stick Count Pro v8.0 カウント成長カルテ】`,
+        `【Stick Count Pro v8.1 カウント成長カルテ】`,
         `・累計カウント記録: ${logs.length}回`,
         `・直近${recent.length}回の合格率: ${Math.round((passCnt / recent.length) * 100)}% ／ 平均ブレ幅: ${avgJit}ms`,
         `・現在の設定: ${appState.fifthPredMode === 'trend' ? '②加速度予測' : '①後半重視'} ＋ ${appState.sixthAfterMode === 'keep' ? '実測BPM維持' : '目標BPM合流'}`,
@@ -15747,6 +15839,290 @@
       // Launch into user's selected Startup Mode (Default: 'game' -> Tab 7 Bullseye Tempo Game!)
       const bootTab = resolveInitialBootTabV80();
       switchTab(bootTab);
+    });
+
+
+    /* ==========================================================================
+       28. v8.1 HARDWARE-CLOCK SYNCED GLOWING NEON PENDULUM ENGINE
+           - Translucent layered neon pendulum behind Pro Metronome dial
+           - Zero-drift phase lock to single audioCtx & metroNextAudioTime
+           - Physical sliding weight position linked to BPM (40..240)
+           - Beat-1 Emerald Accent / Theme Neon / Gap-Silent Amber glow + 1-Tap ON/OFF
+       ========================================================================== */
+    if (typeof appState.metroPendulumOn !== 'boolean') {
+      appState.metroPendulumOn = true;
+    }
+
+    let pmPendulumRafId = null;
+    let pmPendulumPulseUntilPerf = 0;
+    let pmPendulumLastAccent = false;
+    let pmPendulumLastGapSilent = false;
+
+    // Position the sliding trapezoid weight along the pendulum rod according to BPM:
+    // Slow BPM (40) -> Weight near top of rod (yOffset = -12)
+    // Fast BPM (240) -> Weight slides lower toward fulcrum (yOffset = +104), just like a real mechanical metronome!
+    function syncProMetroPendulumWeightByBpm() {
+      const wGroup = document.getElementById('pmPendulumWeightGroup');
+      if (!wGroup) return;
+      const bpm = Math.max(40, Math.min(240, Number(appState.targetBpm) || 120));
+      const ratio = (bpm - 40) / 200;
+      const yOffset = -10 + ratio * 102;
+      wGroup.setAttribute('transform', `translate(0, ${yOffset.toFixed(1)})`);
+    }
+
+    function syncProMetroPendulumToggleUI() {
+      const isOn = (appState.metroPendulumOn !== false);
+      const isEn = (appState.language === 'en');
+      const card = document.getElementById('proMetroMainCard');
+      const layer = document.getElementById('pmPendulumBgLayer');
+      const btn = document.getElementById('pmPendulumToggleBtn');
+
+      if (card) card.classList.toggle('pendulum-on', isOn);
+      if (layer) layer.classList.toggle('pendulum-hidden', !isOn);
+      if (btn) {
+        if (isOn) {
+          btn.textContent = isEn ? '🕰️ Pendulum' : '🕰️ 振り子ON';
+          btn.className = 'px-2 py-1 rounded-lg bg-cyan-500/20 text-cyan-200 border border-cyan-400/50 text-[10.5px] font-extrabold whitespace-nowrap active:scale-95 transition';
+        } else {
+          btn.textContent = isEn ? '🕰️ Off' : '🕰️ 振り子OFF';
+          btn.className = 'px-2 py-1 rounded-lg bg-slate-800 text-slate-400 border border-slate-700 text-[10.5px] font-extrabold whitespace-nowrap active:scale-95 transition';
+        }
+      }
+    }
+
+    function resetProMetroPendulumRestPose() {
+      const arm = document.getElementById('pmPendulumArmGroup');
+      const halo = document.getElementById('pmPendulumPulseHalo');
+      const apexL = document.getElementById('pmPendApexLeft');
+      const apexR = document.getElementById('pmPendApexRight');
+      const tip = document.getElementById('pmPendulumTipOrb');
+      const weightBody = document.getElementById('pmPendulumWeightBody');
+
+      if (arm) {
+        arm.style.transform = 'rotate(0deg)';
+        arm.classList.remove('pm-pend-glow-accent', 'pm-pend-glow-gap');
+        arm.classList.add('pm-pend-glow-pri');
+      }
+      if (halo) {
+        halo.setAttribute('opacity', '0.04');
+        halo.setAttribute('fill', 'rgb(var(--c-pri-400))');
+      }
+      if (apexL) apexL.setAttribute('opacity', '0.14');
+      if (apexR) apexR.setAttribute('opacity', '0.14');
+      if (tip) tip.setAttribute('stroke', 'rgb(var(--c-pri-300))');
+      if (weightBody) weightBody.setAttribute('fill', 'rgb(var(--c-pri-400))');
+    }
+
+    function stopProMetroPendulumLoop(resetPose = true) {
+      if (pmPendulumRafId) {
+        cancelAnimationFrame(pmPendulumRafId);
+        pmPendulumRafId = null;
+      }
+      if (resetPose) {
+        resetProMetroPendulumRestPose();
+      }
+    }
+
+    function renderProMetroPendulumFrame() {
+      pmPendulumRafId = null;
+      if (!isMetronomeRunning || appState.activeTab !== 9 || appState.metroPendulumOn === false) {
+        resetProMetroPendulumRestPose();
+        return;
+      }
+
+      const arm = document.getElementById('pmPendulumArmGroup');
+      if (!arm) return;
+
+      const bpm = Math.max(40, Math.min(240, Number(appState.targetBpm) || 120));
+      const defaultStepSec = 60.0 / bpm;
+      const stepSec = (typeof metroDynamicBeatSec === 'number' && metroDynamicBeatSec > 0.18)
+        ? metroDynamicBeatSec
+        : defaultStepSec;
+
+      // Compute exact fractional progress [0..1] between the beat that just sounded and the next scheduled beat
+      let remSec = 0;
+      if (audioCtx && audioCtx.state === 'running' && metroNextAudioTime > 0) {
+        remSec = metroNextAudioTime - audioCtx.currentTime;
+      } else {
+        remSec = (metronomeNextBeatTime - performance.now()) / 1000.0;
+      }
+
+      // Clamp progress within current beat interval (metronomeBeatCount has already incremented for the active beat)
+      let frac = 1.0 - (remSec / Math.max(0.12, stepSec));
+      if (frac < 0) frac = 0;
+      if (frac > 1) frac = 1;
+
+      // Harmonic pendulum physics:
+      // Every beat click happens right at the Left (-maxDeg) or Right (+maxDeg) apex!
+      // Odd beats swing Left (-maxDeg) -> Right (+maxDeg); Even beats swing Right (+maxDeg) -> Left (-maxDeg).
+      // Cosine interpolation (-cos(pi * frac)) naturally decelerates smoothly at each turnaround apex, matching real gravity!
+      const maxDeg = bpm >= 185 ? 25 : (bpm >= 145 ? 28 : 31);
+      const isOddBeat = (Math.max(1, metronomeBeatCount) % 2) === 1;
+      const dirSign = isOddBeat ? 1 : -1;
+      const cosProgress = -Math.cos(Math.PI * frac); // -1.0 at beat start -> 0.0 at mid-beat -> +1.0 at next beat
+      const angleDeg = dirSign * cosProgress * maxDeg;
+
+      arm.style.transform = `rotate(${angleDeg.toFixed(2)}deg)`;
+
+      // Visual Beat Pulse & Apex Spark synchronization
+      const nowPerf = performance.now();
+      const pulseActive = nowPerf < pmPendulumPulseUntilPerf;
+      const halo = document.getElementById('pmPendulumPulseHalo');
+      const apexL = document.getElementById('pmPendApexLeft');
+      const apexR = document.getElementById('pmPendApexRight');
+
+      if (halo) {
+        if (pulseActive) {
+          const remainRatio = Math.max(0, (pmPendulumPulseUntilPerf - nowPerf) / 170);
+          const op = (0.05 + remainRatio * (pmPendulumLastAccent ? 0.22 : 0.14)).toFixed(3);
+          halo.setAttribute('opacity', op);
+        } else {
+          halo.setAttribute('opacity', '0.04');
+        }
+      }
+
+      // Highlight Left or Right apex beacon near the swing turnaround
+      if (apexL && apexR) {
+        const leftNear = angleDeg < -maxDeg * 0.82;
+        const rightNear = angleDeg > maxDeg * 0.82;
+        apexL.setAttribute('opacity', leftNear ? '0.92' : '0.14');
+        apexR.setAttribute('opacity', rightNear ? '0.92' : '0.14');
+      }
+
+      pmPendulumRafId = requestAnimationFrame(renderProMetroPendulumFrame);
+    }
+
+    function startProMetroPendulumLoop() {
+      if (pmPendulumRafId) cancelAnimationFrame(pmPendulumRafId);
+      if (!isMetronomeRunning || appState.activeTab !== 9 || appState.metroPendulumOn === false) {
+        resetProMetroPendulumRestPose();
+        return;
+      }
+      pmPendulumRafId = requestAnimationFrame(renderProMetroPendulumFrame);
+    }
+
+    function triggerProMetroPendulumBeatGlow(isEffectiveAccent, isGapSilent) {
+      if (appState.activeTab !== 9 || appState.metroPendulumOn === false) return;
+      pmPendulumLastAccent = !!isEffectiveAccent;
+      pmPendulumLastGapSilent = !!isGapSilent;
+      pmPendulumPulseUntilPerf = performance.now() + 170;
+
+      const arm = document.getElementById('pmPendulumArmGroup');
+      const halo = document.getElementById('pmPendulumPulseHalo');
+      const tip = document.getElementById('pmPendulumTipOrb');
+      const weightBody = document.getElementById('pmPendulumWeightBody');
+
+      if (arm) {
+        arm.classList.remove('pm-pend-glow-pri', 'pm-pend-glow-accent', 'pm-pend-glow-gap');
+        if (isGapSilent) {
+          arm.classList.add('pm-pend-glow-gap');
+        } else if (isEffectiveAccent) {
+          arm.classList.add('pm-pend-glow-accent');
+        } else {
+          arm.classList.add('pm-pend-glow-pri');
+        }
+      }
+      if (halo) {
+        const fillCol = isGapSilent
+          ? '#fbbf24'
+          : (isEffectiveAccent ? 'var(--theme-beat1-bg)' : 'rgb(var(--c-pri-400))');
+        halo.setAttribute('fill', fillCol);
+      }
+      if (tip) {
+        tip.setAttribute(
+          'stroke',
+          isGapSilent ? '#fbbf24' : (isEffectiveAccent ? 'var(--theme-beat1-border)' : 'rgb(var(--c-pri-300))')
+        );
+      }
+      if (weightBody) {
+        weightBody.setAttribute(
+          'fill',
+          isGapSilent ? '#f59e0b' : (isEffectiveAccent ? 'var(--theme-beat1-bg)' : 'rgb(var(--c-pri-400))')
+        );
+      }
+    }
+
+    function toggleProMetroPendulum() {
+      appState.metroPendulumOn = !(appState.metroPendulumOn !== false);
+      syncProMetroPendulumToggleUI();
+      saveState();
+      if (appState.metroPendulumOn && isMetronomeRunning && appState.activeTab === 9) {
+        startProMetroPendulumLoop();
+      } else {
+        stopProMetroPendulumLoop(true);
+      }
+      const isEn = (appState.language === 'en');
+      showFloatingToast(
+        appState.metroPendulumOn
+          ? (isEn ? '🕰️ Background Neon Pendulum: ON' : '🕰️ 背後の光る振り子メトロノームをONにしました！')
+          : (isEn ? '🕰️ Background Neon Pendulum: OFF' : '🕰️ 背後の振り子表示をOFFにしました')
+      );
+    }
+
+    // Hook into existing Metronome Lifecycle, Beat Visuals, BPM Setters, Tab Switch & Language Switch cleanly
+    const _origFlashAllMetronomeVisualsV80 = flashAllMetronomeVisuals;
+    flashAllMetronomeVisuals = function(beatInBar, isEffectiveAccent, isGapSilent, barNum1, gapPhaseCur, gapPhaseTotal) {
+      _origFlashAllMetronomeVisualsV80(beatInBar, isEffectiveAccent, isGapSilent, barNum1, gapPhaseCur, gapPhaseTotal);
+      triggerProMetroPendulumBeatGlow(isEffectiveAccent, isGapSilent);
+      if (isMetronomeRunning && appState.activeTab === 9 && appState.metroPendulumOn !== false && !pmPendulumRafId) {
+        startProMetroPendulumLoop();
+      }
+    };
+
+    const _origStartStandaloneV80 = startStandaloneMetronome;
+    startStandaloneMetronome = function() {
+      _origStartStandaloneV80();
+      if (appState.activeTab === 9 && appState.metroPendulumOn !== false) {
+        startProMetroPendulumLoop();
+      }
+    };
+
+    const _origScheduleFifthBeatV80 = scheduleFifthBeatTransition;
+    scheduleFifthBeatTransition = function(fourthHitOriginPerf, predInfo = null) {
+      _origScheduleFifthBeatV80(fourthHitOriginPerf, predInfo);
+      if (appState.activeTab === 9 && appState.metroPendulumOn !== false) {
+        startProMetroPendulumLoop();
+      }
+    };
+
+    const _origStopMetronomeV80 = stopMetronome;
+    stopMetronome = function() {
+      _origStopMetronomeV80();
+      stopProMetroPendulumLoop(true);
+    };
+
+    const _origSetTargetBPMV80 = setTargetBPM;
+    setTargetBPM = function(bpm) {
+      _origSetTargetBPMV80(bpm);
+      syncProMetroPendulumWeightByBpm();
+    };
+
+    const _origSwitchTabV80 = switchTab;
+    switchTab = function(tabNum) {
+      _origSwitchTabV80(tabNum);
+      if (tabNum === 9) {
+        syncProMetroPendulumWeightByBpm();
+        syncProMetroPendulumToggleUI();
+        if (isMetronomeRunning && appState.metroPendulumOn !== false) {
+          startProMetroPendulumLoop();
+        } else {
+          resetProMetroPendulumRestPose();
+        }
+      } else {
+        stopProMetroPendulumLoop(true);
+      }
+    };
+
+    const _origChangeLanguageV80 = changeLanguage;
+    changeLanguage = function(lang) {
+      _origChangeLanguageV80(lang);
+      syncProMetroPendulumToggleUI();
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      syncProMetroPendulumWeightByBpm();
+      syncProMetroPendulumToggleUI();
+      resetProMetroPendulumRestPose();
     });
 
   </script>
