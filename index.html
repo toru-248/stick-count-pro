@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Stick Count Pro v8.1</title>
+  <title>Stick Count Pro v8.2</title>
   <meta id="appThemeColorMeta" name="theme-color" content="#060b16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1285,6 +1285,111 @@
     #pmPendulumPulseHalo {
       transition: opacity 0.08s ease-out, fill 0.08s ease-out;
     }
+
+    /* ==========================================================================
+       v8.2 CLEAN STAGE TRANSITION & 3-ROW COMPACT HEADER SYSTEM
+       - Main Menu completely hides once a stage is entered!
+       - Row 1: App Name + Audio ON + Settings Gear
+       - Row 2: [← メインメニュー] Back Button (or Studio Badge on Main Menu)
+       - Row 3: Stage Button / Sub-Mode Bar (e.g. ゲーム buttons)
+       ========================================================================== */
+    #mainControlPanel {
+      display: none !important;
+    }
+
+    .hub-stage-card {
+      background: linear-gradient(180deg, rgb(var(--c-navy-850)) 0%, rgb(var(--c-navy-900)) 100%);
+      border: 1.5px solid rgb(var(--c-pri-400) / 0.28);
+      box-shadow: 0 6px 18px -4px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .hub-stage-card:hover {
+      border-color: rgb(var(--c-pri-400) / 0.60);
+    }
+    .hub-stage-card:active {
+      transform: scale(0.98);
+    }
+
+    @media (orientation: landscape) and (min-width: 560px) {
+      /* Flatten v8.2 3-row header cleanly into the 1-line Landscape Cockpit Bar! */
+      #headerRow1 {
+        display: contents !important;
+      }
+      #headerBrandCluster {
+        order: 1 !important;
+      }
+      #headerRow2 {
+        order: 2 !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 5px !important;
+        border-top: 0 !important;
+        padding-top: 0 !important;
+        margin-top: 0 !important;
+        flex-shrink: 0 !important;
+      }
+      #headerRow2MenuMode:not(.hidden),
+      #headerRow2StageMode:not(.hidden) {
+        display: flex !important;
+        align-items: center !important;
+        gap: 5px !important;
+        width: auto !important;
+      }
+      #headerRow2StageCatBadge {
+        display: none !important;
+      }
+      #backToMainMenuBtn {
+        padding: 4px 8px !important;
+        font-size: 10.5px !important;
+        border-radius: 8px !important;
+      }
+      #headerRow3 {
+        order: 3 !important;
+        flex: 1 1 0% !important;
+        min-width: 0 !important;
+        border-top: 0 !important;
+        padding-top: 0 !important;
+        margin-top: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+      }
+      #headerRow3 #practiceSubBar:not(.hidden) {
+        margin-top: 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        width: 100% !important;
+      }
+      #headerRow3 #practiceSubBar > button {
+        padding: 4px 5px !important;
+        font-size: 10.5px !important;
+      }
+      #headerStageSingleBar:not(.hidden) {
+        width: 100% !important;
+        padding: 0 4px !important;
+      }
+      #headerActionsCluster {
+        order: 4 !important;
+        margin-left: auto !important;
+      }
+
+      /* Spacious Main Menu Stage (#tab0Content) in Landscape */
+      #tab0Content:not(.hidden) {
+        flex: 1 1 0% !important;
+        min-height: 0 !important;
+        height: 100% !important;
+        overflow-y: auto !important;
+        margin: 0 !important;
+        padding-bottom: 6px !important;
+      }
+      #tab0Content:not(.hidden) #hubPrimaryGrid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      }
+      #tab0Content:not(.hidden) #hubToolsGrid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      }
+    }
   </style>
   <script>
     if (window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)) {
@@ -1311,72 +1416,197 @@
   <!-- Mobile App Wrapper (Max Width 480px) -->
   <div id="appRoot" class="w-full max-w-[480px] min-h-screen shrink-0 flex flex-col px-3 pt-0 pb-12 relative">
 
-    <!-- Sticky Safe-Area Top Header & Navigation Wrapper (v5.7 Portrait + Landscape Cockpit) -->
+    <!-- Sticky Safe-Area Top 3-Row Header & Stage Switcher (v8.2 Clean Zero-Clutter Header) -->
     <div id="topFixedBar" class="safe-top-pad">
-    <div id="landscapeTopRow" class="portrait-contents">
-      <!-- ================= HEADER CARD ================= -->
-      <header id="appHeaderCard" class="navy-card rounded-2xl p-3 mb-2 flex items-center justify-between">
-        <!-- App Title & Icon -->
-        <div id="headerBrandCluster" class="flex items-center gap-2.5">
-          <img id="headerAppIconImg" src="" alt="Stick Count Pro Icon" class="w-11 h-11 rounded-xl shadow-lg shadow-cyan-500/30 border border-cyan-500/40 object-cover shrink-0">
-          <div id="headerTitleBlock">
-            <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5 flex-wrap">
-              <span class="header-app-name-text">Stick Count Pro</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v8.1</span>
-              <button type="button" id="headerStudioNameBadge" onclick="openMyStudioSetupModal(true)" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/45 font-extrabold transition active:scale-95" title="マイスタジオ登録・好きな曲やアルバムの一括追加">✨ マイスタジオ登録</button>
-            </h1>
-            <p id="headerSubTagline" class="header-app-sub-text text-[11px] text-slate-400 font-medium">Precision Drum Tempo &amp; Live System</p>
+      <div id="landscapeTopRow" class="portrait-contents">
+        <!-- ================= 3-ROW CLEAN HEADER CARD (v8.2) ================= -->
+        <header id="appHeaderCard" class="navy-card rounded-2xl p-2.5 mb-1.5 space-y-2 border border-cyan-500/25">
+          <!-- 【1段目】 Stick Count Pro v8.2 (左) ＆ 音ON・歯車マーク (右) -->
+          <div id="headerRow1" class="flex items-center justify-between gap-2">
+            <div id="headerBrandCluster" class="flex items-center gap-2 min-w-0">
+              <img id="headerAppIconImg" src="" alt="Stick Count Pro Icon" class="w-9 h-9 rounded-xl shadow-md shadow-cyan-500/30 border border-cyan-500/40 object-cover shrink-0">
+              <div id="headerTitleBlock" class="min-w-0">
+                <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5 min-w-0">
+                  <span class="header-app-name-text truncate">Stick Count Pro</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30 shrink-0">v8.2</span>
+                </h1>
+              </div>
+            </div>
+
+            <!-- Action Buttons Right (Moved up to Row 1 right next to Stick Count Pro!) -->
+            <div id="headerActionsCluster" class="flex items-center gap-1.5 shrink-0">
+              <button type="button" id="landscapeSwapBtn" onclick="toggleLandscapePaneOrder()" class="landscape-only-inline hidden px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/40 text-[10px] font-extrabold whitespace-nowrap shrink-0 active:scale-95 transition" title="横向き時の固定画面とスクロール画面の左右を入れ替え">
+                ⇄ 左固定
+              </button>
+              <button type="button" id="masterAudioBtn" onclick="toggleMasterAudio()" class="px-2.5 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1 whitespace-nowrap shrink-0 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 glow-emerald">
+                <span id="masterAudioIcon">🔊</span>
+                <span id="masterAudioText">音ON</span>
+              </button>
+              <button type="button" id="headerSettingsBtn" onclick="openModal('settingsModal')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-600 flex items-center justify-center text-base shadow-sm active:bg-slate-700 transition shrink-0" title="設定">
+                ⚙️
+              </button>
+            </div>
+          </div>
+
+          <!-- 【2段目】 ステージ中は「← メインメニュー」ボタン ／ メインメニュー画面では「✨ マイスタジオ登録」 -->
+          <div id="headerRow2" class="pt-1.5 border-t border-slate-800/80">
+            <!-- Shown when on Main Menu (tab 0) -->
+            <div id="headerRow2MenuMode" class="flex items-center justify-between gap-2">
+              <button type="button" id="headerStudioNameBadge" onclick="openMyStudioSetupModal(true)" class="text-[11px] px-2.5 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/45 font-extrabold transition active:scale-95 truncate" title="マイスタジオ登録・好きな曲やアルバムの一括追加">✨ マイスタジオ登録</button>
+              <button type="button" id="headerResumeStageBtn" onclick="resumeLastStageFromMenu()" class="hidden px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/40 text-[11px] font-extrabold whitespace-nowrap active:scale-95 transition">↩ 前の画面へ戻る</button>
+            </div>
+
+            <!-- Shown when inside ANY Stage (tabs 1..9) -->
+            <div id="headerRow2StageMode" class="hidden flex items-center justify-between gap-2">
+              <button type="button" id="backToMainMenuBtn" onclick="openMainMenuStage()" class="py-1.5 px-3 rounded-xl bg-slate-800/95 hover:bg-slate-700 active:scale-95 text-cyan-200 border border-cyan-400/55 text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition whitespace-nowrap">
+                <span>🏠</span>
+                <span id="backToMainMenuLabel">← メインメニュー</span>
+              </button>
+              <span id="headerRow2StageCatBadge" class="text-[11px] font-black px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-400/40 truncate">🎮 ゲーム</span>
+            </div>
+          </div>
+
+          <!-- 【3段目】 ゲーム等のステージボタン配置スペース（メインメニュー画面ではサブタイトル表示） -->
+          <div id="headerRow3" class="pt-1 border-t border-slate-800/60">
+            <!-- Shown on Main Menu (tab 0) -->
+            <p id="headerSubTagline" class="header-app-sub-text text-[11px] text-slate-400 font-medium px-0.5">Precision Drum Tempo &amp; Live System</p>
+
+            <!-- Shown inside 🎮 ゲーム Stage (Tabs 7, 1, 2, 3, 8): Game Mode Buttons neatly in Row 3! -->
+            <div id="practiceSubBar" class="hidden grid grid-cols-5 gap-1">
+              <button type="button" id="tabBtn7" onclick="switchTab(7)" class="py-1.5 px-0.5 text-[10.5px] font-extrabold rounded-lg transition text-white bg-emerald-600 border border-emerald-400/60 whitespace-nowrap">🎯 ピタリ</button>
+              <button type="button" id="tabBtn1" onclick="switchTab(1)" class="py-1.5 px-0.5 text-[10.5px] font-extrabold rounded-lg transition text-slate-300 bg-slate-900/80 border border-slate-800 whitespace-nowrap">🥁 通常</button>
+              <button type="button" id="tabBtn2" onclick="switchTab(2)" class="py-1.5 px-0.5 text-[10.5px] font-extrabold rounded-lg transition text-slate-300 bg-slate-900/80 border border-slate-800 whitespace-nowrap">🔥 コンボ</button>
+              <button type="button" id="tabBtn3" onclick="switchTab(3)" class="py-1.5 px-0.5 text-[10.5px] font-extrabold rounded-lg transition text-slate-300 bg-slate-900/80 border border-slate-800 whitespace-nowrap">🎲 テスト</button>
+              <button type="button" id="tabBtn8" onclick="switchTab(8)" class="py-1.5 px-0.5 text-[10.5px] font-extrabold rounded-lg transition text-fuchsia-200 bg-fuchsia-950/50 border border-fuchsia-500/40 whitespace-nowrap">🎵 曲出し</button>
+            </div>
+
+            <!-- Shown inside LIVE / メトロ / 編集 / 曲追加 Stages: Clean Stage Bar in Row 3 -->
+            <div id="headerStageSingleBar" class="hidden flex items-center justify-between gap-2">
+              <span id="headerStageSingleTitle" class="text-xs font-black text-cyan-300 px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/35 truncate">🎸 LIVE ステージ</span>
+              <div id="headerStageQuickRight" class="flex items-center gap-1 shrink-0"></div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Legacy hidden nav kept in DOM so existing ID references never error -->
+        <nav id="mainControlPanel" class="hidden" aria-hidden="true">
+          <div id="mainNavRow1">
+            <button type="button" id="tabBtn5" onclick="switchTab(5)">🎸 LIVE</button>
+            <button type="button" id="tabBtn9" onclick="switchTab(9)">⏱️ メトロ</button>
+            <button type="button" id="tabBtn4" onclick="switchTab(4)">✏️ 編集</button>
+            <button type="button" id="mainBtnPractice" onclick="openPracticeGroup()">🎮 ゲーム</button>
+          </div>
+          <div id="mainNavRow2">
+            <button type="button" id="quickBtnCamera" onclick="openPasteSetlistModal()">📋 セトリ貼付</button>
+            <button type="button" id="quickBtnSongFinder" onclick="switchTab(8)">🎵 曲出し</button>
+            <button type="button" id="tabBtn6" onclick="switchTab(6)">➕ 曲追加</button>
+            <button type="button" id="quickBtnVault" onclick="openMasterVaultModal()">🗂️ 曲DB</button>
+          </div>
+        </nav>
+      </div>
+    </div>
+
+    <!-- ================= TAB 0: DEDICATED SPACIOUS MAIN MENU STAGE (v8.2) ================= -->
+    <section id="tab0Content" class="space-y-3 mb-3">
+      <div class="navy-card rounded-2xl p-3.5 space-y-3 border-2 border-cyan-500/35 shadow-2xl">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-800/90 pb-2">
+          <div>
+            <h2 id="hubHeadingTitle" class="text-sm font-black text-white flex items-center gap-1.5">🎛️ メインメニュー</h2>
+            <p id="hubHeadingSub" class="text-[10.5px] text-slate-300 mt-0.5">使いたいステージを選ぶとメニューが消えてスッキリ集中できます</p>
+          </div>
+          <span class="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 shrink-0">STAGE SELECT</span>
+        </div>
+
+        <!-- Primary 4 Stages (Large 2x2 Cards) -->
+        <div id="hubPrimaryGrid" class="grid grid-cols-2 gap-2.5">
+          <!-- 🎮 ゲーム -->
+          <button type="button" id="hubCardGame" onclick="openPracticeGroup()" class="hub-stage-card rounded-2xl p-3.5 text-left flex flex-col justify-between gap-2 relative overflow-hidden border-emerald-400/50">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-2xl">🎮</span>
+              <span id="hubGameBadge" class="text-[9.5px] font-black px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200 border border-emerald-400/50">人気・感覚磨き</span>
+            </div>
+            <div>
+              <div id="hubGameTitle" class="text-base font-black text-white leading-snug">ゲーム・練習</div>
+              <p id="hubGameDesc" class="text-[10.5px] text-emerald-200/85 leading-snug mt-0.5">ピタリ当て・コンボ・5打目クリック</p>
+            </div>
+          </button>
+
+          <!-- 🎸 LIVE -->
+          <button type="button" id="hubCardLive" onclick="switchTab(5)" class="hub-stage-card rounded-2xl p-3.5 text-left flex flex-col justify-between gap-2 relative overflow-hidden border-cyan-400/50">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-2xl">🎸</span>
+              <span id="hubLiveBadge" class="text-[9.5px] font-black px-2 py-0.5 rounded-full bg-cyan-500/25 text-cyan-200 border border-cyan-400/50">本番ステージ</span>
+            </div>
+            <div>
+              <div id="hubLiveTitle" class="text-base font-black text-white leading-snug">LIVE</div>
+              <p id="hubLiveDesc" class="text-[10.5px] text-cyan-200/85 leading-snug mt-0.5">本番セトリ表示 ＆ カウント点滅</p>
+            </div>
+          </button>
+
+          <!-- ⏱️ メトロ -->
+          <button type="button" id="hubCardMetro" onclick="switchTab(9)" class="hub-stage-card rounded-2xl p-3.5 text-left flex flex-col justify-between gap-2 relative overflow-hidden border-teal-400/45">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-2xl">⏱️</span>
+              <span id="hubMetroBadge" class="text-[9.5px] font-black px-2 py-0.5 rounded-full bg-teal-500/25 text-teal-200 border border-teal-400/50">光る振り子</span>
+            </div>
+            <div>
+              <div id="hubMetroTitle" class="text-base font-black text-white leading-snug">メトロノーム</div>
+              <p id="hubMetroDesc" class="text-[10.5px] text-slate-300 leading-snug mt-0.5">全拍子・細分化・無音ギャップ練習</p>
+            </div>
+          </button>
+
+          <!-- ✏️ 編集 -->
+          <button type="button" id="hubCardEdit" onclick="switchTab(4)" class="hub-stage-card rounded-2xl p-3.5 text-left flex flex-col justify-between gap-2 relative overflow-hidden border-amber-400/45">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-2xl">✏️</span>
+              <span id="hubEditBadge" class="text-[9.5px] font-black px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-200 border border-amber-400/50">リスト作成</span>
+            </div>
+            <div>
+              <div id="hubEditTitle" class="text-base font-black text-white leading-snug">セトリ編集</div>
+              <p id="hubEditDesc" class="text-[10.5px] text-slate-300 leading-snug mt-0.5">曲順入替・文字サイズ・A4印刷</p>
+            </div>
+          </button>
+        </div>
+
+        <!-- Secondary 4 Direct Tools (Clean 2x2 Sub-Cards) -->
+        <div class="pt-2 border-t border-slate-800/80 space-y-1.5">
+          <div id="hubToolsHeading" class="text-[10.5px] font-extrabold text-slate-400 px-0.5">🛠️ 曲登録・検索・便利ツール</div>
+          <div id="hubToolsGrid" class="grid grid-cols-2 gap-2">
+            <button type="button" id="hubBtnMatcher" onclick="switchTab(8)" class="py-2.5 px-3 rounded-xl bg-fuchsia-950/50 hover:bg-fuchsia-900/60 active:scale-95 border border-fuchsia-500/40 text-left flex items-center gap-2 transition">
+              <span class="text-lg shrink-0">🎵</span>
+              <div class="min-w-0">
+                <div id="hubToolMatcherTitle" class="text-xs font-black text-fuchsia-200 truncate">曲出し</div>
+                <div id="hubToolMatcherSub" class="text-[9.5px] text-fuchsia-300/75 truncate">4打から曲を検索</div>
+              </div>
+            </button>
+
+            <button type="button" id="hubBtnAdd" onclick="switchTab(6)" class="py-2.5 px-3 rounded-xl bg-indigo-950/50 hover:bg-indigo-900/60 active:scale-95 border border-indigo-500/40 text-left flex items-center gap-2 transition">
+              <span class="text-lg shrink-0">➕</span>
+              <div class="min-w-0">
+                <div id="hubToolAddTitle" class="text-xs font-black text-indigo-200 truncate">曲追加</div>
+                <div id="hubToolAddSub" class="text-[9.5px] text-indigo-300/75 truncate">新曲・AI曲認識</div>
+              </div>
+            </button>
+
+            <button type="button" id="hubBtnPaste" onclick="openPasteSetlistModal()" class="py-2.5 px-3 rounded-xl bg-cyan-950/50 hover:bg-cyan-900/60 active:scale-95 border border-cyan-500/40 text-left flex items-center gap-2 transition">
+              <span class="text-lg shrink-0">📋</span>
+              <div class="min-w-0">
+                <div id="hubToolPasteTitle" class="text-xs font-black text-cyan-200 truncate">セトリ貼付</div>
+                <div id="hubToolPasteSub" class="text-[9.5px] text-cyan-300/75 truncate">LINE・文字一括取込</div>
+              </div>
+            </button>
+
+            <button type="button" id="hubBtnVault" onclick="openMasterVaultModal()" class="py-2.5 px-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 border border-slate-600/80 text-left flex items-center gap-2 transition">
+              <span class="text-lg shrink-0">🗂️</span>
+              <div class="min-w-0">
+                <div id="hubToolVaultTitle" class="text-xs font-black text-slate-100 truncate">曲DB・譜面</div>
+                <div id="hubToolVaultSub" class="text-[9.5px] text-slate-400 truncate">全登録曲・動画保管</div>
+              </div>
+            </button>
           </div>
         </div>
-
-        <!-- Action Buttons Right -->
-        <div id="headerActionsCluster" class="flex items-center gap-1.5 shrink-0">
-          <!-- Landscape-only 1-Tap Left/Right Split Swap Button -->
-          <button type="button" id="landscapeSwapBtn" onclick="toggleLandscapePaneOrder()" class="landscape-only-inline hidden px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/40 text-[10px] font-extrabold whitespace-nowrap shrink-0 active:scale-95 transition" title="横向き時の固定画面とスクロール画面の左右を入れ替え">
-            ⇄ 左固定
-          </button>
-
-          <!-- Master Mute Toggle Pill -->
-          <button id="masterAudioBtn" onclick="toggleMasterAudio()" class="px-2.5 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1 whitespace-nowrap shrink-0 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 glow-emerald">
-            <span id="masterAudioIcon">🔊</span>
-            <span id="masterAudioText">音ON</span>
-          </button>
-
-          <!-- Settings Button -->
-          <button type="button" id="headerSettingsBtn" onclick="openModal('settingsModal')" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-600 flex items-center justify-center text-base shadow-sm active:bg-slate-700 transition shrink-0" title="設定">
-            ⚙️
-          </button>
-        </div>
-      </header>
-
-      <!-- ================= STREAMLINED 2-ROW MAIN PANEL + 1-TAP DIRECT ACTIONS (v5.7) ================= -->
-      <nav id="mainControlPanel" class="p-1.5 rounded-2xl navy-card space-y-1.5 border border-cyan-500/25">
-        <!-- Row 1: 4 Primary Views (v7.9 案A: LIVE / メトロ / 編集 / 練習) -->
-        <div id="mainNavRow1" class="grid grid-cols-4 gap-1">
-          <button type="button" id="tabBtn5" onclick="switchTab(5)" class="py-2 px-1 text-xs font-extrabold rounded-xl transition text-white bg-cyan-600 border border-cyan-400/60 shadow-md whitespace-nowrap">🎸 LIVE</button>
-          <button type="button" id="tabBtn9" onclick="switchTab(9)" class="py-2 px-1 text-xs font-extrabold rounded-xl transition text-slate-300 bg-slate-900/75 hover:text-white border border-slate-800 whitespace-nowrap">⏱️ メトロ</button>
-          <button type="button" id="tabBtn4" onclick="switchTab(4)" class="py-2 px-1 text-xs font-extrabold rounded-xl transition text-slate-300 bg-slate-900/75 hover:text-white border border-slate-800 whitespace-nowrap">✏️ 編集</button>
-          <button type="button" id="mainBtnPractice" onclick="openPracticeGroup()" class="py-2 px-1 text-xs font-extrabold rounded-xl transition text-slate-300 bg-slate-900/75 hover:text-white border border-slate-800 whitespace-nowrap">🎮 ゲーム</button>
-        </div>
-        <!-- Row 2: 4 One-Tap Direct Tools (カメラ取込 / 曲出し / 曲追加 / 曲DB) -->
-        <div id="mainNavRow2" class="grid grid-cols-4 gap-1">
-          <button type="button" id="quickBtnCamera" onclick="openPasteSetlistModal()" class="py-1.5 px-1 text-[11px] font-extrabold rounded-xl transition text-cyan-200 bg-cyan-950/55 hover:bg-cyan-900/65 active:scale-95 border border-cyan-500/35 text-center whitespace-nowrap flex items-center justify-center gap-0.5 shadow-sm">📋 セトリ貼付</button>
-          <button type="button" id="quickBtnSongFinder" onclick="switchTab(8)" class="py-1.5 px-1 text-[11px] font-extrabold rounded-xl transition text-fuchsia-200 bg-fuchsia-950/45 hover:bg-fuchsia-900/60 active:scale-95 border border-fuchsia-500/35 whitespace-nowrap">🎵 曲出し</button>
-          <button type="button" id="tabBtn6" onclick="switchTab(6)" class="py-1.5 px-1 text-[11px] font-extrabold rounded-xl transition text-slate-300 bg-slate-900/70 hover:text-white border border-slate-800 whitespace-nowrap">➕ 曲追加</button>
-          <button type="button" id="quickBtnVault" onclick="openMasterVaultModal()" class="py-1.5 px-1 text-[11px] font-extrabold rounded-xl transition text-indigo-200 bg-indigo-950/45 hover:bg-indigo-900/60 border border-indigo-500/35 whitespace-nowrap">🗂️ 曲DB</button>
-        </div>
-      </nav>
-    </div>
-
-    <!-- Practice & Game Sub-Mode Bar (Visible inside ゲーム・練習 modes: Tabs 7, 1, 2, 3, 8) -->
-    <div id="practiceSubBar" class="hidden mt-1.5 p-1 rounded-xl navy-card-alt border border-cyan-500/30 grid grid-cols-5 gap-1">
-      <button type="button" id="tabBtn7" onclick="switchTab(7)" class="py-1.5 px-0.5 text-[10px] font-extrabold rounded-lg transition text-white bg-emerald-600 border border-emerald-400/60 whitespace-nowrap">🎯 ピタリ</button>
-      <button type="button" id="tabBtn1" onclick="switchTab(1)" class="py-1.5 px-0.5 text-[10px] font-extrabold rounded-lg transition text-slate-300 bg-slate-900/80 border border-slate-800 whitespace-nowrap">🥁 通常</button>
-      <button type="button" id="tabBtn2" onclick="switchTab(2)" class="py-1.5 px-0.5 text-[10px] font-extrabold rounded-lg transition text-slate-300 bg-slate-900/80 border border-slate-800 whitespace-nowrap">🔥 コンボ</button>
-      <button type="button" id="tabBtn3" onclick="switchTab(3)" class="py-1.5 px-0.5 text-[10px] font-extrabold rounded-lg transition text-slate-300 bg-slate-900/80 border border-slate-800 whitespace-nowrap">🎲 テスト</button>
-      <button type="button" id="tabBtn8" onclick="switchTab(8)" class="py-1.5 px-0.5 text-[10px] font-extrabold rounded-lg transition text-fuchsia-200 bg-fuchsia-950/50 border border-fuchsia-500/40 whitespace-nowrap">🎵 曲出し</button>
-    </div>
-    </div>
+      </div>
+    </section>
 
     <!-- v7.8 First-Step Success Coach Banner (Appears right after registering favorite songs in My Studio!) -->
     <div id="firstSuccessCoachBanner" class="hidden mb-2 navy-card rounded-2xl p-3 border-2 border-amber-400/70 bg-gradient-to-r from-amber-950/65 via-slate-900 to-cyan-950/65 shadow-xl">
@@ -2736,8 +2966,11 @@
           </div>
           <p id="setStartupModeDesc" class="text-[10px] text-slate-300 leading-snug">最初はゲームで楽しく感覚を磨き、本格的にバンドや練習で使う時は「LIVE」や「メトロノーム」など好きな画面から直接スタートできます。</p>
           <div class="grid grid-cols-2 gap-1.5 text-[11px] font-extrabold">
-            <button type="button" id="startupModeBtn-game" onclick="setAppStartupMode('game')" class="py-2.5 px-2 rounded-xl bg-emerald-600 text-white border border-emerald-400 shadow-md text-left flex items-center gap-1.5 transition">
-              <span>🎮</span><span id="startupModeLbl-game" class="truncate">ピタリゲーム (初期値)</span>
+            <button type="button" id="startupModeBtn-menu" onclick="setAppStartupMode('menu')" class="py-2.5 px-2 rounded-xl bg-emerald-600 text-white border border-emerald-400 shadow-md text-left flex items-center gap-1.5 transition">
+              <span>🏠</span><span id="startupModeLbl-menu" class="truncate">メインメニュー (標準)</span>
+            </button>
+            <button type="button" id="startupModeBtn-game" onclick="setAppStartupMode('game')" class="py-2.5 px-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:text-white text-left flex items-center gap-1.5 transition">
+              <span>🎮</span><span id="startupModeLbl-game" class="truncate">ピタリゲーム (直接開く)</span>
             </button>
             <button type="button" id="startupModeBtn-live" onclick="setAppStartupMode('live')" class="py-2.5 px-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:text-white text-left flex items-center gap-1.5 transition">
               <span>🎸</span><span id="startupModeLbl-live" class="truncate">LIVEステージ</span>
@@ -2748,8 +2981,8 @@
             <button type="button" id="startupModeBtn-practice" onclick="setAppStartupMode('practice')" class="py-2.5 px-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:text-white text-left flex items-center gap-1.5 transition">
               <span>🥁</span><span id="startupModeLbl-practice" class="truncate">通常カウント (5打目移行)</span>
             </button>
-            <button type="button" id="startupModeBtn-last" onclick="setAppStartupMode('last')" class="col-span-2 py-2 px-2.5 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:text-white text-center flex items-center justify-center gap-1.5 transition">
-              <span>🔄</span><span id="startupModeLbl-last" class="truncate">前回閉じた画面を記憶して開く</span>
+            <button type="button" id="startupModeBtn-last" onclick="setAppStartupMode('last')" class="py-2.5 px-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:text-white text-left flex items-center gap-1.5 transition">
+              <span>🔄</span><span id="startupModeLbl-last" class="truncate">前回閉じた画面を記憶</span>
             </button>
           </div>
         </div>
@@ -3076,7 +3309,7 @@
         <div class="navy-card-alt p-3 rounded-2xl space-y-2.5 border border-indigo-500/35">
           <div class="flex items-center justify-between">
             <span class="font-extrabold text-indigo-300">🧪 モニター検証・診断＆データ初期化</span>
-            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v8.1 製品版</span>
+            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v8.2 製品版</span>
           </div>
           <p class="text-[10px] text-slate-300 leading-relaxed">
             モニターの方からの動作確認レポート作成や、テスト・出荷用の初期データ切替が行えます。
@@ -6492,7 +6725,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v8.1.html';
+      const fileName = customFilename || 'StickCountPro_v8.2.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -7577,7 +7810,7 @@
     <div class="safe-modal-card navy-card w-full max-w-md rounded-3xl flex flex-col overflow-hidden shadow-2xl border-2 border-cyan-500/40">
       <div class="p-3.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
         <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5 truncate">
-          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v8.1)
+          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v8.2)
         </h3>
         <button type="button" onclick="closeModal('privacyLegalModal')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow shrink-0">← 戻る</button>
       </div>
@@ -7605,7 +7838,7 @@
           <div class="font-extrabold text-indigo-300">4. 免責事項・製品情報</div>
           <p class="text-[11px] text-slate-300">
             重要な本番前には「☁️ バックアップ」機能よりデータの控えを保存することを推奨いたします。ステージ演奏時の音量および端末の固定・落下防止には十分ご注意ください。<br>
-            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v8.1 (Commercial Release Edition)</span>
+            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v8.2 (Commercial Release Edition)</span>
           </p>
         </div>
       </div>
@@ -8711,7 +8944,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${escapeHtmlSafe(setlistName)}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v8.1 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v8.2 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -11416,7 +11649,7 @@
       const isLandscape = isLandscapeCockpitActive();
 
       const report = [
-        '【Stick Count Pro v8.1 モニター動作確認レポート】',
+        '【Stick Count Pro v8.2 モニター動作確認レポート】',
         `・日時: ${new Date().toLocaleString('ja-JP')}`,
         `・端末画面: ${window.innerWidth}x${window.innerHeight} (${isLandscape ? '横向き2画面モード' : '縦向きモード'})`,
         `・起動形態: ${isStandalone ? 'ホーム画面アプリ(PWA)' : 'ブラウザ起動'}`,
@@ -11431,7 +11664,7 @@
 
       if (navigator.share) {
         try {
-          await navigator.share({ title: 'Stick Count Pro v8.1 モニターレポート', text: report });
+          await navigator.share({ title: 'Stick Count Pro v8.2 モニターレポート', text: report });
           showFloatingToast('📤 モニターレポート共有シートを開きました');
           return;
         } catch (err) {
@@ -12847,7 +13080,7 @@
       const passCnt = recent.filter(x => x.pass).length;
       const avgJit = Math.round(recent.reduce((s, x) => s + (x.jit || 0), 0) / recent.length);
       const lines = [
-        `【Stick Count Pro v8.1 カウント成長カルテ】`,
+        `【Stick Count Pro v8.2 カウント成長カルテ】`,
         `・累計カウント記録: ${logs.length}回`,
         `・直近${recent.length}回の合格率: ${Math.round((passCnt / recent.length) * 100)}% ／ 平均ブレ幅: ${avgJit}ms`,
         `・現在の設定: ${appState.fifthPredMode === 'trend' ? '②加速度予測' : '①後半重視'} ＋ ${appState.sixthAfterMode === 'keep' ? '実測BPM維持' : '目標BPM合流'}`,
@@ -16123,6 +16356,298 @@
       syncProMetroPendulumWeightByBpm();
       syncProMetroPendulumToggleUI();
       resetProMetroPendulumRestPose();
+    });
+
+
+    /* ==========================================================================
+       29. v8.2 STAGE-DRIVEN MAIN MENU AUTO-HIDE & 3-ROW CLEAN HEADER CONTROLLER
+           - Tab 0 = Dedicated Spacious Main Menu Stage (All busy stages hidden)
+           - Entering ANY Stage (Game / LIVE / Metro / Edit / Add) hides Main Menu 100%
+           - Header Row 1: App Brand + Audio ON + Settings Gear
+           - Header Row 2: [🏠 ← メインメニュー] Back Button + Active Stage Category
+           - Header Row 3: Stage Buttons (e.g. Game sub-modes or Stage quick actions)
+       ========================================================================== */
+    STARTUP_MODES_V80.menu = {
+      tab: 0,
+      jaShort: '🏠 メインメニュー',
+      enShort: '🏠 Main Menu',
+      jaFull: 'メインメニュー (標準)',
+      enFull: 'Main Menu (Default)'
+    };
+    STARTUP_MODES_V80.game = {
+      tab: 7,
+      jaShort: '🎮 ゲーム',
+      enShort: '🎮 Game',
+      jaFull: 'ピタリゲーム (直接開く)',
+      enFull: 'Tempo Game (Direct)'
+    };
+    STARTUP_MODES_V80.last = {
+      tab: 0,
+      jaShort: '🔄 前回記憶',
+      enShort: '🔄 Last Screen',
+      jaFull: '前回閉じた画面を記憶',
+      enFull: 'Resume Last Screen'
+    };
+
+    // One-time v8.2 upgrade migration so user immediately experiences the clean Main Menu -> Stage auto-hide flow,
+    // while preserving any future Startup Mode changes they make in Settings!
+    if (!appState._v82CleanMenuReady) {
+      appState._v82CleanMenuReady = true;
+      appState.startupMode = 'menu';
+    }
+    if (!STARTUP_MODES_V80[appState.startupMode]) {
+      appState.startupMode = 'menu';
+    }
+
+    let lastActiveStageTabV82 = 0;
+
+    // Update syncStartupModeUI so all 6 grid buttons (2x3) style uniformly without col-span-2 override
+    syncStartupModeUI = function() {
+      const mode = STARTUP_MODES_V80[appState.startupMode] ? appState.startupMode : 'menu';
+      const isEn = (appState.language === 'en');
+      const info = STARTUP_MODES_V80[mode];
+
+      const pill = document.getElementById('setStartupModeActivePill');
+      if (pill && info) {
+        pill.textContent = isEn ? info.enShort : info.jaShort;
+      }
+
+      ['menu', 'game', 'live', 'metro', 'practice', 'last'].forEach(k => {
+        const cfg = STARTUP_MODES_V80[k];
+        if (!cfg) return;
+        const btn = document.getElementById(`startupModeBtn-${k}`);
+        const lbl = document.getElementById(`startupModeLbl-${k}`);
+        if (lbl) {
+          lbl.textContent = isEn ? cfg.enFull : cfg.jaFull;
+        }
+        if (!btn) return;
+        if (k === mode) {
+          btn.className = 'py-2.5 px-2 rounded-xl bg-emerald-600 text-white border border-emerald-400 shadow-md text-left flex items-center gap-1.5 transition';
+        } else {
+          btn.className = 'py-2.5 px-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:text-white text-left flex items-center gap-1.5 transition';
+        }
+      });
+    };
+
+    resolveInitialBootTabV80 = function() {
+      const mode = STARTUP_MODES_V80[appState.startupMode] ? appState.startupMode : 'menu';
+      if (mode === 'last') {
+        const savedTab = Number(appState.activeTab);
+        return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].includes(savedTab) ? savedTab : 0;
+      }
+      return typeof STARTUP_MODES_V80[mode].tab === 'number' ? STARTUP_MODES_V80[mode].tab : 0;
+    };
+
+    function openMainMenuStage() {
+      if (appState.activeTab && appState.activeTab !== 0) {
+        lastActiveStageTabV82 = appState.activeTab;
+      }
+      if (typeof isLandscapeCockpitActive === 'function' && isLandscapeCockpitActive() && isLandscapeTopBarHidden) {
+        setLandscapeTopBarHidden(false, false);
+      }
+      switchTab(0);
+    }
+
+    function resumeLastStageFromMenu() {
+      const target = [1, 2, 3, 4, 5, 6, 7, 8, 9].includes(lastActiveStageTabV82) ? lastActiveStageTabV82 : 7;
+      switchTab(target);
+    }
+
+    function getStageHeaderMetadataV82(tabNum) {
+      const isEn = (appState.language === 'en');
+      if ([7, 1, 2, 3, 8].includes(tabNum)) {
+        return {
+          catText: isEn ? '🎮 GAME' : '🎮 ゲーム',
+          catCls: 'text-[11px] font-black px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/45 truncate',
+          isGameGroup: true,
+          singleTitle: '',
+          singleCls: '',
+          quickRightHtml: ''
+        };
+      }
+      if (tabNum === 5) {
+        return {
+          catText: '🎸 LIVE',
+          catCls: 'text-[11px] font-black px-2.5 py-1 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/45 truncate',
+          isGameGroup: false,
+          singleTitle: isEn ? '🎸 LIVE Stage' : '🎸 LIVE ステージ',
+          singleCls: 'text-xs font-black text-cyan-200 px-2.5 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/45 truncate',
+          quickRightHtml: `<button type="button" onclick="switchTab(4)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 text-[11px] font-extrabold active:scale-95 transition">${isEn ? '✏️ Edit List' : '✏️ セトリ編集へ'}</button>`
+        };
+      }
+      if (tabNum === 9) {
+        return {
+          catText: isEn ? '⏱️ METRO' : '⏱️ メトロ',
+          catCls: 'text-[11px] font-black px-2.5 py-1 rounded-xl bg-teal-500/20 text-teal-200 border border-teal-400/45 truncate',
+          isGameGroup: false,
+          singleTitle: isEn ? '⏱️ Pro Metronome' : '⏱️ プロ・メトロノーム',
+          singleCls: 'text-xs font-black text-teal-200 px-2.5 py-1 rounded-lg bg-teal-500/20 border border-teal-400/45 truncate',
+          quickRightHtml: `<button type="button" onclick="switchTab(5)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/35 text-[11px] font-extrabold active:scale-95 transition">${isEn ? '🎸 LIVE' : '🎸 LIVEへ'}</button>`
+        };
+      }
+      if (tabNum === 4) {
+        return {
+          catText: isEn ? '✏️ EDIT' : '✏️ 編集',
+          catCls: 'text-[11px] font-black px-2.5 py-1 rounded-xl bg-amber-500/20 text-amber-200 border border-amber-400/45 truncate',
+          isGameGroup: false,
+          singleTitle: isEn ? '✏️ Setlist Editor' : '✏️ セトリ編集',
+          singleCls: 'text-xs font-black text-amber-200 px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/45 truncate',
+          quickRightHtml: `<button type="button" onclick="switchTab(5)" class="px-2.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white border border-cyan-300/50 text-[11px] font-black shadow-sm active:scale-95 transition">${isEn ? '🎸 View LIVE' : '🎸 LIVE画面で確認'}</button>`
+        };
+      }
+      if (tabNum === 6) {
+        return {
+          catText: isEn ? '➕ ADD SONG' : '➕ 曲追加',
+          catCls: 'text-[11px] font-black px-2.5 py-1 rounded-xl bg-indigo-500/20 text-indigo-200 border border-indigo-400/45 truncate',
+          isGameGroup: false,
+          singleTitle: isEn ? '➕ Add Song & AI Match' : '➕ 曲追加・AI曲認識',
+          singleCls: 'text-xs font-black text-indigo-200 px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/45 truncate',
+          quickRightHtml: `<button type="button" onclick="openMasterVaultModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-200 border border-indigo-400/40 text-[11px] font-extrabold active:scale-95 transition">${isEn ? '🗂️ Song DB' : '🗂️ 曲DBを開く'}</button>`
+        };
+      }
+      return null;
+    }
+
+    function syncClean3RowHeaderV82(tabNum) {
+      const isMainMenu = (tabNum === 0);
+      const isEn = (appState.language === 'en');
+
+      const tab0El = document.getElementById('tab0Content');
+      if (tab0El) tab0El.classList.toggle('hidden', !isMainMenu);
+
+      const row2Menu = document.getElementById('headerRow2MenuMode');
+      const row2Stage = document.getElementById('headerRow2StageMode');
+      const resumeBtn = document.getElementById('headerResumeStageBtn');
+      const backLbl = document.getElementById('backToMainMenuLabel');
+      const catBadge = document.getElementById('headerRow2StageCatBadge');
+
+      const subTagline = document.getElementById('headerSubTagline');
+      const pracSubBar = document.getElementById('practiceSubBar');
+      const singleBar = document.getElementById('headerStageSingleBar');
+      const singleTitle = document.getElementById('headerStageSingleTitle');
+      const singleRight = document.getElementById('headerStageQuickRight');
+
+      if (backLbl) {
+        backLbl.textContent = isEn ? '← Main Menu' : '← メインメニュー';
+      }
+
+      if (isMainMenu) {
+        if (row2Menu) row2Menu.classList.remove('hidden');
+        if (row2Stage) row2Stage.classList.add('hidden');
+        if (resumeBtn) {
+          const hasPrev = [1, 2, 3, 4, 5, 6, 7, 8, 9].includes(lastActiveStageTabV82);
+          resumeBtn.classList.toggle('hidden', !hasPrev);
+          if (hasPrev) {
+            const prevMeta = getStageHeaderMetadataV82(lastActiveStageTabV82);
+            const prevName = prevMeta ? prevMeta.catText : '';
+            resumeBtn.textContent = isEn ? `↩ Back to ${prevName}` : `↩ ${prevName} に戻る`;
+          }
+        }
+        if (subTagline) subTagline.classList.remove('hidden');
+        if (pracSubBar) pracSubBar.classList.add('hidden');
+        if (singleBar) singleBar.classList.add('hidden');
+        return;
+      }
+
+      // Inside a Stage (Tabs 1..9): Main Menu is completely hidden!
+      lastActiveStageTabV82 = tabNum;
+      if (row2Menu) row2Menu.classList.add('hidden');
+      if (row2Stage) row2Stage.classList.remove('hidden');
+      if (subTagline) subTagline.classList.add('hidden');
+
+      const meta = getStageHeaderMetadataV82(tabNum);
+      if (catBadge && meta) {
+        catBadge.textContent = meta.catText;
+        catBadge.className = meta.catCls;
+      }
+
+      if (meta && meta.isGameGroup) {
+        if (pracSubBar) pracSubBar.classList.remove('hidden');
+        if (singleBar) singleBar.classList.add('hidden');
+      } else if (meta) {
+        if (pracSubBar) pracSubBar.classList.add('hidden');
+        if (singleBar) singleBar.classList.remove('hidden');
+        if (singleTitle) {
+          singleTitle.textContent = meta.singleTitle;
+          singleTitle.className = meta.singleCls;
+        }
+        if (singleRight) {
+          singleRight.innerHTML = meta.quickRightHtml;
+        }
+      }
+    }
+
+    const _origSwitchTabV81 = switchTab;
+    switchTab = function(tabNum) {
+      const normalizedTab = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].includes(Number(tabNum)) ? Number(tabNum) : 0;
+      _origSwitchTabV81(normalizedTab);
+      syncClean3RowHeaderV82(normalizedTab);
+      saveState();
+      if (normalizedTab === 0) {
+        window.scrollTo(0, 0);
+      }
+    };
+
+    // If user imports a setlist from Main Menu via 📋 セトリ貼付, automatically jump to LIVE stage so they see it immediately!
+    const _origExecuteImportV81 = executeImport;
+    executeImport = function(mode) {
+      _origExecuteImportV81(mode);
+      if (appState.activeTab === 0) {
+        switchTab(5);
+      }
+    };
+
+    const _origChangeLanguageV81 = changeLanguage;
+    changeLanguage = function(lang) {
+      _origChangeLanguageV81(lang);
+      const isEn = (appState.language === 'en');
+      const setTxt = (id, jaTxt, enTxt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = isEn ? enTxt : jaTxt;
+      };
+
+      // Main Menu Hub Bilingual Texts
+      setTxt('hubHeadingTitle', '🎛️ メインメニュー', '🎛️ Main Menu');
+      setTxt(
+        'hubHeadingSub',
+        '使いたいステージを選ぶとメニューが消えてスッキリ集中できます',
+        'Pick a stage — the menu hides automatically for a clean workspace'
+      );
+      setTxt('hubGameBadge', '人気・感覚磨き', 'Fun & Groove');
+      setTxt('hubGameTitle', 'ゲーム・練習', 'Game & Drill');
+      setTxt('hubGameDesc', 'ピタリ当て・コンボ・5打目クリック', 'Bullseye tempo, combos & 5th-beat click');
+
+      setTxt('hubLiveBadge', '本番ステージ', 'On Stage');
+      setTxt('hubLiveTitle', 'LIVE', 'LIVE Stage');
+      setTxt('hubLiveDesc', '本番セトリ表示 ＆ カウント点滅', 'Stage setlist & high-vis tempo flash');
+
+      setTxt('hubMetroBadge', '光る振り子', 'Neon Pendulum');
+      setTxt('hubMetroTitle', 'メトロノーム', 'Metronome');
+      setTxt('hubMetroDesc', '全拍子・細分化・無音ギャップ練習', 'All time sigs, subdivisions & gap click');
+
+      setTxt('hubEditBadge', 'リスト作成', 'Organizer');
+      setTxt('hubEditTitle', 'セトリ編集', 'Edit Setlist');
+      setTxt('hubEditDesc', '曲順入替・文字サイズ・A4印刷', 'Reorder songs, font size & A4 print');
+
+      setTxt('hubToolsHeading', '🛠️ 曲登録・検索・便利ツール', '🛠️ Song Registration & Quick Tools');
+      setTxt('hubToolMatcherTitle', '曲出し', 'Song Matcher');
+      setTxt('hubToolMatcherSub', '4打から曲を検索', 'Tap 4 beats to find song');
+      setTxt('hubToolAddTitle', '曲追加', 'Add Song');
+      setTxt('hubToolAddSub', '新曲・AI曲認識', 'New song & AI audio match');
+      setTxt('hubToolPasteTitle', 'セトリ貼付', 'Paste Setlist');
+      setTxt('hubToolPasteSub', 'LINE・文字一括取込', 'Bulk text / AI import');
+      setTxt('hubToolVaultTitle', '曲DB・譜面', 'Song DB & Charts');
+      setTxt('hubToolVaultSub', '全登録曲・動画保管', 'Master song vault & videos');
+
+      syncStartupModeUI();
+      syncClean3RowHeaderV82(appState.activeTab);
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      syncStartupModeUI();
+      changeLanguage(appState.language === 'en' ? 'en' : 'ja');
+      const bootTabV82 = resolveInitialBootTabV80();
+      switchTab(bootTabV82);
     });
 
   </script>
