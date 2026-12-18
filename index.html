@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Stick Count Pro v8.4</title>
+  <title>Stick Count Pro v8.5</title>
   <meta id="appThemeColorMeta" name="theme-color" content="#060b16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1330,6 +1330,71 @@
         display: none !important;
       }
     }
+
+    /* ==========================================================================
+       v8.5 PENDULUM <-> BLINK CROSSFADE SLIDER & COUNT-IN STANDBY STYLES
+       ========================================================================== */
+    #proMetroMainCard {
+      --pm-pend-opacity: 0.88;
+      --pm-led-opacity: 1;
+      --pm-dial-a1: 0.72;
+      --pm-dial-a2: 0.80;
+      --pm-dial-a3: 0.88;
+    }
+    #proMetroMainCard .pro-metro-dial {
+      background: radial-gradient(
+        circle at 50% 45%,
+        rgb(var(--c-navy-850) / var(--pm-dial-a1)) 0%,
+        rgb(var(--c-navy-900) / var(--pm-dial-a2)) 72%,
+        rgb(var(--c-navy-950) / var(--pm-dial-a3)) 100%
+      ) !important;
+      backdrop-filter: blur(1.5px);
+      -webkit-backdrop-filter: blur(1.5px);
+    }
+    #pmPendulumBgLayer {
+      opacity: var(--pm-pend-opacity) !important;
+      transition: opacity 0.12s ease-out !important;
+    }
+    #pmPendulumBgLayer.pendulum-hidden {
+      opacity: 0 !important;
+    }
+    #proMetroLedRow {
+      opacity: var(--pm-led-opacity);
+      transition: opacity 0.12s ease-out;
+    }
+    .pm-crossfade-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 10px;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+      background: linear-gradient(
+        90deg,
+        rgb(var(--c-pri-400) / 0.85) 0%,
+        rgba(148, 163, 184, 0.38) 50%,
+        rgba(16, 185, 129, 0.88) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .pm-crossfade-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid rgb(var(--c-navy-950));
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+      cursor: pointer;
+    }
+    @keyframes pmStandbyPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      50% { box-shadow: 0 0 14px 2px rgba(16, 185, 129, 0.28); }
+    }
+    .pm-countin-armed {
+      animation: pmStandbyPulse 1.6s infinite;
+    }
   </style>
   <script>
     if (window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)) {
@@ -1367,7 +1432,7 @@
           <div id="headerTitleBlock" class="min-w-0 flex-1 flex flex-col items-start gap-1">
             <h1 class="text-[15px] sm:text-base font-extrabold tracking-tight text-white flex items-center gap-1.5 leading-none whitespace-nowrap">
               <span class="header-app-name-text">Stick Count Pro</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v8.4</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v8.5</span>
             </h1>
             <button type="button" id="headerStudioNameBadge" onclick="openMyStudioSetupModal(true)" class="text-[10px] px-2.5 py-0.5 rounded-full bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/45 font-extrabold transition active:scale-95 max-w-[165px] truncate" title="マイスタジオ登録・好きな曲やアルバムの一括追加">✨ マイスタジオ登録</button>
             <p id="headerSubTagline" class="header-app-sub-text text-[10px] text-slate-400 font-medium leading-tight truncate max-w-full">Precision Drum Tempo &amp; Live System</p>
@@ -2314,7 +2379,7 @@
               <span id="proMetroPlayLabel">メトロノーム再生</span>
             </button>
             <button type="button" id="proMetroTapBtn" onpointerdown="handleProMetroTapTempo(event)" class="col-span-2 py-3.5 px-2 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-cyan-950 text-amber-300 border-2 border-amber-400/50 font-black text-xs shadow-md flex flex-col items-center justify-center leading-tight active:scale-[0.985] transition select-none">
-              <span>🥢 TAP TEMPO</span>
+              <span id="proMetroTapMainLbl">🥢 TAP TEMPO</span>
               <span id="proMetroTapSub" class="text-[9.5px] font-mono font-bold text-slate-300 mt-0.5">連打で計測</span>
             </button>
           </div>
@@ -2333,8 +2398,66 @@
         </div>
       </div>
 
-      <!-- RIGHT PANE (Landscape Scrollable Detail Controls: Bar/Gap Monitor, All Time Sigs + Accent, 5 Subdivs, Gap Click, Auto-Stop, Sound/Vol) -->
+      <!-- RIGHT PANE (Landscape Scrollable Detail Controls: Crossfade, Count-In Loop & Rep Counter, Bar/Gap Monitor, Time Sigs, Subdivs, Gap, Auto-Stop, Vol) -->
       <div id="metroRightPane" class="portrait-contents space-y-2.5">
+        <!-- 0A. v8.5 Pendulum <-> Blink Visual Crossfade Slider Card -->
+        <div class="navy-card rounded-2xl p-3 space-y-2 border border-cyan-500/35 bg-slate-900/95">
+          <div class="flex items-center justify-between gap-1.5 text-[11px]">
+            <button type="button" onclick="setProMetroVisualCrossfade(0, true)" class="font-extrabold text-cyan-300 hover:text-white active:scale-95 transition flex items-center gap-1">
+              <span>🕰️</span><span id="pmCfLeftLbl">振り子強め</span>
+            </button>
+            <button type="button" onclick="setProMetroVisualCrossfade(50, true)" id="pmCrossfadeStateBadge" class="px-2 py-0.5 rounded-full bg-slate-800 hover:bg-slate-700 text-[10px] font-mono font-extrabold text-slate-200 border border-slate-700 transition">
+              ⚖️ 共存 50:50
+            </button>
+            <button type="button" onclick="setProMetroVisualCrossfade(100, true)" class="font-extrabold text-emerald-300 hover:text-white active:scale-95 transition flex items-center gap-1">
+              <span id="pmCfRightLbl">点滅強め</span><span>💡</span>
+            </button>
+          </div>
+          <input type="range" id="pmVisualCrossfadeSlider" min="0" max="100" value="50" oninput="setProMetroVisualCrossfade(this.value, false)" onchange="setProMetroVisualCrossfade(this.value, false)" class="pm-crossfade-slider w-full">
+        </div>
+
+        <!-- 0B. v8.5 Hands-Free 4-Beat Count-In Start & Auto-Stop Rep Counter Card -->
+        <div id="pmCountInLoopCard" class="navy-card rounded-2xl p-3 space-y-2 border border-emerald-500/40 bg-slate-900/95 transition-all">
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" id="pmCountInToggleBtn" onclick="toggleProMetroCountInMode()" class="flex-1 py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-black flex items-center justify-center gap-1.5 active:scale-95 transition">
+              <span>🥢</span>
+              <span id="pmCountInToggleLbl">4打カウント起動: OFF</span>
+            </button>
+            <button type="button" onclick="openCountGrowthModal()" class="py-2 px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/45 text-[11px] font-extrabold whitespace-nowrap active:scale-95 transition shrink-0 flex items-center gap-1">
+              <span>📈</span><span id="pmOpenGrowthBtnLbl">成長ログ</span>
+            </button>
+          </div>
+
+          <!-- Compact Mic & Instrument Bar (Shown automatically when 4-Beat Count-In is ON) -->
+          <div id="pmCountInMicStrip" class="hidden bg-slate-950/90 border border-slate-800 rounded-xl px-2.5 py-1.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-1.5 text-[10.5px]">
+              <div class="flex items-center gap-1 min-w-0">
+                <button type="button" id="pmMiniMicToggleBtn" onclick="toggleMicDetection()" class="px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 font-extrabold whitespace-nowrap">🎤 OFF</button>
+                <button type="button" id="pmMiniInstBtn" onclick="toggleProMetroMicInstrument()" class="px-2 py-0.5 rounded-lg bg-cyan-950/80 text-cyan-300 border border-cyan-500/40 font-extrabold whitespace-nowrap">🥢 スティック</button>
+              </div>
+              <span id="pmLastCountInBadge" class="text-[10px] font-mono font-bold text-slate-400 truncate">1・2・3・4 で自動スタート</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="relative flex-1 bg-slate-900 h-1.5 rounded-full overflow-hidden border border-slate-800">
+                <div id="pmMicLevelBar" class="bg-cyan-400 h-full w-0 transition-none"></div>
+                <div id="pmMicThreshMarker" class="absolute top-0 bottom-0 w-0.5 bg-amber-400" style="left: 15%;"></div>
+              </div>
+              <span class="text-[9.5px] text-slate-400 shrink-0">感度:<strong id="pmMicThreshVal" class="text-cyan-300 font-mono ml-0.5">15</strong></span>
+              <input type="range" id="pmMicThreshSlider" min="4" max="75" value="15" oninput="setMicThreshold(this.value)" class="w-16 accent-cyan-500">
+            </div>
+          </div>
+
+          <!-- Auto-Stop Rep Counter Row -->
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/85 text-[11px]">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-amber-300 font-extrabold shrink-0" id="pmRepTitleLbl">🔁 反復完走:</span>
+              <span id="pmSessionRepBadge" class="px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-200 border border-amber-400/45 font-mono font-black text-xs shrink-0">0周</span>
+              <span id="pmTodayRepSummary" class="text-[10px] font-mono text-slate-400 truncate">今日 0周 (0小節)</span>
+            </div>
+            <button type="button" id="pmResetSessionRepBtn" onclick="resetProMetroSessionReps()" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[10px] font-bold shrink-0 active:scale-95 transition">周回リセット</button>
+          </div>
+        </div>
+
         <!-- 1. Real-Time Measure & Gap Click Progress Banner -->
         <div id="proMetroBarProgressCard" class="navy-card rounded-2xl p-3 border border-cyan-500/35 bg-slate-900/95 space-y-1.5 transition-colors">
           <div class="flex items-center justify-between gap-2">
@@ -2395,18 +2518,19 @@
           </div>
         </div>
 
-        <!-- 5. Auto-Stop (指定小節自動停止 — LIVE点滅にも共通適用) -->
+        <!-- 5. Auto-Stop (指定小節自動停止 1〜16小節 — 周回カウント＆LIVE点滅にも連動) -->
         <div class="navy-card rounded-2xl p-3 space-y-2 border border-emerald-500/30">
           <div class="flex items-center justify-between">
-            <span id="pmAutoStopHeading" class="text-xs font-extrabold text-emerald-300">⏹ オートストップ（指定小節で自動停止）</span>
-            <span id="pmAutoStopSubHint" class="text-[10px] font-bold text-slate-400">LIVE画面にも連動</span>
+            <span id="pmAutoStopHeading" class="text-xs font-extrabold text-emerald-300">⏹ オートストップ（完走で周回＋1 ＆ LIVE連動）</span>
+            <span id="pmAutoStopSubHint" class="text-[10px] font-bold text-slate-400">最大16小節</span>
           </div>
-          <div class="grid grid-cols-5 gap-1 text-[11px] font-extrabold">
-            <button type="button" id="pmStopBtn-0" onclick="setMetroAutoStopBars(0)" class="py-2 px-0.5 rounded-xl bg-emerald-600 text-white border border-emerald-400 shadow-sm whitespace-nowrap">∞ 連続</button>
-            <button type="button" id="pmStopBtn-1" onclick="setMetroAutoStopBars(1)" class="py-2 px-0.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap">1小節</button>
-            <button type="button" id="pmStopBtn-2" onclick="setMetroAutoStopBars(2)" class="py-2 px-0.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap">2小節</button>
-            <button type="button" id="pmStopBtn-4" onclick="setMetroAutoStopBars(4)" class="py-2 px-0.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap">4小節</button>
-            <button type="button" id="pmStopBtn-8" onclick="setMetroAutoStopBars(8)" class="py-2 px-0.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap">8小節</button>
+          <div class="grid grid-cols-3 gap-1.5 text-[11px] font-extrabold">
+            <button type="button" id="pmStopBtn-0" onclick="setMetroAutoStopBars(0)" class="py-2 px-1 rounded-xl bg-emerald-600 text-white border border-emerald-400 shadow-sm whitespace-nowrap">∞ 連続</button>
+            <button type="button" id="pmStopBtn-1" onclick="setMetroAutoStopBars(1)" class="py-2 px-1 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap">1小節</button>
+            <button type="button" id="pmStopBtn-2" onclick="setMetroAutoStopBars(2)" class="py-2 px-1 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap">2小節</button>
+            <button type="button" id="pmStopBtn-4" onclick="setMetroAutoStopBars(4)" class="py-2 px-1 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap">4小節</button>
+            <button type="button" id="pmStopBtn-8" onclick="setMetroAutoStopBars(8)" class="py-2 px-1 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap">8小節</button>
+            <button type="button" id="pmStopBtn-16" onclick="setMetroAutoStopBars(16)" class="py-2 px-1 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap">16小節</button>
           </div>
         </div>
 
@@ -2476,7 +2600,7 @@
         <!-- Stage Controls Row A: Blink Start / Stop + 1-Tap Auto-Stop Bar Selector (v7.9) -->
         <div class="flex items-stretch gap-1.5">
           <button type="button" id="liveBlinkToggleBtn" onclick="toggleLiveBlinker()" class="flex-1 py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-black shadow-md transition">▶️ 点滅スタート</button>
-          <button type="button" id="liveAutoStopCycleBtn" onclick="cycleMetroAutoStopBars()" class="px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-extrabold whitespace-nowrap shrink-0 flex items-center justify-center gap-1 active:scale-95 transition" title="オートストップ（指定小節で自動停止：∞連続 / 1 / 2 / 4 / 8小節）">∞ 連続</button>
+          <button type="button" id="liveAutoStopCycleBtn" onclick="cycleMetroAutoStopBars()" class="px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-extrabold whitespace-nowrap shrink-0 flex items-center justify-center gap-1 active:scale-95 transition" title="オートストップ（指定小節で自動停止：∞連続 / 1 / 2 / 4 / 8 / 16小節）">∞ 連続</button>
         </div>
 
         <!-- Stage Controls Row B: Soft-Orange Prev Song | 点滅切り替え (Dark-Stage Text-Only Toggle) | Soft-Orange Next Song (v7.1) -->
@@ -2563,6 +2687,9 @@
               <span>✨</span><span>空の新規リスト作成</span>
             </button>
           </div>
+          <button type="button" onclick="openLineSetlistExportModal()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-400/50 font-black text-xs flex items-center justify-center gap-1.5 active:scale-98 transition">
+            <span>📤</span><span>今のセトリをLINE・コピペ用テキストに出力</span>
+          </button>
         </div>
 
         <!-- Edit Mode Management Row -->
@@ -2700,20 +2827,25 @@
         </div>
       </section>
 
-      <!-- Action Button Grid (A4, OCR/PDF, Vault, DB, Lock) -->
-      <div class="edit-only-el hidden grid grid-cols-2 gap-2 text-xs font-bold">
-        <button onclick="openModal('a4PrintModal')" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
-          🖨️ A4印刷
+      <!-- Action Button Grid (LINE Export, A4, Copy-Paste Import, Vault, DB) -->
+      <div class="edit-only-el hidden space-y-2 text-xs font-bold">
+        <button type="button" onclick="openLineSetlistExportModal()" class="w-full p-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white border border-emerald-300/50 flex items-center justify-center gap-2 shadow-md font-black active:scale-98 transition">
+          <span>📤</span><span id="editLineExportBtnLbl">LINE・コピペ用セトリ書き出し（順番変更後の共有に！）</span>
         </button>
-        <button type="button" onclick="openPasteSetlistModal()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-200 border border-cyan-500/35 flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
-          📋 コピペ一括取込
-        </button>
-        <button onclick="openModal('vaultModal')" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
-          ☁️ バックアップ
-        </button>
-        <button onclick="openMasterVaultModal()" class="p-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 text-white border border-cyan-400/40 flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition">
-          🗂️ 楽曲保管庫・登録
-        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="openModal('a4PrintModal')" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
+            🖨️ A4印刷
+          </button>
+          <button type="button" onclick="openPasteSetlistModal()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-200 border border-cyan-500/35 flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
+            📋 コピペ一括取込
+          </button>
+          <button type="button" onclick="openModal('vaultModal')" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
+            ☁️ バックアップ
+          </button>
+          <button type="button" onclick="openMasterVaultModal()" class="p-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 text-white border border-cyan-400/40 flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition">
+            🗂️ 楽曲保管庫・登録
+          </button>
+        </div>
       </div>
 
       <!-- Display Switch Options & Stage Lock Toggle -->
@@ -3131,7 +3263,7 @@
         <div class="navy-card-alt p-3 rounded-2xl space-y-2.5 border border-indigo-500/35">
           <div class="flex items-center justify-between">
             <span class="font-extrabold text-indigo-300">🧪 モニター検証・診断＆データ初期化</span>
-            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v8.4 製品版</span>
+            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v8.5 製品版</span>
           </div>
           <p class="text-[10px] text-slate-300 leading-relaxed">
             モニターの方からの動作確認レポート作成や、テスト・出荷用の初期データ切替が行えます。
@@ -4746,8 +4878,10 @@
             const pct = `${level}%`;
             const bar1 = document.getElementById('micLiveLevelBar');
             const bar2 = document.getElementById('quickMicLevelBar');
+            const bar3 = document.getElementById('pmMicLevelBar');
             if (bar1) bar1.style.width = pct;
             if (bar2) bar2.style.width = pct;
+            if (bar3) bar3.style.width = pct;
           }
 
           // While metronome is playing or muted right after TTS/stop, keep noise floor updated without triggering hits
@@ -6547,7 +6681,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v8.4.html';
+      const fileName = customFilename || 'StickCountPro_v8.5.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -7632,7 +7766,7 @@
     <div class="safe-modal-card navy-card w-full max-w-md rounded-3xl flex flex-col overflow-hidden shadow-2xl border-2 border-cyan-500/40">
       <div class="p-3.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
         <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5 truncate">
-          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v8.4)
+          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v8.5)
         </h3>
         <button type="button" onclick="closeModal('privacyLegalModal')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow shrink-0">← 戻る</button>
       </div>
@@ -7660,12 +7794,95 @@
           <div class="font-extrabold text-indigo-300">4. 免責事項・製品情報</div>
           <p class="text-[11px] text-slate-300">
             重要な本番前には「☁️ バックアップ」機能よりデータの控えを保存することを推奨いたします。ステージ演奏時の音量および端末の固定・落下防止には十分ご注意ください。<br>
-            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v8.4 (Commercial Release Edition)</span>
+            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v8.5 (Commercial Release Edition)</span>
           </p>
         </div>
       </div>
       <div class="p-2.5 bg-slate-900 border-t border-slate-800 shrink-0">
         <button type="button" onclick="closeModal('privacyLegalModal')" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-extrabold text-xs border border-slate-600">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: LINE & COPY-PASTE SETLIST TEXT EXPORTER (v8.5) ================= -->
+  <div id="lineExportModal" onclick="if(event.target===this)closeModal('lineExportModal')" class="safe-modal-pad hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center px-3">
+    <div class="safe-modal-card navy-card w-full max-w-md rounded-3xl flex flex-col overflow-hidden shadow-2xl border-2 border-emerald-500/50">
+      <div class="p-3.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+        <h3 id="leModalHeading" class="text-xs font-extrabold text-white flex items-center gap-1.5 truncate">
+          📤 LINE・コピペ用セットリスト書き出し
+        </h3>
+        <button type="button" onclick="closeModal('lineExportModal')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow shrink-0">← 戻る</button>
+      </div>
+
+      <div class="p-3.5 space-y-3 overflow-y-auto flex-1 text-xs">
+        <!-- Target Setlist Picker -->
+        <div class="space-y-1">
+          <label id="leTargetListLbl" class="text-[10.5px] font-extrabold text-cyan-300 block">📋 書き出すセットリスト</label>
+          <select id="lineExportSetlistSelect" onchange="refreshLineExportPreview()" class="w-full bg-slate-900 text-white font-bold px-3 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-emerald-400 text-xs"></select>
+        </div>
+
+        <!-- 3 Quick Presets -->
+        <div class="space-y-1">
+          <span id="lePresetLbl" class="text-[10.5px] font-extrabold text-emerald-300 block">✨ 用途別ワンタップ切替</span>
+          <div class="grid grid-cols-3 gap-1.5 text-[10.5px] font-extrabold">
+            <button type="button" id="lePreset-simple" onclick="applyLineExportPreset('simple')" class="py-2 px-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">シンプル曲順</button>
+            <button type="button" id="lePreset-band" onclick="applyLineExportPreset('band')" class="py-2 px-1.5 rounded-xl bg-emerald-600 text-white border border-emerald-400 shadow-sm">バンド共有</button>
+            <button type="button" id="lePreset-app" onclick="applyLineExportPreset('app')" class="py-2 px-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">アプリ連携</button>
+          </div>
+        </div>
+
+        <!-- Individual Toggle Chips -->
+        <div class="navy-card-alt p-2.5 rounded-2xl border border-slate-800 space-y-1.5">
+          <div class="text-[10px] font-bold text-slate-400">表示する項目のカスタマイズ（タップで即反映）</div>
+          <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold text-slate-200">
+            <label class="flex items-center gap-1.5 bg-slate-900/90 px-2 py-1.5 rounded-lg border border-slate-800 cursor-pointer">
+              <input type="checkbox" id="leOptHeader" checked onchange="onLineExportOptChange()" class="accent-emerald-500">
+              <span>📊 見出し</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-slate-900/90 px-2 py-1.5 rounded-lg border border-slate-800 cursor-pointer">
+              <input type="checkbox" id="leOptBpm" checked onchange="onLineExportOptChange()" class="accent-emerald-500">
+              <span>🥁 BPM</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-slate-900/90 px-2 py-1.5 rounded-lg border border-slate-800 cursor-pointer">
+              <input type="checkbox" id="leOptBeat" onchange="onLineExportOptChange()" class="accent-emerald-500">
+              <span>🎵 拍子</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-slate-900/90 px-2 py-1.5 rounded-lg border border-slate-800 cursor-pointer">
+              <input type="checkbox" id="leOptMemo" checked onchange="onLineExportOptChange()" class="accent-emerald-500">
+              <span>📝 メモ</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-slate-900/90 px-2 py-1.5 rounded-lg border border-slate-800 cursor-pointer">
+              <input type="checkbox" id="leOptArtist" onchange="onLineExportOptChange()" class="accent-emerald-500">
+              <span>💿 歌手</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-slate-900/90 px-2 py-1.5 rounded-lg border border-slate-800 cursor-pointer">
+              <input type="checkbox" id="leOptCode" onchange="onLineExportOptChange()" class="accent-amber-400">
+              <span>🔢 コード</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Editable Preview Textarea -->
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-[10.5px]">
+            <span class="font-extrabold text-slate-300">📝 送信テキスト確認（ここでアンコール等の追記もOK）</span>
+            <button type="button" onclick="refreshLineExportPreview()" class="text-cyan-300 hover:underline font-bold">🔄 再生成</button>
+          </div>
+          <textarea id="lineExportPreviewText" rows="8" class="w-full bg-slate-950 text-white font-mono text-xs leading-relaxed p-3 rounded-2xl border border-emerald-500/40 focus:outline-none focus:border-emerald-400"></textarea>
+          <p class="text-[10px] text-slate-400 leading-snug">
+            💡 このテキストを受け取ったメンバーは「📋 セトリ貼付」にそのままペーストするだけで同じ曲順を一括取込できます！
+          </p>
+        </div>
+
+        <!-- Primary Copy & Share Buttons -->
+        <div class="grid grid-cols-2 gap-2 pt-0.5">
+          <button type="button" onclick="copyLineExportText()" class="py-3 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-lg border border-emerald-300/50 active:scale-95 transition flex items-center justify-center gap-1.5">
+            <span>📋</span><span>LINE用にコピー</span>
+          </button>
+          <button type="button" onclick="shareLineExportText()" class="py-3 px-3 rounded-2xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-black text-xs shadow-lg border border-cyan-300/50 active:scale-95 transition flex items-center justify-center gap-1.5">
+            <span>📤</span><span>LINE等で送る</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -7698,6 +7915,25 @@
             <div class="text-[9px] font-bold text-purple-300">平均ブレ幅</div>
             <div id="cgAvgJitter" class="text-base font-black font-mono text-purple-200 mt-0.5">--ms</div>
           </div>
+        </div>
+
+        <!-- v8.5 Metronome Auto-Stop Rep & Completed Bars Achievement Card -->
+        <div class="navy-card-alt p-3 rounded-2xl space-y-2 border border-emerald-500/40 bg-gradient-to-r from-emerald-950/35 via-slate-900 to-teal-950/35">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-extrabold text-emerald-300 text-[11px]">🔁 メトロノーム反復完走ログ（オートストップ達成）</span>
+            <span class="text-[9.5px] font-mono font-bold text-teal-200 bg-teal-500/15 px-1.5 py-0.5 rounded border border-teal-400/30">完走自動記録</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="bg-slate-950/80 border border-emerald-500/30 rounded-xl p-2">
+              <div class="text-[9.5px] font-bold text-slate-400">今日の反復完走</div>
+              <div id="cgMetroTodayReps" class="text-sm font-black font-mono text-emerald-300 mt-0.5">0周 <span class="text-[10px] text-slate-300 font-bold">(0小節)</span></div>
+            </div>
+            <div class="bg-slate-950/80 border border-cyan-500/30 rounded-xl p-2">
+              <div class="text-[9.5px] font-bold text-slate-400">累計の反復完走</div>
+              <div id="cgMetroTotalReps" class="text-sm font-black font-mono text-cyan-300 mt-0.5">0周 <span class="text-[10px] text-slate-300 font-bold">(0小節)</span></div>
+            </div>
+          </div>
+          <div id="cgMetroRecentList" class="space-y-1 max-h-28 overflow-y-auto pr-0.5 text-[10px]"></div>
         </div>
 
         <div class="navy-card-alt p-3 rounded-2xl space-y-2 border border-slate-800">
@@ -8766,7 +9002,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${escapeHtmlSafe(setlistName)}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v8.4 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v8.5 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -11471,7 +11707,7 @@
       const isLandscape = isLandscapeCockpitActive();
 
       const report = [
-        '【Stick Count Pro v8.4 モニター動作確認レポート】',
+        '【Stick Count Pro v8.5 モニター動作確認レポート】',
         `・日時: ${new Date().toLocaleString('ja-JP')}`,
         `・端末画面: ${window.innerWidth}x${window.innerHeight} (${isLandscape ? '横向き2画面モード' : '縦向きモード'})`,
         `・起動形態: ${isStandalone ? 'ホーム画面アプリ(PWA)' : 'ブラウザ起動'}`,
@@ -11486,7 +11722,7 @@
 
       if (navigator.share) {
         try {
-          await navigator.share({ title: 'Stick Count Pro v8.4 モニターレポート', text: report });
+          await navigator.share({ title: 'Stick Count Pro v8.5 モニターレポート', text: report });
           showFloatingToast('📤 モニターレポート共有シートを開きました');
           return;
         } catch (err) {
@@ -12902,7 +13138,7 @@
       const passCnt = recent.filter(x => x.pass).length;
       const avgJit = Math.round(recent.reduce((s, x) => s + (x.jit || 0), 0) / recent.length);
       const lines = [
-        `【Stick Count Pro v8.4 カウント成長カルテ】`,
+        `【Stick Count Pro v8.5 カウント成長カルテ】`,
         `・累計カウント記録: ${logs.length}回`,
         `・直近${recent.length}回の合格率: ${Math.round((passCnt / recent.length) * 100)}% ／ 平均ブレ幅: ${avgJit}ms`,
         `・現在の設定: ${appState.fifthPredMode === 'trend' ? '②加速度予測' : '①後半重視'} ＋ ${appState.sixthAfterMode === 'keep' ? '実測BPM維持' : '目標BPM合流'}`,
@@ -14057,7 +14293,7 @@
       '7-1': { onBars: 7, offBars: 1, ja: '7小節ON ➔ 1無音', en: '7 ON ➔ 1 Silent' },
       '1-1': { onBars: 1, offBars: 1, ja: '1小節ON ➔ 1無音', en: '1 ON ➔ 1 Silent' }
     };
-    const AUTO_STOP_OPTIONS_V79 = [0, 1, 2, 4, 8];
+    const AUTO_STOP_OPTIONS_V79 = [0, 1, 2, 4, 8, 16];
 
     // Initialize persisted v7.9 state defaults cleanly
     if (typeof appState.metroAccentOn !== 'boolean') {
@@ -15559,8 +15795,10 @@
             const pct = `${level}%`;
             const bar1 = document.getElementById('micLiveLevelBar');
             const bar2 = document.getElementById('quickMicLevelBar');
+            const bar3 = document.getElementById('pmMicLevelBar');
             if (bar1) bar1.style.width = pct;
             if (bar2) bar2.style.width = pct;
+            if (bar3) bar3.style.width = pct;
           }
 
           if (now < micMuteUntilPerf || isMetronomeRunning) {
@@ -16665,6 +16903,912 @@
       isPortraitMainMenuOpen = false;
       syncMasterAudioButtonUI();
       syncPortraitMainMenuUI();
+    });
+
+
+    /* ==========================================================================
+       31. v8.5 PRO PRACTICE & BAND WORKFLOW UPGRADE MODULE:
+           1) PENDULUM <-> BLINK SMOOTH VISUAL CROSSFADE SLIDER (0..100%)
+           2) PRO METRONOME 4-BEAT COUNT-IN START & HANDS-FREE AUTO-REARM LOOP
+           3) AUTO-STOP REP COMPLETION COUNTER & DAILY GROWTH LOG INTEGRATION
+           4) 16-BAR AUTO-STOP SUPPORT (PRO METRONOME & LIVE STAGE)
+           5) LINE / COPY-PASTE SETLIST TEXT EXPORTER WITH CUSTOM TOGGLES & SHARE
+       ========================================================================== */
+    const MAX_METRO_REP_LOGS = 500;
+
+    if (typeof appState.metroVisualCrossfade !== 'number' || isNaN(appState.metroVisualCrossfade)) {
+      appState.metroVisualCrossfade = (appState.metroPendulumOn === false) ? 100 : 50;
+    }
+    if (typeof appState._lastActiveCrossfade !== 'number' || appState._lastActiveCrossfade >= 97) {
+      appState._lastActiveCrossfade = 50;
+    }
+    if (typeof appState.metroCountInMode !== 'boolean') {
+      appState.metroCountInMode = false;
+    }
+    if (!Array.isArray(appState.metroRepLogs)) {
+      appState.metroRepLogs = [];
+    }
+    if (!appState.lineExportPrefs || typeof appState.lineExportPrefs !== 'object') {
+      appState.lineExportPrefs = {
+        preset: 'band',
+        header: true,
+        bpm: true,
+        beat: false,
+        memo: true,
+        artist: false,
+        code: false
+      };
+    }
+
+    let pmCountInTimes = [];
+    let sessionMetroReps = 0;
+    let pmStartedViaCountIn = false;
+    let _crossfadeSaveTimerId = null;
+
+    function scheduleCrossfadeStateSave() {
+      if (_crossfadeSaveTimerId) clearTimeout(_crossfadeSaveTimerId);
+      _crossfadeSaveTimerId = setTimeout(() => {
+        _crossfadeSaveTimerId = null;
+        saveState();
+      }, 180);
+    }
+
+    // --- 31A. Pendulum <-> Blink Visual Crossfade Slider (0 = Pendulum Dominant, 50 = Balanced, 100 = Blink Only) ---
+    function applyProMetroVisualCrossfadeUI() {
+      const val = Math.max(0, Math.min(100, Math.round(Number(appState.metroVisualCrossfade) ?? 50)));
+      appState.metroVisualCrossfade = val;
+      const isEn = (appState.language === 'en');
+
+      const pendOff = (val >= 97);
+      appState.metroPendulumOn = !pendOff;
+      if (!pendOff) {
+        appState._lastActiveCrossfade = val;
+      }
+
+      let pendOpacity = 0;
+      if (!pendOff) {
+        pendOpacity = (val <= 50)
+          ? (1.0 - (val / 50) * 0.12)
+          : (0.88 * (1.0 - (val - 50) / 47));
+        pendOpacity = Math.max(0, Math.min(1, pendOpacity));
+      }
+
+      const ledOpacity = (val >= 50)
+        ? 1.0
+        : Math.max(0.20, Math.min(1.0, 0.20 + (val / 50) * 0.80));
+
+      const dialA1 = (0.42 + (val / 100) * 0.50).toFixed(2);
+      const dialA2 = (0.52 + (val / 100) * 0.43).toFixed(2);
+      const dialA3 = (0.64 + (val / 100) * 0.34).toFixed(2);
+
+      const card = document.getElementById('proMetroMainCard');
+      if (card) {
+        card.style.setProperty('--pm-pend-opacity', pendOpacity.toFixed(3));
+        card.style.setProperty('--pm-led-opacity', ledOpacity.toFixed(3));
+        card.style.setProperty('--pm-dial-a1', dialA1);
+        card.style.setProperty('--pm-dial-a2', dialA2);
+        card.style.setProperty('--pm-dial-a3', dialA3);
+        card.classList.toggle('pendulum-on', !pendOff);
+      }
+
+      const layer = document.getElementById('pmPendulumBgLayer');
+      if (layer) {
+        layer.classList.toggle('pendulum-hidden', pendOff);
+      }
+
+      const sl = document.getElementById('pmVisualCrossfadeSlider');
+      if (sl && String(sl.value) !== String(val)) {
+        sl.value = String(val);
+      }
+
+      const badge = document.getElementById('pmCrossfadeStateBadge');
+      if (badge) {
+        if (pendOff) {
+          badge.textContent = isEn ? '💡 Blink 100%' : '💡 点滅 100% (振り子OFF)';
+        } else if (val <= 8) {
+          badge.textContent = isEn ? '🕰️ Pendulum Max' : '🕰️ 振り子メイン (100%)';
+        } else if (val >= 44 && val <= 56) {
+          badge.textContent = isEn ? `⚖️ Blend ${100 - val}:${val}` : `⚖️ 共存 ${100 - val}:${val}`;
+        } else if (val < 44) {
+          badge.textContent = isEn ? `🕰️ Pendulum ${100 - val}%` : `🕰️ 振り子優先 ${100 - val}:${val}`;
+        } else {
+          badge.textContent = isEn ? `💡 Blink ${val}%` : `💡 点滅優先 ${100 - val}:${val}`;
+        }
+      }
+
+      if (typeof syncProMetroPendulumToggleUI === 'function') {
+        syncProMetroPendulumToggleUI();
+      }
+
+      if (pendOff) {
+        stopProMetroPendulumLoop(true);
+      } else if (isMetronomeRunning && appState.activeTab === 9 && !pmPendulumRafId) {
+        startProMetroPendulumLoop();
+      }
+    }
+
+    function setProMetroVisualCrossfade(rawVal, showToast = false) {
+      const val = Math.max(0, Math.min(100, Math.round(Number(rawVal) || 0)));
+      appState.metroVisualCrossfade = val;
+      applyProMetroVisualCrossfadeUI();
+      scheduleCrossfadeStateSave();
+      if (showToast) {
+        const isEn = (appState.language === 'en');
+        if (val === 0) {
+          showFloatingToast(isEn ? '🕰️ Visual Focus: Neon Pendulum' : '🕰️ 振り子メイン表示にしました');
+        } else if (val === 50) {
+          showFloatingToast(isEn ? '⚖️ Visual Balance: 50:50 Coexistence' : '⚖️ 振り子＋点滅の50:50共存バランスに戻しました');
+        } else if (val === 100) {
+          showFloatingToast(isEn ? '💡 Visual Focus: LED Flash Only' : '💡 点滅メイン（振り子OFF）にしました');
+        }
+      }
+    }
+
+    toggleProMetroPendulum = function() {
+      const currentlyOn = (appState.metroVisualCrossfade < 97 && appState.metroPendulumOn !== false);
+      if (currentlyOn) {
+        appState._lastActiveCrossfade = Math.min(85, Math.max(0, appState.metroVisualCrossfade));
+        appState.metroVisualCrossfade = 100;
+      } else {
+        appState.metroVisualCrossfade = (typeof appState._lastActiveCrossfade === 'number' && appState._lastActiveCrossfade < 97)
+          ? appState._lastActiveCrossfade
+          : 50;
+      }
+      applyProMetroVisualCrossfadeUI();
+      saveState();
+      const isEn = (appState.language === 'en');
+      showFloatingToast(
+        appState.metroPendulumOn
+          ? (isEn ? '🕰️ Background Neon Pendulum: ON' : '🕰️ 背後の光る振り子メトロノームをONにしました！')
+          : (isEn ? '🕰️ Background Neon Pendulum: OFF' : '🕰️ 点滅のみ（背後振り子OFF）にしました')
+      );
+    };
+
+    // --- 31B. Pro Metronome 4-Beat Count-In Start & Hands-Free Infinite Practice Loop ---
+    function syncProMetroCountInAndRepUI() {
+      const isEn = (appState.language === 'en');
+      const armed = !!appState.metroCountInMode;
+
+      const card = document.getElementById('pmCountInLoopCard');
+      const btn = document.getElementById('pmCountInToggleBtn');
+      const lbl = document.getElementById('pmCountInToggleLbl');
+      const micStrip = document.getElementById('pmCountInMicStrip');
+      const miniMicBtn = document.getElementById('pmMiniMicToggleBtn');
+      const miniInstBtn = document.getElementById('pmMiniInstBtn');
+      const tapBtn = document.getElementById('proMetroTapBtn');
+      const tapMain = document.getElementById('proMetroTapMainLbl');
+      const tapSub = document.getElementById('proMetroTapSub');
+
+      if (card) {
+        card.className = armed
+          ? 'navy-card rounded-2xl p-3 space-y-2 border-2 border-emerald-400/75 bg-emerald-950/20 transition-all pm-countin-armed'
+          : 'navy-card rounded-2xl p-3 space-y-2 border border-emerald-500/35 bg-slate-900/95 transition-all';
+      }
+      if (btn && lbl) {
+        if (armed) {
+          btn.className = 'flex-1 py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-300 text-xs font-black flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition';
+          lbl.textContent = isEn ? '4-Beat Count-In: ON (Standby)' : '4打カウント起動: ON (待機中)';
+        } else {
+          btn.className = 'flex-1 py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-black flex items-center justify-center gap-1.5 active:scale-95 transition';
+          lbl.textContent = isEn ? '4-Beat Count-In: OFF' : '4打カウント起動: OFF';
+        }
+      }
+      if (micStrip) {
+        micStrip.classList.toggle('hidden', !armed);
+      }
+      if (miniMicBtn) {
+        miniMicBtn.textContent = isMicActive ? (isEn ? '🎤 Mic ON' : '🎤 マイクON') : (isEn ? '🎤 Mic OFF' : '🎤 マイクOFF');
+        miniMicBtn.className = isMicActive
+          ? 'px-2 py-0.5 rounded-lg bg-emerald-500/25 text-emerald-300 border border-emerald-400/50 font-extrabold whitespace-nowrap'
+          : 'px-2 py-0.5 rounded-lg bg-slate-800 text-slate-400 border border-slate-700 font-extrabold whitespace-nowrap';
+      }
+      if (miniInstBtn) {
+        const isGtr = (appState.micInstrument === 'guitar');
+        miniInstBtn.textContent = isGtr ? (isEn ? '🎸 Guitar' : '🎸 ギター叩き') : (isEn ? '🥢 Stick' : '🥢 スティック');
+        miniInstBtn.className = isGtr
+          ? 'px-2 py-0.5 rounded-lg bg-amber-500 text-slate-950 border border-amber-300 font-black whitespace-nowrap'
+          : 'px-2 py-0.5 rounded-lg bg-cyan-950/80 text-cyan-300 border border-cyan-500/40 font-extrabold whitespace-nowrap';
+      }
+
+      const thVal = document.getElementById('pmMicThreshVal');
+      const thSl = document.getElementById('pmMicThreshSlider');
+      const thMk = document.getElementById('pmMicThreshMarker');
+      if (thVal) thVal.textContent = String(micThreshold);
+      if (thSl && String(thSl.value) !== String(micThreshold)) thSl.value = String(micThreshold);
+      if (thMk) thMk.style.left = `${micThreshold}%`;
+
+      if (tapBtn && tapMain && tapSub) {
+        if (armed) {
+          tapBtn.className = 'col-span-2 py-3.5 px-2 rounded-2xl bg-emerald-950/75 hover:bg-emerald-900/80 active:bg-emerald-800 text-emerald-200 border-2 border-emerald-400/70 font-black text-xs shadow-md flex flex-col items-center justify-center leading-tight active:scale-[0.985] transition select-none';
+          tapMain.textContent = isEn ? '🥢 COUNT 1-2-3-4' : '🥢 4打カウント入力';
+          if (pmCountInTimes.length === 0) {
+            tapSub.textContent = isEn
+              ? (isMicActive ? 'Mic or Tap 4x' : 'Tap 4x to start')
+              : (isMicActive ? 'マイク/ここを4打' : 'ここを4回タップ');
+          }
+        } else {
+          tapBtn.className = 'col-span-2 py-3.5 px-2 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-cyan-950 text-amber-300 border-2 border-amber-400/50 font-black text-xs shadow-md flex flex-col items-center justify-center leading-tight active:scale-[0.985] transition select-none';
+          tapMain.textContent = '🥢 TAP TEMPO';
+          if (proMetroTapTimes.length < 2) {
+            tapSub.textContent = isEn ? 'Tap to measure' : '連打で計測';
+          }
+        }
+      }
+
+      const repLogs = Array.isArray(appState.metroRepLogs) ? appState.metroRepLogs : [];
+      const todayKey = getLocalDayKey();
+      const todayReps = repLogs.filter(r => r && r.day === todayKey);
+      const todayBars = todayReps.reduce((s, r) => s + (Number(r.bars) || 0), 0);
+
+      const sesBadge = document.getElementById('pmSessionRepBadge');
+      const todaySum = document.getElementById('pmTodayRepSummary');
+      if (sesBadge) {
+        sesBadge.textContent = isEn ? `${sessionMetroReps} Reps` : `${sessionMetroReps}周`;
+      }
+      if (todaySum) {
+        todaySum.textContent = isEn
+          ? `Today ${todayReps.length} (${todayBars} bars)`
+          : `今日 ${todayReps.length}周 (${todayBars}小節)`;
+      }
+    }
+
+    async function toggleProMetroCountInMode() {
+      initAudioOnInteraction();
+      appState.metroCountInMode = !appState.metroCountInMode;
+      pmCountInTimes = [];
+      saveState();
+
+      if (appState.metroCountInMode && !isMicActive) {
+        try {
+          await startMicDetection();
+        } catch (_) {}
+      }
+
+      syncProMetroCountInAndRepUI();
+      updateProMetroBarProgressUI(0, 0, false);
+
+      const isEn = (appState.language === 'en');
+      if (appState.metroCountInMode) {
+        showFloatingToast(
+          isEn
+            ? '🥢 4-Beat Count-In ON! Strike 1-2-3-4 to launch metronome hands-free'
+            : '🥢 4打カウント起動ON！スティック（またはボタン4打）でメトロノームが自動スタートします'
+        );
+      } else {
+        showFloatingToast(
+          isEn
+            ? '🥢 4-Beat Count-In OFF'
+            : '🥢 4打カウント起動をOFFにしました'
+        );
+      }
+    }
+
+    function toggleProMetroMicInstrument() {
+      const next = (appState.micInstrument === 'guitar') ? 'stick' : 'guitar';
+      setMicDetectInstrument(next, true);
+      syncProMetroCountInAndRepUI();
+    }
+
+    function resetProMetroSessionReps() {
+      sessionMetroReps = 0;
+      syncProMetroCountInAndRepUI();
+      const isEn = (appState.language === 'en');
+      showFloatingToast(
+        isEn
+          ? '🔄 Session rep counter reset to 0 (Daily Growth Log preserved)'
+          : '🔄 セット周回カウンターを 0周 にリセットしました（成長ログの累計は保持されます）'
+      );
+    }
+
+    function recordProMetroCountInToGrowthLog(intervals, measuredBPM, diff, isPassed, fromMic) {
+      const d1 = intervals[0];
+      const d2 = intervals[1];
+      const d3 = intervals[2];
+      const targetBpm = Math.round(Number(appState.targetBpm) || 120);
+      const targetMs = 60000.0 / Math.max(40, Math.min(240, targetBpm));
+      const rawTrend = d3 + 0.38 * (d3 - d2);
+      const pred45Ms = Math.max(d3 * 0.88, Math.min(d3 * 1.12, rawTrend));
+      const maxSpreadMs = Math.round(Math.max(d1, d2, d3) - Math.min(d1, d2, d3));
+
+      updateLiveIntervalMonitorUI(d1, d2, d3, pred45Ms, maxSpreadMs);
+
+      const curSong = appState.setlists?.[appState.activeSetlistId]?.songs?.[appState.currentLiveSongIdx];
+      const songLabel = (curSong && Math.abs((Number(curSong.bpm) || 0) - targetBpm) <= 1)
+        ? `⏱️ ${String(curSong.title || '').slice(0, 34)}`
+        : `⏱️ メトロ練習 (${targetBpm}BPM)`;
+
+      const rec = {
+        t: Date.now(),
+        day: getLocalDayKey(),
+        song: songLabel,
+        target: targetBpm,
+        bpm: Number(measuredBPM.toFixed(1)),
+        diff: Number(diff.toFixed(1)),
+        pass: isPassed ? 1 : 0,
+        d1: Math.round(d1),
+        d2: Math.round(d2),
+        d3: Math.round(d3),
+        p4: Math.round(pred45Ms),
+        jit: maxSpreadMs,
+        mic: fromMic ? 1 : 0
+      };
+      if (!Array.isArray(appState.countIntervalLogs)) appState.countIntervalLogs = [];
+      appState.countIntervalLogs.push(rec);
+      if (appState.countIntervalLogs.length > MAX_COUNT_GROWTH_LOGS) {
+        appState.countIntervalLogs = appState.countIntervalLogs.slice(-MAX_COUNT_GROWTH_LOGS);
+      }
+      refreshTodayCountMiniBadge();
+      scheduleDeferredGrowthSave();
+
+      const targetSec = targetMs / 1000.0;
+      const firstGapSec = ((pred45Ms * 0.42 + targetMs * 0.58) / 1000.0);
+      return {
+        firstGapSec,
+        initialNextSec: targetSec,
+        blendToTarget: true,
+        pred45Ms,
+        maxSpreadMs
+      };
+    }
+
+    function handleProMetroCountInHit(fromMic = false, customHitPerf = null) {
+      initAudioOnInteraction();
+      if (isMetronomeRunning) return;
+
+      const now = (typeof customHitPerf === 'number' && customHitPerf > 0) ? customHitPerf : performance.now();
+      const targetBPM = Math.max(40, Math.min(240, Number(appState.targetBpm) || 120));
+      const expectedInterval = 60000 / targetBPM;
+      const isEn = (appState.language === 'en');
+      const tapSub = document.getElementById('proMetroTapSub');
+      const lastBadge = document.getElementById('pmLastCountInBadge');
+      const statusBadge = document.getElementById('pmGapStatusBadge');
+
+      const flashCountInLed = (countNum) => {
+        resetProMetroLeds();
+        const beats = getBeatsPerMeasure();
+        const ledIdx = ((countNum - 1) % beats) + 1;
+        const d = document.getElementById(`pmLedDot${ledIdx}`);
+        if (d) d.classList.add(countNum === 1 ? 'accent-active' : 'active');
+      };
+
+      if (pmCountInTimes.length === 0) {
+        pmCountInTimes.push(now);
+        if (appState.countTapSound && !fromMic && !isMicActive) {
+          playClickSound(true);
+        }
+        flashCountInLed(1);
+        if (tapSub) tapSub.textContent = isEn ? 'Hit 1 / 4...' : '1 / 4 打目...';
+        if (statusBadge) {
+          statusBadge.textContent = isEn
+            ? `🥢 Count-In: 1 / 4 (Target ${targetBPM} BPM)`
+            : `🥢 カウントイン 1 / 4 打目... (目標 ${targetBPM} BPM)`;
+        }
+        return;
+      }
+
+      const prevTime = pmCountInTimes[pmCountInTimes.length - 1];
+      const interval = now - prevTime;
+      const minValid = fromMic ? (appState.micInstrument === 'guitar' ? 235 : 215) : 135;
+      if (interval < minValid) return;
+
+      const instantBPM = 60000 / interval;
+      const slowLimit = Math.max(1250, Math.min(2600, expectedInterval * 1.75));
+      if (interval > slowLimit) {
+        pmCountInTimes = [now];
+        if (appState.countTapSound && !fromMic && !isMicActive) {
+          playClickSound(true);
+        }
+        flashCountInLed(1);
+        if (tapSub) tapSub.textContent = isEn ? 'Restart: 1 / 4' : '再計測: 1 / 4 打目';
+        if (statusBadge) {
+          statusBadge.textContent = isEn
+            ? '🔄 Pause detected — restarted as Beat 1 / 4!'
+            : '🔄 間隔が空いたため今の打音を「1打目」として再スタート！';
+        }
+        return;
+      }
+
+      if (instantBPM > 255) {
+        pmCountInTimes = [];
+        resetProMetroLeds();
+        if (tapSub) tapSub.textContent = isEn ? 'Reset (Too Fast)' : '範囲外リセット';
+        return;
+      }
+
+      if (appState.countTapSound && !fromMic && !isMicActive) {
+        playClickSound(false);
+      }
+
+      pmCountInTimes.push(now);
+      const cnt = pmCountInTimes.length;
+      flashCountInLed(cnt);
+
+      if (cnt < 4) {
+        if (tapSub) tapSub.textContent = isEn ? `Hit ${cnt}/4 (${instantBPM.toFixed(0)})` : `${cnt}/4打 (${instantBPM.toFixed(0)} BPM)`;
+        if (statusBadge) {
+          statusBadge.textContent = isEn
+            ? `🥢 Count-In: ${cnt} / 4 (${instantBPM.toFixed(1)} BPM)`
+            : `🥢 カウントイン ${cnt} / 4 打 (${instantBPM.toFixed(1)} BPM)`;
+        }
+        return;
+      }
+
+      const intervals = [
+        pmCountInTimes[1] - pmCountInTimes[0],
+        pmCountInTimes[2] - pmCountInTimes[1],
+        pmCountInTimes[3] - pmCountInTimes[2]
+      ];
+      pmCountInTimes = [];
+      const avgInterval = (intervals[0] + intervals[1] + intervals[2]) / 3;
+      const measuredBPM = 60000 / avgInterval;
+      const diff = measuredBPM - targetBPM;
+      const isPassed = Math.abs(diff) <= appState.tolerance;
+      const signStr = diff >= 0 ? `+${diff.toFixed(1)}` : `${diff.toFixed(1)}`;
+
+      const predInfo = recordProMetroCountInToGrowthLog(intervals, measuredBPM, diff, isPassed, fromMic);
+
+      if (lastBadge) {
+        const icon = isPassed ? '⭕' : (diff > 0 ? '⚡' : '🐢');
+        lastBadge.textContent = isEn
+          ? `${icon} ${measuredBPM.toFixed(1)} (${signStr}) ±${predInfo.maxSpreadMs}ms`
+          : `${icon} 実測 ${measuredBPM.toFixed(1)} (${signStr}) ブレ${predInfo.maxSpreadMs}ms`;
+        lastBadge.className = isPassed
+          ? 'text-[10px] font-mono font-extrabold text-emerald-300 truncate'
+          : 'text-[10px] font-mono font-extrabold text-amber-300 truncate';
+      }
+      if (tapSub) {
+        tapSub.textContent = `${isPassed ? '⭕' : (diff > 0 ? '⚡' : '🐢')} ${measuredBPM.toFixed(1)} BPM`;
+      }
+
+      pmStartedViaCountIn = true;
+      const micAdvMs = (typeof appState.fifthBeatAdvanceMs === 'number' && !isNaN(appState.fifthBeatAdvanceMs))
+        ? Math.max(0, Math.min(280, appState.fifthBeatAdvanceMs))
+        : 82;
+      const fingerAdvMs = Math.min(48, Math.max(20, Math.round(micAdvMs * 0.38)));
+      const acousticOrigin = now - (fromMic ? micAdvMs : fingerAdvMs);
+      scheduleFifthBeatTransition(acousticOrigin, predInfo);
+    }
+
+    const _origHandleProMetroTapTempoV84 = handleProMetroTapTempo;
+    handleProMetroTapTempo = function(e) {
+      if (appState.metroCountInMode) {
+        if (e && e.cancelable) e.preventDefault();
+        if (isMetronomeRunning) {
+          stopMetronome();
+          resetDots();
+          pmCountInTimes = [];
+          updateProMetroBarProgressUI(0, 0, false);
+          syncProMetroCountInAndRepUI();
+          return;
+        }
+        handleProMetroCountInHit(false, performance.now());
+        return;
+      }
+      _origHandleProMetroTapTempoV84(e);
+    };
+
+    const _origHandleTapV84 = handleTap;
+    handleTap = function(e, fromMic = false, customHitPerf = null) {
+      if (appState.activeTab === 9) {
+        if (appState.metroCountInMode && !isMetronomeRunning) {
+          handleProMetroCountInHit(fromMic, customHitPerf);
+        }
+        return;
+      }
+      return _origHandleTapV84(e, fromMic, customHitPerf);
+    };
+
+    const _origStartStandaloneV84 = startStandaloneMetronome;
+    startStandaloneMetronome = function() {
+      pmStartedViaCountIn = false;
+      pmCountInTimes = [];
+      _origStartStandaloneV84();
+    };
+
+    const _origStopMetronomeV84 = stopMetronome;
+    stopMetronome = function() {
+      pmCountInTimes = [];
+      _origStopMetronomeV84();
+      const bar3 = document.getElementById('pmMicLevelBar');
+      if (!isMicActive && bar3) bar3.style.width = '0%';
+      if (appState.activeTab === 9) {
+        syncProMetroCountInAndRepUI();
+      }
+    };
+
+    const _origSyncMicUIV84 = syncMicUI;
+    syncMicUI = function() {
+      _origSyncMicUIV84();
+      if (typeof syncProMetroCountInAndRepUI === 'function') {
+        syncProMetroCountInAndRepUI();
+      }
+    };
+
+    // --- 31C. Auto-Stop Completion -> Increment Rep Counter, Record Growth Log & Auto-Rearm Count-In ---
+    triggerNaturalAutoStopAfterBeat = function(delayMs, sessionTok, autoStopBars) {
+      clearProMetroAutoStopTimer();
+      metroStoppingAfterFinalBeat = true;
+      metroAutoStopTimerId = setTimeout(() => {
+        metroAutoStopTimerId = null;
+        if (!isMetronomeRunning || sessionTok !== metroSessionToken) return;
+
+        const wasTab9 = (appState.activeTab === 9);
+        const usedCountIn = pmStartedViaCountIn;
+        const completedBars = Math.max(1, Number(autoStopBars) || 1);
+
+        stopMetronome();
+        micMuteUntilPerf = Math.max(micMuteUntilPerf, performance.now() + 340);
+        pmCountInTimes = [];
+        resetDots();
+
+        sessionMetroReps++;
+        if (!Array.isArray(appState.metroRepLogs)) appState.metroRepLogs = [];
+        appState.metroRepLogs.push({
+          t: Date.now(),
+          day: getLocalDayKey(),
+          bars: completedBars,
+          bpm: Math.round(Number(appState.targetBpm) || 120),
+          beat: appState.beatType || '4拍',
+          gap: appState.metroGapMode || 'off',
+          countIn: usedCountIn ? 1 : 0
+        });
+        if (appState.metroRepLogs.length > MAX_METRO_REP_LOGS) {
+          appState.metroRepLogs = appState.metroRepLogs.slice(-MAX_METRO_REP_LOGS);
+        }
+        saveState();
+
+        syncProMetroCountInAndRepUI();
+        updateProMetroBarProgressUI(0, 0, false);
+        renderSetlist();
+
+        const isEn = (appState.language === 'en');
+        const standbyNote = (wasTab9 && appState.metroCountInMode)
+          ? (isEn ? ' ➔ Ready for next 4-count!' : ' ➔ そのまま次の4打カウント待機中！')
+          : '';
+        const msg = isEn
+          ? `🎉 Rep #${sessionMetroReps} Complete (${completedBars} bars)!${standbyNote}`
+          : `🎉 ${sessionMetroReps}周目クリア（${completedBars}小節完走）！${standbyNote}`;
+        setStatus(msg, 'text-emerald-400');
+        showFloatingToast(msg);
+      }, Math.max(40, delayMs));
+    };
+
+    const _origUpdateProMetroBarProgressV84 = updateProMetroBarProgressUI;
+    updateProMetroBarProgressUI = function(barNum1, beatInBar, isGapSilent, gapPhaseCur = 0, gapPhaseTotal = 0) {
+      _origUpdateProMetroBarProgressV84(barNum1, beatInBar, isGapSilent, gapPhaseCur, gapPhaseTotal);
+      if (!isMetronomeRunning && barNum1 <= 0 && appState.metroCountInMode) {
+        const badge = document.getElementById('pmGapStatusBadge');
+        const isEn = (appState.language === 'en');
+        if (badge) {
+          const stopBars = Number(appState.metroAutoStopBars) || 0;
+          const stopHint = stopBars > 0
+            ? (isEn ? `Auto-Stop ${stopBars}B` : `${stopBars}小節完走で+1周`)
+            : (isEn ? 'Continuous' : '連続再生');
+          badge.className = 'text-xs font-black text-emerald-300 flex items-center gap-1.5 truncate';
+          badge.textContent = isEn
+            ? `🥢 Count-In Standby: Hit 1-2-3-4! (${stopHint})`
+            : `🥢 4打カウント待機中：1・2・3・4 で開始！(${stopHint})`;
+        }
+      }
+    };
+
+    // --- 31D. Growth Log Modal Integration (Reps, Completed Bars, Streak & Copy Report) ---
+    const _origRenderCountGrowthAnalyticsV84 = renderCountGrowthAnalytics;
+    renderCountGrowthAnalytics = function() {
+      _origRenderCountGrowthAnalyticsV84();
+
+      const repLogs = Array.isArray(appState.metroRepLogs) ? appState.metroRepLogs : [];
+      const countLogs = Array.isArray(appState.countIntervalLogs) ? appState.countIntervalLogs : [];
+      const todayKey = getLocalDayKey();
+      const isEn = (appState.language === 'en');
+
+      const combinedDays = new Set();
+      countLogs.forEach(r => { if (r && r.day) combinedDays.add(r.day); });
+      repLogs.forEach(r => { if (r && r.day) combinedDays.add(r.day); });
+      const streak = computePracticeDayStreak(combinedDays);
+      const streakEl = document.getElementById('cgStreakDays');
+      if (streakEl) streakEl.textContent = isEn ? `${streak}d` : `${streak}日`;
+
+      const todayCountLen = countLogs.filter(r => r && r.day === todayKey).length;
+      const todayReps = repLogs.filter(r => r && r.day === todayKey);
+      const todayBars = todayReps.reduce((s, r) => s + (Number(r.bars) || 0), 0);
+      const totalBars = repLogs.reduce((s, r) => s + (Number(r.bars) || 0), 0);
+
+      const todayTotalEl = document.getElementById('cgTodayTotal');
+      if (todayTotalEl) {
+        const totalActionsToday = todayCountLen + todayReps.length;
+        todayTotalEl.textContent = isEn ? `${totalActionsToday}` : `${totalActionsToday}回`;
+      }
+
+      const mTodayEl = document.getElementById('cgMetroTodayReps');
+      const mTotalEl = document.getElementById('cgMetroTotalReps');
+      const mListEl = document.getElementById('cgMetroRecentList');
+
+      if (mTodayEl) {
+        mTodayEl.innerHTML = isEn
+          ? `${todayReps.length} Reps <span class="text-[10px] text-slate-300 font-bold">(${todayBars} bars)</span>`
+          : `${todayReps.length}周 <span class="text-[10px] text-slate-300 font-bold">(${todayBars}小節)</span>`;
+      }
+      if (mTotalEl) {
+        mTotalEl.innerHTML = isEn
+          ? `${repLogs.length} Reps <span class="text-[10px] text-slate-300 font-bold">(${totalBars} bars)</span>`
+          : `${repLogs.length}周 <span class="text-[10px] text-slate-300 font-bold">(${totalBars}小節)</span>`;
+      }
+      if (mListEl) {
+        if (!repLogs.length) {
+          mListEl.innerHTML = '<div class="text-slate-400 py-1 text-center">プロ・メトロノームでオートストップ（1〜16小節）を完走するとここに周回記録が積み上がります！</div>';
+        } else {
+          mListEl.innerHTML = repLogs.slice(-10).reverse().map(r => {
+            const dt = new Date(r.t);
+            const tStr = `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+            const gapTag = (r.gap && r.gap !== 'off') ? ` • GAP(${r.gap})` : '';
+            const ciTag = r.countIn ? '🥢4打起動' : '▶️再生';
+            return `
+              <div class="bg-slate-950/75 border border-slate-800 rounded-lg px-2 py-1 flex items-center justify-between gap-1.5">
+                <span class="font-bold text-emerald-200 truncate">✅ ${r.bars}小節完走 <span class="text-cyan-300 font-mono">(${r.bpm} BPM • ${getBeatShortDisplayLabel(r.beat)}${gapTag})</span></span>
+                <span class="font-mono text-[9px] text-slate-400 shrink-0">${ciTag} ${tStr}</span>
+              </div>`;
+          }).join('');
+        }
+      }
+    };
+
+    copyCountGrowthReport = function() {
+      const countLogs = Array.isArray(appState.countIntervalLogs) ? appState.countIntervalLogs : [];
+      const repLogs = Array.isArray(appState.metroRepLogs) ? appState.metroRepLogs : [];
+      if (!countLogs.length && !repLogs.length) {
+        showFloatingToast('まだコピーできる練習記録がありません');
+        return;
+      }
+      if (!countLogs.length && repLogs.length > 0) {
+        const todayKey = getLocalDayKey();
+        const todayReps = repLogs.filter(r => r && r.day === todayKey);
+        const todayBars = todayReps.reduce((s, r) => s + (Number(r.bars) || 0), 0);
+        const totalBars = repLogs.reduce((s, r) => s + (Number(r.bars) || 0), 0);
+        const txt = [
+          '【Stick Count Pro v8.5 カウント＆メトロ成長カルテ】',
+          `・今日のメトロ反復完走: ${todayReps.length}周（計 ${todayBars}小節）`,
+          `・累計メトロ反復完走: ${repLogs.length}周（計 ${totalBars}小節）`
+        ].join('\n');
+        copyToClipboard(txt);
+        showFloatingToast('📋 メトロ反復成長レポートをコピーしました！');
+        return;
+      }
+
+      const todayKey = getLocalDayKey();
+      const todayReps = repLogs.filter(r => r && r.day === todayKey);
+      const todayBars = todayReps.reduce((s, r) => s + (Number(r.bars) || 0), 0);
+      const totalBars = repLogs.reduce((s, r) => s + (Number(r.bars) || 0), 0);
+      const recent = countLogs.slice(-15);
+      const passCnt = recent.filter(x => x.pass).length;
+      const avgJit = Math.round(recent.reduce((s, x) => s + (x.jit || 0), 0) / recent.length);
+      const lines = [
+        '【Stick Count Pro v8.5 カウント＆メトロ成長カルテ】',
+        `・累計4打カウント記録: ${countLogs.length}回（直近合格率 ${Math.round((passCnt / recent.length) * 100)}% ／ 平均ブレ ${avgJit}ms）`,
+        `・メトロ反復完走: 今日 ${todayReps.length}周 (${todayBars}小節) ／ 累計 ${repLogs.length}周 (${totalBars}小節)`,
+        '--- 直近5回のカウント区間データ ---'
+      ];
+      countLogs.slice(-5).forEach(r => {
+        lines.push(`・${r.day} [${r.song}] 実測${r.bpm}(目標${r.target}) ブレ${r.jit}ms | ①${r.d1}ms ②${r.d2}ms ③${r.d3}ms`);
+      });
+      const text = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showFloatingToast('📋 成長カルテ（カウント＋周回記録）をコピーしました！')).catch(() => {
+          copyToClipboard(text);
+          showFloatingToast('📋 成長カルテをコピーしました！');
+        });
+      } else {
+        copyToClipboard(text);
+        showFloatingToast('📋 成長カルテをコピーしました！');
+      }
+    };
+
+    clearCountGrowthHistory = function() {
+      if (!window.confirm('蓄積したカウント成長ログとメトロ反復完走履歴をすべて消去しますか？\n※セットリストや曲データは消えません。')) return;
+      appState.countIntervalLogs = [];
+      appState.metroRepLogs = [];
+      sessionMetroReps = 0;
+      saveState();
+      refreshTodayCountMiniBadge();
+      syncProMetroCountInAndRepUI();
+      renderCountGrowthAnalytics();
+      showFloatingToast('🗑️ 成長ログ・周回履歴をリセットしました');
+    };
+
+    // --- 31E. LINE / Copy-Paste Setlist Text Exporter ---
+    function syncLineExportControlsFromPrefs() {
+      const p = appState.lineExportPrefs || {};
+      const map = {
+        leOptHeader: p.header !== false,
+        leOptBpm: p.bpm !== false,
+        leOptBeat: !!p.beat,
+        leOptMemo: p.memo !== false,
+        leOptArtist: !!p.artist,
+        leOptCode: !!p.code
+      };
+      Object.entries(map).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.checked = val;
+      });
+      ['simple', 'band', 'app'].forEach(k => {
+        const btn = document.getElementById(`lePreset-${k}`);
+        if (!btn) return;
+        btn.className = (p.preset === k)
+          ? 'py-2 px-1.5 rounded-xl bg-emerald-600 text-white border border-emerald-400 shadow-sm'
+          : 'py-2 px-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 hover:text-white';
+      });
+    }
+
+    function openLineSetlistExportModal() {
+      const sel = document.getElementById('lineExportSetlistSelect');
+      if (sel && appState.setlists) {
+        sel.innerHTML = Object.entries(appState.setlists).map(([id, obj]) => {
+          const cnt = Array.isArray(obj.songs) ? obj.songs.length : 0;
+          return `<option value="${escapeHtmlSafe(id)}">${escapeHtmlSafe(obj.name)} (${cnt}曲)</option>`;
+        }).join('');
+        sel.value = appState.activeSetlistId;
+      }
+      syncLineExportControlsFromPrefs();
+      refreshLineExportPreview();
+      openModal('lineExportModal');
+    }
+
+    function applyLineExportPreset(presetKey) {
+      if (presetKey === 'simple') {
+        appState.lineExportPrefs = { preset: 'simple', header: true, bpm: false, beat: false, memo: false, artist: false, code: false };
+      } else if (presetKey === 'app') {
+        appState.lineExportPrefs = { preset: 'app', header: true, bpm: true, beat: true, memo: true, artist: false, code: true };
+      } else {
+        appState.lineExportPrefs = { preset: 'band', header: true, bpm: true, beat: false, memo: true, artist: false, code: false };
+      }
+      syncLineExportControlsFromPrefs();
+      refreshLineExportPreview();
+      saveState();
+    }
+
+    function onLineExportOptChange() {
+      appState.lineExportPrefs = {
+        preset: 'custom',
+        header: !!document.getElementById('leOptHeader')?.checked,
+        bpm: !!document.getElementById('leOptBpm')?.checked,
+        beat: !!document.getElementById('leOptBeat')?.checked,
+        memo: !!document.getElementById('leOptMemo')?.checked,
+        artist: !!document.getElementById('leOptArtist')?.checked,
+        code: !!document.getElementById('leOptCode')?.checked
+      };
+      syncLineExportControlsFromPrefs();
+      refreshLineExportPreview();
+      saveState();
+    }
+
+    function buildLineSetlistText(setlistId) {
+      const sl = appState.setlists?.[setlistId] || appState.setlists?.[appState.activeSetlistId];
+      if (!sl) return '';
+      const songs = Array.isArray(sl.songs) ? sl.songs : [];
+      const p = appState.lineExportPrefs || {};
+      const isEn = (appState.language === 'en');
+      const lines = [];
+
+      if (p.header !== false) {
+        lines.push(isEn ? `📋 ${sl.name} (${songs.length} songs)` : `📋 ${sl.name}（全${songs.length}曲）`);
+        lines.push('━━━━━━━━━━━━━━');
+      }
+
+      songs.forEach((s, idx) => {
+        const num = String(idx + 1).padStart(2, '0');
+        const codePart = (p.code && s.code) ? `[${s.code}] ` : '';
+        const artistPart = (p.artist && s.artist && s.artist !== 'Tempo Anchor' && s.artist !== 'Original / Band')
+          ? ` - ${s.artist}`
+          : '';
+
+        const metaArr = [];
+        if (p.bpm) metaArr.push(`${s.bpm} BPM`);
+        if (p.beat && s.beat) metaArr.push(getBeatShortDisplayLabel(s.beat));
+        const metaPart = metaArr.length ? ` (${metaArr.join(' / ')})` : '';
+
+        const memoPart = (p.memo && s.memo) ? ` / 📝${s.memo}` : '';
+        lines.push(`${num}. ${codePart}${s.title}${artistPart}${metaPart}${memoPart}`);
+      });
+
+      return lines.join('\n');
+    }
+
+    function refreshLineExportPreview() {
+      const sel = document.getElementById('lineExportSetlistSelect');
+      const sid = (sel && sel.value) ? sel.value : appState.activeSetlistId;
+      const ta = document.getElementById('lineExportPreviewText');
+      if (ta) {
+        ta.value = buildLineSetlistText(sid);
+      }
+    }
+
+    function copyLineExportText() {
+      const ta = document.getElementById('lineExportPreviewText');
+      const text = (ta?.value || '').trim();
+      if (!text) {
+        showFloatingToast('⚠️ 書き出す曲がありません');
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showFloatingToast('📋 LINE・コピペ用セットリストをコピーしました！そのままトークに貼り付けられます');
+        }).catch(() => {
+          copyToClipboard(text);
+          showFloatingToast('📋 セットリストをコピーしました！');
+        });
+      } else {
+        copyToClipboard(text);
+        showFloatingToast('📋 セットリストをコピーしました！');
+      }
+    }
+
+    async function shareLineExportText() {
+      const ta = document.getElementById('lineExportPreviewText');
+      const text = (ta?.value || '').trim();
+      if (!text) {
+        showFloatingToast('⚠️ 書き出す曲がありません');
+        return;
+      }
+      const sel = document.getElementById('lineExportSetlistSelect');
+      const sid = (sel && sel.value) ? sel.value : appState.activeSetlistId;
+      const slName = appState.setlists?.[sid]?.name || 'Setlist';
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: slName, text: text });
+          showFloatingToast('📤 共有シートを開きました');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      copyLineExportText();
+    }
+
+    // --- 31F. Tab Switch & Bilingual Sync for v8.5 Elements ---
+    const _origSwitchTabV84 = switchTab;
+    switchTab = function(tabNum) {
+      pmCountInTimes = [];
+      _origSwitchTabV84(tabNum);
+      if (tabNum === 9) {
+        applyProMetroVisualCrossfadeUI();
+        syncProMetroCountInAndRepUI();
+        updateProMetroBarProgressUI(0, 0, false);
+      }
+    };
+
+    const _origChangeLanguageV84 = changeLanguage;
+    changeLanguage = function(lang) {
+      _origChangeLanguageV84(lang);
+      const isEn = (appState.language === 'en');
+      const setTxt = (id, jaTxt, enTxt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = isEn ? enTxt : jaTxt;
+      };
+
+      setTxt('pmStopBtn-16', '16小節', '16 Bars');
+      setTxt('pmAutoStopHeading', '⏹ オートストップ（完走で周回＋1 ＆ LIVE連動）', '⏹ Auto-Stop (+1 Rep on Finish & LIVE Sync)');
+      setTxt('pmAutoStopSubHint', '最大16小節', 'Up to 16 Bars');
+      setTxt('pmCfLeftLbl', '振り子強め', 'Pendulum');
+      setTxt('pmCfRightLbl', '点滅強め', 'LED Flash');
+      setTxt('pmOpenGrowthBtnLbl', '成長ログ', 'Growth Log');
+      setTxt('pmRepTitleLbl', '🔁 反復完走:', '🔁 Reps:');
+      setTxt('pmResetSessionRepBtn', '周回リセット', 'Reset');
+      setTxt('editLineExportBtnLbl', 'LINE・コピペ用セトリ書き出し（順番変更後の共有に！）', 'Export Setlist Text for LINE / Chat');
+      setTxt('leModalHeading', '📤 LINE・コピペ用セットリスト書き出し', '📤 Export Setlist for LINE / Chat');
+      setTxt('leTargetListLbl', '📋 書き出すセットリスト', '📋 Select Setlist to Export');
+      setTxt('lePresetLbl', '✨ 用途別ワンタップ切替', '✨ Quick Format Presets');
+      setTxt('lePreset-simple', 'シンプル曲順', 'Simple List');
+      setTxt('lePreset-band', 'バンド共有', 'Band Share');
+      setTxt('lePreset-app', 'アプリ連携', 'App Sync');
+
+      applyProMetroVisualCrossfadeUI();
+      syncProMetroCountInAndRepUI();
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyProMetroVisualCrossfadeUI();
+      syncProMetroCountInAndRepUI();
     });
 
   </script>
