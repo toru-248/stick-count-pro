@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Stick Count Pro v8.5</title>
+  <title>Stick Count Pro v8.6</title>
   <meta id="appThemeColorMeta" name="theme-color" content="#060b16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1432,7 +1432,7 @@
           <div id="headerTitleBlock" class="min-w-0 flex-1 flex flex-col items-start gap-1">
             <h1 class="text-[15px] sm:text-base font-extrabold tracking-tight text-white flex items-center gap-1.5 leading-none whitespace-nowrap">
               <span class="header-app-name-text">Stick Count Pro</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v8.5</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v8.6</span>
             </h1>
             <button type="button" id="headerStudioNameBadge" onclick="openMyStudioSetupModal(true)" class="text-[10px] px-2.5 py-0.5 rounded-full bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/45 font-extrabold transition active:scale-95 max-w-[165px] truncate" title="マイスタジオ登録・好きな曲やアルバムの一括追加">✨ マイスタジオ登録</button>
             <p id="headerSubTagline" class="header-app-sub-text text-[10px] text-slate-400 font-medium leading-tight truncate max-w-full">Precision Drum Tempo &amp; Live System</p>
@@ -3263,7 +3263,7 @@
         <div class="navy-card-alt p-3 rounded-2xl space-y-2.5 border border-indigo-500/35">
           <div class="flex items-center justify-between">
             <span class="font-extrabold text-indigo-300">🧪 モニター検証・診断＆データ初期化</span>
-            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v8.5 製品版</span>
+            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v8.6 製品版</span>
           </div>
           <p class="text-[10px] text-slate-300 leading-relaxed">
             モニターの方からの動作確認レポート作成や、テスト・出荷用の初期データ切替が行えます。
@@ -6681,7 +6681,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v8.5.html';
+      const fileName = customFilename || 'StickCountPro_v8.6.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -7766,7 +7766,7 @@
     <div class="safe-modal-card navy-card w-full max-w-md rounded-3xl flex flex-col overflow-hidden shadow-2xl border-2 border-cyan-500/40">
       <div class="p-3.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
         <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5 truncate">
-          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v8.5)
+          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v8.6)
         </h3>
         <button type="button" onclick="closeModal('privacyLegalModal')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow shrink-0">← 戻る</button>
       </div>
@@ -7794,7 +7794,7 @@
           <div class="font-extrabold text-indigo-300">4. 免責事項・製品情報</div>
           <p class="text-[11px] text-slate-300">
             重要な本番前には「☁️ バックアップ」機能よりデータの控えを保存することを推奨いたします。ステージ演奏時の音量および端末の固定・落下防止には十分ご注意ください。<br>
-            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v8.5 (Commercial Release Edition)</span>
+            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v8.6 (Commercial Release Edition)</span>
           </p>
         </div>
       </div>
@@ -9002,7 +9002,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${escapeHtmlSafe(setlistName)}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v8.5 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v8.6 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -11707,7 +11707,7 @@
       const isLandscape = isLandscapeCockpitActive();
 
       const report = [
-        '【Stick Count Pro v8.5 モニター動作確認レポート】',
+        '【Stick Count Pro v8.6 モニター動作確認レポート】',
         `・日時: ${new Date().toLocaleString('ja-JP')}`,
         `・端末画面: ${window.innerWidth}x${window.innerHeight} (${isLandscape ? '横向き2画面モード' : '縦向きモード'})`,
         `・起動形態: ${isStandalone ? 'ホーム画面アプリ(PWA)' : 'ブラウザ起動'}`,
@@ -11722,7 +11722,7 @@
 
       if (navigator.share) {
         try {
-          await navigator.share({ title: 'Stick Count Pro v8.5 モニターレポート', text: report });
+          await navigator.share({ title: 'Stick Count Pro v8.6 モニターレポート', text: report });
           showFloatingToast('📤 モニターレポート共有シートを開きました');
           return;
         } catch (err) {
@@ -12288,20 +12288,8 @@
       }, 180);
     }
 
-    // Strictly 1-shot, asynchronous, non-blocking iOS silent-switch media channel primer
-    document.addEventListener('touchend', function _unlockIosOnce() {
-      if (_iosSilentTried) return;
-      _iosSilentTried = true;
-      setTimeout(() => {
-        try {
-          const a = new Audio(_IOS_UNLOCK_WAV_B64);
-          a.setAttribute('playsinline', '');
-          a.volume = 0.01;
-          const p = a.play();
-          if (p && typeof p.catch === 'function') p.catch(() => {});
-        } catch (_) {}
-      }, 0);
-    }, { once: true, passive: true });
+    // Synchronous user-gesture iOS silent-switch media channel primer (handled cleanly in v8.6 Module 32)
+    let _iosPrimerAudioEl = null;
 
     initAudioOnInteraction = function() {
       if (!audioCtx) {
@@ -13138,7 +13126,7 @@
       const passCnt = recent.filter(x => x.pass).length;
       const avgJit = Math.round(recent.reduce((s, x) => s + (x.jit || 0), 0) / recent.length);
       const lines = [
-        `【Stick Count Pro v8.5 カウント成長カルテ】`,
+        `【Stick Count Pro v8.6 カウント成長カルテ】`,
         `・累計カウント記録: ${logs.length}回`,
         `・直近${recent.length}回の合格率: ${Math.round((passCnt / recent.length) * 100)}% ／ 平均ブレ幅: ${avgJit}ms`,
         `・現在の設定: ${appState.fifthPredMode === 'trend' ? '②加速度予測' : '①後半重視'} ＋ ${appState.sixthAfterMode === 'keep' ? '実測BPM維持' : '目標BPM合流'}`,
@@ -17158,11 +17146,7 @@
       pmCountInTimes = [];
       saveState();
 
-      if (appState.metroCountInMode && !isMicActive) {
-        try {
-          await startMicDetection();
-        } catch (_) {}
-      }
+      // Keep playback session pure by default; user can tap [🎤 マイクON] in the strip anytime for stick/guitar mic!
 
       syncProMetroCountInAndRepUI();
       updateProMetroBarProgressUI(0, 0, false);
@@ -17566,7 +17550,7 @@
         const todayBars = todayReps.reduce((s, r) => s + (Number(r.bars) || 0), 0);
         const totalBars = repLogs.reduce((s, r) => s + (Number(r.bars) || 0), 0);
         const txt = [
-          '【Stick Count Pro v8.5 カウント＆メトロ成長カルテ】',
+          '【Stick Count Pro v8.6 カウント＆メトロ成長カルテ】',
           `・今日のメトロ反復完走: ${todayReps.length}周（計 ${todayBars}小節）`,
           `・累計メトロ反復完走: ${repLogs.length}周（計 ${totalBars}小節）`
         ].join('\n');
@@ -17583,7 +17567,7 @@
       const passCnt = recent.filter(x => x.pass).length;
       const avgJit = Math.round(recent.reduce((s, x) => s + (x.jit || 0), 0) / recent.length);
       const lines = [
-        '【Stick Count Pro v8.5 カウント＆メトロ成長カルテ】',
+        '【Stick Count Pro v8.6 カウント＆メトロ成長カルテ】',
         `・累計4打カウント記録: ${countLogs.length}回（直近合格率 ${Math.round((passCnt / recent.length) * 100)}% ／ 平均ブレ ${avgJit}ms）`,
         `・メトロ反復完走: 今日 ${todayReps.length}周 (${todayBars}小節) ／ 累計 ${repLogs.length}周 (${totalBars}小節)`,
         '--- 直近5回のカウント区間データ ---'
@@ -17810,6 +17794,521 @@
       applyProMetroVisualCrossfadeUI();
       syncProMetroCountInAndRepUI();
     });
+
+
+    /* ==========================================================================
+       32. v8.6 iOS AUDIO RECOVERY, SILENT-SWITCH PLAYBACK & ANTI-FREEZE CLOCK ENGINE
+           - Fixes "音が出ません" & "メトロノームが動かない" on iPhone Safari / Home-Screen PWA
+           - Syncs navigator.audioSession ('playback' vs 'play-and-record') so iPhone
+             Silent Switch (消音モード) never mutes metronome or game sounds
+           - Synchronous user-gesture HTMLAudio + WebAudio 1-sample unlock fallback
+           - Hardware Clock Watchdog detects wedged/frozen AudioContext.currentTime
+             (delta === 0 while 'running' or hung 'interrupted'/'suspended') and
+             self-heals cleanly while keeping metronome visuals & beats running nonstop
+       ========================================================================== */
+    let _v86HtmlAudioUnlocked = false;
+    let _v86LastCtxRef = null;
+    let _v86LastCtxTime = -1;
+    let _v86LastCtxMovedPerf = 0;
+    let _v86ClockVerifiedLive = false;
+    let _v86ResumeAttemptPerf = 0;
+
+    function syncIosAudioSessionTypeV86(forMicActive = false) {
+      try {
+        if (navigator.audioSession) {
+          const desired = forMicActive ? 'play-and-record' : 'playback';
+          if (navigator.audioSession.type !== desired) {
+            navigator.audioSession.type = desired;
+          }
+        }
+      } catch (_) {}
+    }
+
+    function primeIosSilentSwitchSyncV86() {
+      syncIosAudioSessionTypeV86(!!isMicActive);
+      if (_v86HtmlAudioUnlocked) return;
+      try {
+        if (!_iosPrimerAudioEl) {
+          _iosPrimerAudioEl = new Audio(_IOS_UNLOCK_WAV_B64);
+          _iosPrimerAudioEl.setAttribute('playsinline', '');
+          _iosPrimerAudioEl.setAttribute('webkit-playsinline', '');
+          _iosPrimerAudioEl.preload = 'auto';
+          _iosPrimerAudioEl.volume = 0.02;
+        }
+        const p = _iosPrimerAudioEl.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            _v86HtmlAudioUnlocked = true;
+          }).catch(() => {});
+        } else {
+          _v86HtmlAudioUnlocked = true;
+        }
+      } catch (_) {}
+    }
+
+    function fireSilentWebAudioTickV86(ctx) {
+      if (!ctx) return;
+      try {
+        const b = ctx.createBuffer(1, 1, ctx.sampleRate || 44100);
+        const s = ctx.createBufferSource();
+        s.buffer = b;
+        s.connect(ctx.destination);
+        s.start(0);
+      } catch (_) {}
+    }
+
+    function updateAudioClockHealthV86() {
+      if (!audioCtx) {
+        _v86ClockVerifiedLive = false;
+        return false;
+      }
+      const nowPerf = performance.now();
+      if (audioCtx !== _v86LastCtxRef) {
+        _v86LastCtxRef = audioCtx;
+        _v86LastCtxTime = audioCtx.currentTime;
+        _v86LastCtxMovedPerf = nowPerf;
+        _v86ClockVerifiedLive = false;
+      }
+      if (audioCtx.state !== 'running') {
+        _v86LastCtxTime = audioCtx.currentTime;
+        _v86LastCtxMovedPerf = nowPerf;
+        _v86ClockVerifiedLive = false;
+        return false;
+      }
+      const curT = audioCtx.currentTime;
+      if (curT > _v86LastCtxTime + 0.00005) {
+        _v86LastCtxTime = curT;
+        _v86LastCtxMovedPerf = nowPerf;
+        _v86ClockVerifiedLive = true;
+        return true;
+      }
+      // If state claims 'running' for > 160ms with zero currentTime movement, hardware clock is stalled!
+      if (nowPerf - _v86LastCtxMovedPerf > 160) {
+        _v86ClockVerifiedLive = false;
+        return false;
+      }
+      return _v86ClockVerifiedLive || curT > 0;
+    }
+
+    function rebuildSingleAudioContextV86() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+
+      const oldCtx = audioCtx;
+      audioCtx = null;
+      _pcmClickCache = {};
+      _pcmCacheSampleRate = 0;
+      _v86ClockVerifiedLive = false;
+
+      if (oldCtx) {
+        try {
+          if (_micGraphNodes) {
+            try { _micGraphNodes.source.disconnect(); } catch (_) {}
+            try { _micGraphNodes.hp.disconnect(); } catch (_) {}
+            try { _micGraphNodes.woodPeak.disconnect(); } catch (_) {}
+            try { _micGraphNodes.guitarMidPeak.disconnect(); } catch (_) {}
+            _micGraphNodes = null;
+          }
+          if (oldCtx.state !== 'closed') {
+            oldCtx.close().catch(() => {});
+          }
+        } catch (_) {}
+      }
+
+      syncIosAudioSessionTypeV86(!!isMicActive);
+      try {
+        audioCtx = new Ctx();
+      } catch (_) {
+        return null;
+      }
+
+      _v86LastCtxRef = audioCtx;
+      _v86LastCtxTime = audioCtx.currentTime;
+      _v86LastCtxMovedPerf = performance.now();
+      _v86ResumeAttemptPerf = performance.now();
+
+      try {
+        if (audioCtx.state !== 'running') {
+          audioCtx.resume().catch(() => {});
+        }
+      } catch (_) {}
+      fireSilentWebAudioTickV86(audioCtx);
+
+      if (typeof warmActiveClickBuffers === 'function') {
+        try { warmActiveClickBuffers(); } catch (_) {}
+      }
+
+      // If microphone stream was active, re-attach its filter nodes onto the fresh single audioCtx
+      if (isMicActive && micStream && audioCtx) {
+        try {
+          const prof = MIC_INSTRUMENT_PROFILES_V80[appState.micInstrument] || MIC_INSTRUMENT_PROFILES_V80.stick;
+          const source = audioCtx.createMediaStreamSource(micStream);
+          const hp = audioCtx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.value = prof.hpFreq;
+          hp.Q.value = prof.hpQ;
+
+          const woodPeak = audioCtx.createBiquadFilter();
+          woodPeak.type = 'peaking';
+          woodPeak.frequency.value = prof.peak1Freq;
+          woodPeak.Q.value = prof.peak1Q;
+          woodPeak.gain.value = prof.peak1Gain;
+
+          const guitarMidPeak = audioCtx.createBiquadFilter();
+          guitarMidPeak.type = 'peaking';
+          guitarMidPeak.frequency.value = prof.peak2Freq;
+          guitarMidPeak.Q.value = prof.peak2Q;
+          guitarMidPeak.gain.value = prof.peak2Gain;
+
+          const analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 1024;
+          analyser.smoothingTimeConstant = 0;
+
+          source.connect(hp);
+          hp.connect(woodPeak);
+          woodPeak.connect(guitarMidPeak);
+          guitarMidPeak.connect(analyser);
+          _micGraphNodes = { source, hp, woodPeak, guitarMidPeak, analyser };
+        } catch (_) {}
+      }
+
+      return audioCtx;
+    }
+
+    function ensureHealthyAudioOnGestureV86() {
+      primeIosSilentSwitchSyncV86();
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+
+      const nowPerf = performance.now();
+      if (!audioCtx || audioCtx.state === 'closed') {
+        rebuildSingleAudioContextV86();
+        return;
+      }
+
+      updateAudioClockHealthV86();
+
+      // Detect zombie 'running' context whose currentTime is frozen
+      if (audioCtx.state === 'running' && (nowPerf - _v86LastCtxMovedPerf > 220) && audioCtx.currentTime === _v86LastCtxTime) {
+        rebuildSingleAudioContextV86();
+        return;
+      }
+
+      if (audioCtx.state !== 'running') {
+        // If previous resume() attempt hung across gestures for > 650ms, recycle the wedged context!
+        if (_v86ResumeAttemptPerf > 0 && (nowPerf - _v86ResumeAttemptPerf > 650)) {
+          rebuildSingleAudioContextV86();
+          return;
+        }
+        _v86ResumeAttemptPerf = nowPerf;
+        try {
+          audioCtx.resume().then(() => {
+            _v86LastCtxMovedPerf = performance.now();
+            if (typeof warmActiveClickBuffers === 'function') warmActiveClickBuffers();
+          }).catch(() => {});
+        } catch (_) {}
+        fireSilentWebAudioTickV86(audioCtx);
+      } else {
+        _v86ResumeAttemptPerf = 0;
+        if (!_pwaOneShotPrimed) {
+          _pwaOneShotPrimed = true;
+          fireSilentWebAudioTickV86(audioCtx);
+        }
+      }
+    }
+
+    // Upgrade initAudioOnInteraction & global gesture listeners
+    initAudioOnInteraction = function() {
+      ensureHealthyAudioOnGestureV86();
+    };
+
+    document.addEventListener('touchend', ensureHealthyAudioOnGestureV86, { passive: true });
+    document.addEventListener('click', ensureHealthyAudioOnGestureV86, { passive: true });
+
+    // Sync iOS audioSession cleanly around Microphone Start & Stop
+    const _origStartMicDetectionV85 = startMicDetection;
+    startMicDetection = async function() {
+      syncIosAudioSessionTypeV86(true);
+      await _origStartMicDetectionV85();
+      syncIosAudioSessionTypeV86(!!isMicActive);
+      if (audioCtx && audioCtx.state !== 'running') {
+        try { audioCtx.resume().catch(() => {}); } catch (_) {}
+      }
+    };
+
+    const _origStopMicDetectionV85 = stopMicDetection;
+    stopMicDetection = function() {
+      _origStopMicDetectionV85();
+      syncIosAudioSessionTypeV86(false);
+      if (audioCtx && audioCtx.state !== 'running') {
+        try { audioCtx.resume().catch(() => {}); } catch (_) {}
+      }
+    };
+
+    // Upgrade playClickSound so single taps / coaching clicks always wake & fire cleanly
+    playClickSound = function(isAccent = false, isSubdivision = false) {
+      if (!appState.masterAudio) return;
+      ensureHealthyAudioOnGestureV86();
+      if (!audioCtx) return;
+
+      if (audioCtx.state !== 'running') {
+        audioCtx.resume().then(() => {
+          if (typeof warmActiveClickBuffers === 'function') warmActiveClickBuffers();
+          schedulePrebakedClickAt(audioCtx.currentTime + 0.010, isAccent, isSubdivision);
+        }).catch(() => {});
+        return;
+      }
+      if (typeof warmActiveClickBuffers === 'function') warmActiveClickBuffers();
+      schedulePrebakedClickAt(audioCtx.currentTime + 0.003, isAccent, isSubdivision);
+    };
+
+    // Upgrade playTrainingJudgeSound (Tab 7 ピタリゲーム Pin-Pon / Buzzer) so it never drops when waking up and never clips!
+    const _origPlayTrainingJudgeSoundV85 = playTrainingJudgeSound;
+    playTrainingJudgeSound = function(resultType, forcePresetIdx = null) {
+      if (!appState.masterAudio) return;
+      ensureHealthyAudioOnGestureV86();
+      if (!audioCtx) return;
+
+      const savedVol = appState.clickVolume;
+      // Keep game judge sound crisp & loud without exceeding 1.0 digital ceiling on iPhone speaker
+      const safeJudgeVol = Math.min(0.95, Math.max(0.45, (Number(savedVol) || 1.2) * 0.42));
+
+      const invokeCleanJudge = () => {
+        const prevVol = appState.clickVolume;
+        appState.clickVolume = safeJudgeVol / 0.95;
+        try {
+          _origPlayTrainingJudgeSoundV85(resultType, forcePresetIdx);
+        } finally {
+          appState.clickVolume = prevVol;
+        }
+      };
+
+      if (audioCtx.state !== 'running') {
+        audioCtx.resume().then(() => {
+          invokeCleanJudge();
+        }).catch(() => {});
+        return;
+      }
+      invokeCleanJudge();
+    };
+
+    // Upgrade runHardwareMetronomeScheduler so even if WebAudio clock is waking or momentarily stalled,
+    // the metronome NEVER freezes ("メトロノームが動かない" completely eliminated!)
+    runHardwareMetronomeScheduler = function(sessionTok) {
+      if (!isMetronomeRunning || sessionTok !== metroSessionToken || metroStoppingAfterFinalBeat) return;
+
+      const defaultTargetSec = 60.0 / Math.max(40, Math.min(240, Number(appState.targetBpm) || 120));
+      const activeBeatSec = (typeof metroDynamicBeatSec === 'number' && metroDynamicBeatSec > 0.18)
+        ? metroDynamicBeatSec
+        : defaultTargetSec;
+      const beatsInBar = getBeatsPerMeasure();
+      const autoStopBars = Number(appState.metroAutoStopBars) || 0;
+      const maxBeats = autoStopBars > 0 ? (autoStopBars * beatsInBar) : 0;
+
+      const clockLive = updateAudioClockHealthV86();
+
+      // Fallback real-time timer path whenever AudioContext is still waking up OR its hardware clock is stalled
+      if (!audioCtx || audioCtx.state !== 'running' || !clockLive) {
+        if (metroWakeFallbackTimerId) {
+          return;
+        }
+        if (audioCtx && audioCtx.state !== 'running') {
+          try { audioCtx.resume().catch(() => {}); } catch (_) {}
+        }
+        const nowPerf = performance.now();
+        if (nowPerf >= metronomeNextBeatTime) {
+          if (nowPerf - metronomeNextBeatTime > activeBeatSec * 1000 * 1.5) {
+            metronomeNextBeatTime = nowPerf;
+          }
+          metronomeBeatCount++;
+          const barIdx0 = Math.floor((metronomeBeatCount - 1) / beatsInBar);
+          const barNum1 = barIdx0 + 1;
+          const beatInBar = ((metronomeBeatCount - 1) % beatsInBar) + 1;
+          const isEffectiveAccent = (beatInBar === 1) && (appState.metroAccentOn !== false);
+          const gapInfo = computeGapStateForBar(barIdx0);
+
+          if (shouldPlayMetronomeClickAudio() && !gapInfo.isGapSilent && audioCtx && audioCtx.state === 'running') {
+            scheduleBeatAudioWithSubdivisions(audioCtx.currentTime + 0.004, activeBeatSec, isEffectiveAccent);
+          }
+          flashAllMetronomeVisuals(beatInBar, isEffectiveAccent, gapInfo.isGapSilent, barNum1, gapInfo.phaseCur, gapInfo.phaseTotal);
+
+          if (metroBlendActive && typeof metroDynamicBeatSec === 'number' && typeof metroTargetBeatSec === 'number') {
+            metroDynamicBeatSec = metroDynamicBeatSec * 0.42 + metroTargetBeatSec * 0.58;
+            if (Math.abs(metroDynamicBeatSec - metroTargetBeatSec) < 0.0015) {
+              metroDynamicBeatSec = metroTargetBeatSec;
+              metroBlendActive = false;
+            }
+          }
+          const nextStepSec = (typeof metroDynamicBeatSec === 'number' && metroDynamicBeatSec > 0.18)
+            ? metroDynamicBeatSec
+            : defaultTargetSec;
+          metronomeNextBeatTime += nextStepSec * 1000;
+          if (audioCtx) {
+            metroNextAudioTime = audioCtx.currentTime + nextStepSec;
+          }
+          if (maxBeats > 0 && metronomeBeatCount >= maxBeats) {
+            triggerNaturalAutoStopAfterBeat(Math.round(nextStepSec * 880), sessionTok, autoStopBars);
+          }
+        }
+        return;
+      }
+
+      // Sample-accurate hardware AudioContext lookahead scheduler
+      const nowAudio = audioCtx.currentTime;
+      const lookaheadSec = 0.105;
+
+      // Sync metroNextAudioTime smoothly if transitioning from timer fallback into live hardware clock
+      if (metroNextAudioTime < nowAudio - 0.14) {
+        const remFromPerfSec = (metronomeNextBeatTime - performance.now()) / 1000.0;
+        metroNextAudioTime = (remFromPerfSec > 0.02 && remFromPerfSec <= activeBeatSec * 1.2)
+          ? (nowAudio + remFromPerfSec)
+          : (nowAudio + 0.035);
+      }
+
+      let _schedGuard = 0;
+      while (metroNextAudioTime < nowAudio + lookaheadSec && _schedGuard < 4) {
+        _schedGuard++;
+        if (metroStoppingAfterFinalBeat) break;
+
+        const stepSec = (typeof metroDynamicBeatSec === 'number' && metroDynamicBeatSec > 0.18)
+          ? metroDynamicBeatSec
+          : defaultTargetSec;
+
+        metronomeBeatCount++;
+        const barIdx0 = Math.floor((metronomeBeatCount - 1) / beatsInBar);
+        const barNum1 = barIdx0 + 1;
+        const beatInBar = ((metronomeBeatCount - 1) % beatsInBar) + 1;
+        const isEffectiveAccent = (beatInBar === 1) && (appState.metroAccentOn !== false);
+        const gapInfo = computeGapStateForBar(barIdx0);
+        const scheduledTime = Math.max(nowAudio + 0.004, metroNextAudioTime);
+
+        recordScheduledBeatForVisualSync(metronomeBeatCount, scheduledTime, stepSec);
+
+        if (shouldPlayMetronomeClickAudio() && !gapInfo.isGapSilent) {
+          scheduleBeatAudioWithSubdivisions(scheduledTime, stepSec, isEffectiveAccent);
+        }
+
+        const visualDelayMs = Math.max(0, Math.round((scheduledTime - audioCtx.currentTime) * 1000));
+        if (visualDelayMs <= 8) {
+          flashAllMetronomeVisuals(beatInBar, isEffectiveAccent, gapInfo.isGapSilent, barNum1, gapInfo.phaseCur, gapInfo.phaseTotal);
+        } else {
+          const tid = setTimeout(() => {
+            if (isMetronomeRunning && sessionTok === metroSessionToken) {
+              flashAllMetronomeVisuals(beatInBar, isEffectiveAccent, gapInfo.isGapSilent, barNum1, gapInfo.phaseCur, gapInfo.phaseTotal);
+            }
+          }, visualDelayMs);
+          metroVisualTimers.push(tid);
+          if (metroVisualTimers.length > 12) {
+            metroVisualTimers.shift();
+          }
+        }
+
+        metroNextAudioTime += stepSec;
+        if (metroBlendActive && typeof metroDynamicBeatSec === 'number' && typeof metroTargetBeatSec === 'number') {
+          metroDynamicBeatSec = metroDynamicBeatSec * 0.42 + metroTargetBeatSec * 0.58;
+          if (Math.abs(metroDynamicBeatSec - metroTargetBeatSec) < 0.0015) {
+            metroDynamicBeatSec = metroTargetBeatSec;
+            metroBlendActive = false;
+          }
+        }
+        metronomeNextBeatTime = performance.now() + Math.max(0, (metroNextAudioTime - audioCtx.currentTime) * 1000);
+
+        if (maxBeats > 0 && metronomeBeatCount >= maxBeats) {
+          const finishDelayMs = Math.max(45, Math.round(((scheduledTime + stepSec * 0.90) - audioCtx.currentTime) * 1000));
+          triggerNaturalAutoStopAfterBeat(finishDelayMs, sessionTok, autoStopBars);
+          break;
+        }
+      }
+    };
+
+    // Upgrade startStandaloneMetronome with instant self-healing gesture unlock & 75ms fast fallback
+    startStandaloneMetronome = function() {
+      pmStartedViaCountIn = false;
+      pmCountInTimes = [];
+      ensureHealthyAudioOnGestureV86();
+
+      stopMetronome();
+      clearProMetroAutoStopTimer();
+      clearMetroWakeFallbackTimer();
+
+      if (micCalibrating) {
+        cancelMicCalibrationIfActive(true);
+      }
+      if (isMicActive && shouldPlayMetronomeClickAudio() && typeof setMicTrackShielded === 'function') {
+        setMicTrackShielded(true);
+      }
+
+      metroDynamicBeatSec = null;
+      metroTargetBeatSec = null;
+      metroBlendActive = false;
+      metroVisualBeatTimeline = [];
+      isMetronomeRunning = true;
+      metronomeBeatCount = 0;
+      metroSessionToken++;
+      const myToken = metroSessionToken;
+
+      setStatus(`基準メトロノーム再生中 (${appState.targetBpm} BPM) 🔊`, 'text-cyan-400 animate-pulse');
+      const sBtn = document.getElementById('standaloneMetroBtn');
+      if (sBtn) sBtn.classList.add('bg-cyan-600', 'text-white');
+      syncLiveBlinkButtonUI();
+      syncProMetroPlayBtnUI();
+
+      let launched = false;
+      const launchAlignedBeatOne = () => {
+        if (launched || !isMetronomeRunning || myToken !== metroSessionToken) return;
+        launched = true;
+        clearMetroWakeFallbackTimer();
+
+        if (audioCtx && typeof warmActiveClickBuffers === 'function') {
+          try { warmActiveClickBuffers(); } catch (_) {}
+        }
+
+        metronomeBeatCount = 0;
+        metroVisualBeatTimeline = [];
+        const leadInSec = 0.045;
+        metronomeNextBeatTime = performance.now() + Math.round(leadInSec * 1000);
+        if (audioCtx) {
+          metroNextAudioTime = audioCtx.currentTime + leadInSec;
+        }
+
+        runHardwareMetronomeScheduler(myToken);
+        if (metronomeIntervalId) clearInterval(metronomeIntervalId);
+        metronomeIntervalId = setInterval(() => runHardwareMetronomeScheduler(myToken), 25);
+
+        if (appState.activeTab === 9 && appState.metroPendulumOn !== false) {
+          startProMetroPendulumLoop();
+        }
+      };
+
+      if (audioCtx && audioCtx.state === 'running') {
+        launchAlignedBeatOne();
+      } else if (audioCtx) {
+        metroWakeFallbackTimerId = setTimeout(() => {
+          metroWakeFallbackTimerId = null;
+          launchAlignedBeatOne();
+        }, 75);
+
+        try {
+          audioCtx.resume().then(() => {
+            _v86LastCtxMovedPerf = performance.now();
+            launchAlignedBeatOne();
+          }).catch(() => {
+            launchAlignedBeatOne();
+          });
+        } catch (_) {
+          launchAlignedBeatOne();
+        }
+      } else {
+        launchAlignedBeatOne();
+      }
+    };
+
+    // Ensure 5th-Beat Transition also wakes/heals audioCtx on 4th tap so Beat 5 always fires!
+    const _origScheduleFifthBeatV85 = scheduleFifthBeatTransition;
+    scheduleFifthBeatTransition = function(fourthHitOriginPerf, predInfo = null) {
+      ensureHealthyAudioOnGestureV86();
+      _origScheduleFifthBeatV85(fourthHitOriginPerf, predInfo);
+    };
 
   </script>
 
