@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Stick Count Pro v8.3</title>
+  <title>Stick Count Pro v8.4</title>
   <meta id="appThemeColorMeta" name="theme-color" content="#060b16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1285,6 +1285,51 @@
     #pmPendulumPulseHalo {
       transition: opacity 0.08s ease-out, fill 0.08s ease-out;
     }
+
+    /* ==========================================================================
+       v8.4 RIGHT-DOCKED HEADER STACK & AUTO-COLLAPSING MAIN MENU DRAWER
+       - Portrait: Main Menu (#mainControlPanel) stays tucked inside [🏠 メインメニュー]
+         until tapped, then auto-closes upon selecting any stage so workspace rises up!
+       - Landscape: Preserves 1-line horizontal cockpit bar seamlessly.
+       ========================================================================== */
+    #mainControlPanel.portrait-menu-closed {
+      display: none;
+    }
+    @keyframes v84MenuReveal {
+      from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    #mainControlPanel:not(.portrait-menu-closed) {
+      animation: v84MenuReveal 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (orientation: landscape) and (min-width: 560px) {
+      #headerTitleBlock {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 4px !important;
+      }
+      #headerTitleBlock > * {
+        margin-top: 0 !important;
+      }
+      #headerActionsCluster {
+        flex-direction: row !important;
+        align-items: center !important;
+      }
+      #headerActionsTopRow {
+        display: contents !important;
+      }
+      .portrait-only-menu-ctl {
+        display: none !important;
+      }
+    }
   </style>
   <script>
     if (window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)) {
@@ -1314,43 +1359,53 @@
     <!-- Sticky Safe-Area Top Header & Navigation Wrapper (v5.7 Portrait + Landscape Cockpit) -->
     <div id="topFixedBar" class="safe-top-pad">
     <div id="landscapeTopRow" class="portrait-contents">
-      <!-- ================= HEADER CARD ================= -->
-      <header id="appHeaderCard" class="navy-card rounded-2xl p-3 mb-2 flex items-center justify-between">
-        <!-- App Title & Icon -->
-        <div id="headerBrandCluster" class="flex items-center gap-2.5">
+      <!-- ================= HEADER CARD (v8.4 Right-Docked Menu & Active Stage Stack) ================= -->
+      <header id="appHeaderCard" class="navy-card rounded-2xl px-3 py-2.5 mb-1.5 flex items-center justify-between gap-2">
+        <!-- Left: App Icon, Title + Version, My Studio Pill, Tagline -->
+        <div id="headerBrandCluster" class="flex items-center gap-2.5 min-w-0 flex-1">
           <img id="headerAppIconImg" src="" alt="Stick Count Pro Icon" class="w-11 h-11 rounded-xl shadow-lg shadow-cyan-500/30 border border-cyan-500/40 object-cover shrink-0">
-          <div id="headerTitleBlock">
-            <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5 flex-wrap">
+          <div id="headerTitleBlock" class="min-w-0 flex-1 flex flex-col items-start gap-1">
+            <h1 class="text-[15px] sm:text-base font-extrabold tracking-tight text-white flex items-center gap-1.5 leading-none whitespace-nowrap">
               <span class="header-app-name-text">Stick Count Pro</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v8.3</span>
-              <button type="button" id="headerStudioNameBadge" onclick="openMyStudioSetupModal(true)" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/45 font-extrabold transition active:scale-95" title="マイスタジオ登録・好きな曲やアルバムの一括追加">✨ マイスタジオ登録</button>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v8.4</span>
             </h1>
-            <p id="headerSubTagline" class="header-app-sub-text text-[11px] text-slate-400 font-medium">Precision Drum Tempo &amp; Live System</p>
+            <button type="button" id="headerStudioNameBadge" onclick="openMyStudioSetupModal(true)" class="text-[10px] px-2.5 py-0.5 rounded-full bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/45 font-extrabold transition active:scale-95 max-w-[165px] truncate" title="マイスタジオ登録・好きな曲やアルバムの一括追加">✨ マイスタジオ登録</button>
+            <p id="headerSubTagline" class="header-app-sub-text text-[10px] text-slate-400 font-medium leading-tight truncate max-w-full">Precision Drum Tempo &amp; Live System</p>
           </div>
         </div>
 
-        <!-- Action Buttons Right -->
-        <div id="headerActionsCluster" class="flex items-center gap-1.5 shrink-0">
-          <!-- Landscape-only 1-Tap Left/Right Split Swap Button -->
-          <button type="button" id="landscapeSwapBtn" onclick="toggleLandscapePaneOrder()" class="landscape-only-inline hidden px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/40 text-[10px] font-extrabold whitespace-nowrap shrink-0 active:scale-95 transition" title="横向き時の固定画面とスクロール画面の左右を入れ替え">
-            ⇄ 左固定
+        <!-- Right: 3-Tier Compact Action Stack ([音ON + ⚙️] / [🏠 メインメニュー] / [現在ステージ]) -->
+        <div id="headerActionsCluster" class="flex flex-col items-end gap-1.5 shrink-0">
+          <!-- Tier 1: Audio ON + Settings Gear (+ Landscape Swap) -->
+          <div id="headerActionsTopRow" class="flex items-center gap-1.5">
+            <button type="button" id="landscapeSwapBtn" onclick="toggleLandscapePaneOrder()" class="landscape-only-inline hidden px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/40 text-[10px] font-extrabold whitespace-nowrap shrink-0 active:scale-95 transition" title="横向き時の固定画面とスクロール画面の左右を入れ替え">
+              ⇄ 左固定
+            </button>
+            <button type="button" id="masterAudioBtn" onclick="toggleMasterAudio()" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition flex items-center gap-1 whitespace-nowrap shrink-0 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 glow-emerald">
+              <span id="masterAudioIcon">🔊</span>
+              <span id="masterAudioText">音ON</span>
+            </button>
+            <button type="button" id="headerSettingsBtn" onclick="openModal('settingsModal')" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-600 flex items-center justify-center text-sm shadow-sm active:bg-slate-700 transition shrink-0" title="設定">
+              ⚙️
+            </button>
+          </div>
+
+          <!-- Tier 2: Vivid Rose-Pink Main Menu Drawer Button -->
+          <button type="button" id="mainMenuToggleBtn" onclick="togglePortraitMainMenu()" aria-expanded="false" class="portrait-only-menu-ctl px-2.5 py-1 rounded-xl text-[10.5px] font-black text-white bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-400 hover:to-pink-500 border border-pink-300/60 shadow-md shadow-rose-500/25 flex items-center justify-center gap-1 whitespace-nowrap active:scale-95 transition">
+            <span>🏠</span>
+            <span id="mainMenuToggleLabel">メインメニュー</span>
           </button>
 
-          <!-- Master Mute Toggle Pill -->
-          <button id="masterAudioBtn" onclick="toggleMasterAudio()" class="px-2.5 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1 whitespace-nowrap shrink-0 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 glow-emerald">
-            <span id="masterAudioIcon">🔊</span>
-            <span id="masterAudioText">音ON</span>
-          </button>
-
-          <!-- Settings Button -->
-          <button type="button" id="headerSettingsBtn" onclick="openModal('settingsModal')" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-600 flex items-center justify-center text-base shadow-sm active:bg-slate-700 transition shrink-0" title="設定">
-            ⚙️
+          <!-- Tier 3: Active Stage Pill (e.g. 🎮 ゲーム / 🎸 LIVE / ⏱️ メトロ — Tap also toggles menu!) -->
+          <button type="button" id="headerActiveStagePillBtn" onclick="togglePortraitMainMenu()" class="portrait-only-menu-ctl px-3 py-1 rounded-xl text-[10.5px] font-black text-white bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/70 shadow-sm shadow-emerald-500/20 flex items-center justify-center gap-1 whitespace-nowrap active:scale-95 transition" title="現在のステージ（タップでメニュー開閉）">
+            <span id="headerActiveStageIcon">🎮</span>
+            <span id="headerActiveStageText">ゲーム</span>
           </button>
         </div>
       </header>
 
-      <!-- ================= STREAMLINED 2-ROW MAIN PANEL + 1-TAP DIRECT ACTIONS (v5.7) ================= -->
-      <nav id="mainControlPanel" class="p-1.5 rounded-2xl navy-card space-y-1.5 border border-cyan-500/25">
+      <!-- ================= COLLAPSIBLE 2-ROW MAIN PANEL (Opens on [🏠 メインメニュー], Auto-Closes on Stage Pick!) ================= -->
+      <nav id="mainControlPanel" class="portrait-menu-closed mb-1.5 p-1.5 rounded-2xl navy-card space-y-1.5 border-2 border-pink-500/40 shadow-xl">
         <!-- Row 1: 4 Primary Views (v7.9 案A: LIVE / メトロ / 編集 / 練習) -->
         <div id="mainNavRow1" class="grid grid-cols-4 gap-1">
           <button type="button" id="tabBtn5" onclick="switchTab(5)" class="py-2 px-1 text-xs font-extrabold rounded-xl transition text-white bg-cyan-600 border border-cyan-400/60 shadow-md whitespace-nowrap">🎸 LIVE</button>
@@ -1369,7 +1424,7 @@
     </div>
 
     <!-- Practice & Game Sub-Mode Bar (Visible inside ゲーム・練習 modes: Tabs 7, 1, 2, 3, 8) -->
-    <div id="practiceSubBar" class="hidden mt-1.5 p-1 rounded-xl navy-card-alt border border-cyan-500/30 grid grid-cols-5 gap-1">
+    <div id="practiceSubBar" class="hidden mb-1 p-1 rounded-xl navy-card-alt border border-cyan-500/30 grid grid-cols-5 gap-1">
       <button type="button" id="tabBtn7" onclick="switchTab(7)" class="py-1.5 px-0.5 text-[10px] font-extrabold rounded-lg transition text-white bg-emerald-600 border border-emerald-400/60 whitespace-nowrap">🎯 ピタリ</button>
       <button type="button" id="tabBtn1" onclick="switchTab(1)" class="py-1.5 px-0.5 text-[10px] font-extrabold rounded-lg transition text-slate-300 bg-slate-900/80 border border-slate-800 whitespace-nowrap">🥁 通常</button>
       <button type="button" id="tabBtn2" onclick="switchTab(2)" class="py-1.5 px-0.5 text-[10px] font-extrabold rounded-lg transition text-slate-300 bg-slate-900/80 border border-slate-800 whitespace-nowrap">🔥 コンボ</button>
@@ -3076,7 +3131,7 @@
         <div class="navy-card-alt p-3 rounded-2xl space-y-2.5 border border-indigo-500/35">
           <div class="flex items-center justify-between">
             <span class="font-extrabold text-indigo-300">🧪 モニター検証・診断＆データ初期化</span>
-            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v8.3 製品版</span>
+            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v8.4 製品版</span>
           </div>
           <p class="text-[10px] text-slate-300 leading-relaxed">
             モニターの方からの動作確認レポート作成や、テスト・出荷用の初期データ切替が行えます。
@@ -6492,7 +6547,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v8.3.html';
+      const fileName = customFilename || 'StickCountPro_v8.4.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -7577,7 +7632,7 @@
     <div class="safe-modal-card navy-card w-full max-w-md rounded-3xl flex flex-col overflow-hidden shadow-2xl border-2 border-cyan-500/40">
       <div class="p-3.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
         <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5 truncate">
-          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v8.3)
+          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v8.4)
         </h3>
         <button type="button" onclick="closeModal('privacyLegalModal')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow shrink-0">← 戻る</button>
       </div>
@@ -7605,7 +7660,7 @@
           <div class="font-extrabold text-indigo-300">4. 免責事項・製品情報</div>
           <p class="text-[11px] text-slate-300">
             重要な本番前には「☁️ バックアップ」機能よりデータの控えを保存することを推奨いたします。ステージ演奏時の音量および端末の固定・落下防止には十分ご注意ください。<br>
-            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v8.3 (Commercial Release Edition)</span>
+            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v8.4 (Commercial Release Edition)</span>
           </p>
         </div>
       </div>
@@ -8711,7 +8766,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${escapeHtmlSafe(setlistName)}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v8.3 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v8.4 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -11416,7 +11471,7 @@
       const isLandscape = isLandscapeCockpitActive();
 
       const report = [
-        '【Stick Count Pro v8.3 モニター動作確認レポート】',
+        '【Stick Count Pro v8.4 モニター動作確認レポート】',
         `・日時: ${new Date().toLocaleString('ja-JP')}`,
         `・端末画面: ${window.innerWidth}x${window.innerHeight} (${isLandscape ? '横向き2画面モード' : '縦向きモード'})`,
         `・起動形態: ${isStandalone ? 'ホーム画面アプリ(PWA)' : 'ブラウザ起動'}`,
@@ -11431,7 +11486,7 @@
 
       if (navigator.share) {
         try {
-          await navigator.share({ title: 'Stick Count Pro v8.3 モニターレポート', text: report });
+          await navigator.share({ title: 'Stick Count Pro v8.4 モニターレポート', text: report });
           showFloatingToast('📤 モニターレポート共有シートを開きました');
           return;
         } catch (err) {
@@ -12847,7 +12902,7 @@
       const passCnt = recent.filter(x => x.pass).length;
       const avgJit = Math.round(recent.reduce((s, x) => s + (x.jit || 0), 0) / recent.length);
       const lines = [
-        `【Stick Count Pro v8.3 カウント成長カルテ】`,
+        `【Stick Count Pro v8.4 カウント成長カルテ】`,
         `・累計カウント記録: ${logs.length}回`,
         `・直近${recent.length}回の合格率: ${Math.round((passCnt / recent.length) * 100)}% ／ 平均ブレ幅: ${avgJit}ms`,
         `・現在の設定: ${appState.fifthPredMode === 'trend' ? '②加速度予測' : '①後半重視'} ＋ ${appState.sixthAfterMode === 'keep' ? '実測BPM維持' : '目標BPM合流'}`,
@@ -16455,6 +16510,162 @@
 
       pmPendulumRafId = requestAnimationFrame(renderProMetroPendulumFrame);
     };
+
+
+    /* ==========================================================================
+       30. v8.4 RIGHT-DOCKED MAIN MENU TOGGLE & AUTO-COLLAPSING DRAWER CONTROLLER
+           - Tucks the 8-button Main Menu (#mainControlPanel) inside [🏠 メインメニュー]
+           - Tapping [🏠 メインメニュー] (or the Stage Pill below it) reveals #mainControlPanel
+           - Selecting ANY mode/tool button inside #mainControlPanel auto-closes the menu
+             so the active stage rises cleanly right under the header card!
+       ========================================================================== */
+    let isPortraitMainMenuOpen = false;
+
+    function getActiveStageBadgeMetaV84(tabNum) {
+      const isEn = (appState.language === 'en');
+      if ([7, 1, 2, 3, 8].includes(tabNum)) {
+        return {
+          icon: '🎮',
+          label: isEn ? 'Game' : 'ゲーム',
+          cls: 'portrait-only-menu-ctl px-3 py-1 rounded-xl text-[10.5px] font-black text-white bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/75 shadow-sm shadow-emerald-500/25 flex items-center justify-center gap-1 whitespace-nowrap active:scale-95 transition'
+        };
+      }
+      if (tabNum === 5) {
+        return {
+          icon: '🎸',
+          label: 'LIVE',
+          cls: 'portrait-only-menu-ctl px-3 py-1 rounded-xl text-[10.5px] font-black text-white bg-cyan-600 hover:bg-cyan-500 border border-cyan-300/75 shadow-sm shadow-cyan-500/25 flex items-center justify-center gap-1 whitespace-nowrap active:scale-95 transition'
+        };
+      }
+      if (tabNum === 9) {
+        return {
+          icon: '⏱️',
+          label: isEn ? 'Metro' : 'メトロ',
+          cls: 'portrait-only-menu-ctl px-3 py-1 rounded-xl text-[10.5px] font-black text-white bg-teal-600 hover:bg-teal-500 border border-teal-300/75 shadow-sm shadow-teal-500/25 flex items-center justify-center gap-1 whitespace-nowrap active:scale-95 transition'
+        };
+      }
+      if (tabNum === 4) {
+        return {
+          icon: '✏️',
+          label: isEn ? 'Edit' : '編集',
+          cls: 'portrait-only-menu-ctl px-3 py-1 rounded-xl text-[10.5px] font-black text-white bg-amber-600 hover:bg-amber-500 border border-amber-300/75 shadow-sm shadow-amber-500/25 flex items-center justify-center gap-1 whitespace-nowrap active:scale-95 transition'
+        };
+      }
+      if (tabNum === 6) {
+        return {
+          icon: '➕',
+          label: isEn ? 'Add Song' : '曲追加',
+          cls: 'portrait-only-menu-ctl px-3 py-1 rounded-xl text-[10.5px] font-black text-white bg-indigo-600 hover:bg-indigo-500 border border-indigo-300/75 shadow-sm shadow-indigo-500/25 flex items-center justify-center gap-1 whitespace-nowrap active:scale-95 transition'
+        };
+      }
+      return {
+        icon: '🎮',
+        label: isEn ? 'Game' : 'ゲーム',
+        cls: 'portrait-only-menu-ctl px-3 py-1 rounded-xl text-[10.5px] font-black text-white bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/75 shadow-sm flex items-center justify-center gap-1 whitespace-nowrap active:scale-95 transition'
+      };
+    }
+
+    function syncPortraitMainMenuUI() {
+      const panel = document.getElementById('mainControlPanel');
+      const menuBtn = document.getElementById('mainMenuToggleBtn');
+      const menuLbl = document.getElementById('mainMenuToggleLabel');
+      const stageBtn = document.getElementById('headerActiveStagePillBtn');
+      const stageIcon = document.getElementById('headerActiveStageIcon');
+      const stageTxt = document.getElementById('headerActiveStageText');
+      const isEn = (appState.language === 'en');
+
+      if (panel) {
+        panel.classList.toggle('portrait-menu-closed', !isPortraitMainMenuOpen);
+      }
+
+      if (menuBtn && menuLbl) {
+        menuBtn.setAttribute('aria-expanded', isPortraitMainMenuOpen ? 'true' : 'false');
+        if (isPortraitMainMenuOpen) {
+          menuLbl.textContent = isEn ? 'Close Menu ▲' : 'メニュー閉じる ▲';
+          menuBtn.className = 'portrait-only-menu-ctl px-2.5 py-1 rounded-xl text-[10.5px] font-black text-white bg-gradient-to-r from-pink-600 to-rose-600 border-2 border-white/80 shadow-lg shadow-pink-500/35 flex items-center justify-center gap-1 whitespace-nowrap active:scale-95 transition';
+        } else {
+          menuLbl.textContent = isEn ? 'Main Menu' : 'メインメニュー';
+          menuBtn.className = 'portrait-only-menu-ctl px-2.5 py-1 rounded-xl text-[10.5px] font-black text-white bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-400 hover:to-pink-500 border border-pink-300/60 shadow-md shadow-rose-500/25 flex items-center justify-center gap-1 whitespace-nowrap active:scale-95 transition';
+        }
+      }
+
+      const meta = getActiveStageBadgeMetaV84(appState.activeTab);
+      if (stageBtn && meta) {
+        stageBtn.className = meta.cls;
+      }
+      if (stageIcon && meta) {
+        stageIcon.textContent = meta.icon;
+      }
+      if (stageTxt && meta) {
+        stageTxt.textContent = meta.label;
+      }
+
+      if (typeof syncStickyHeaderOffset === 'function') {
+        requestAnimationFrame(syncStickyHeaderOffset);
+      }
+    }
+
+    function setPortraitMainMenuOpen(openState) {
+      isPortraitMainMenuOpen = !!openState;
+      syncPortraitMainMenuUI();
+    }
+
+    function togglePortraitMainMenu() {
+      setPortraitMainMenuOpen(!isPortraitMainMenuOpen);
+    }
+
+    // Keep #masterAudioBtn compact in the 3-tier right stack
+    const _origSyncMasterAudioBtnV83 = syncMasterAudioButtonUI;
+    syncMasterAudioButtonUI = function() {
+      _origSyncMasterAudioBtnV83();
+      const btn = document.getElementById('masterAudioBtn');
+      if (!btn) return;
+      if (appState.masterAudio) {
+        btn.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold transition flex items-center gap-1 whitespace-nowrap shrink-0 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 glow-emerald';
+      } else {
+        btn.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold transition flex items-center gap-1 whitespace-nowrap shrink-0 bg-rose-500/20 text-rose-400 border border-rose-500/40';
+      }
+    };
+
+    // Auto-close Main Menu Drawer whenever ANY stage or tool is chosen!
+    const _origSwitchTabV83 = switchTab;
+    switchTab = function(tabNum) {
+      isPortraitMainMenuOpen = false;
+      _origSwitchTabV83(tabNum);
+      syncPortraitMainMenuUI();
+    };
+
+    const _origOpenPracticeGroupV83 = openPracticeGroup;
+    openPracticeGroup = function() {
+      isPortraitMainMenuOpen = false;
+      _origOpenPracticeGroupV83();
+      syncPortraitMainMenuUI();
+    };
+
+    const _origOpenPasteSetlistModalV83 = openPasteSetlistModal;
+    openPasteSetlistModal = function() {
+      setPortraitMainMenuOpen(false);
+      _origOpenPasteSetlistModalV83();
+    };
+
+    const _origOpenMasterVaultModalV83 = openMasterVaultModal;
+    openMasterVaultModal = function() {
+      setPortraitMainMenuOpen(false);
+      _origOpenMasterVaultModalV83();
+    };
+
+    const _origChangeLanguageV83 = changeLanguage;
+    changeLanguage = function(lang) {
+      _origChangeLanguageV83(lang);
+      syncMasterAudioButtonUI();
+      syncPortraitMainMenuUI();
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      isPortraitMainMenuOpen = false;
+      syncMasterAudioButtonUI();
+      syncPortraitMainMenuUI();
+    });
 
   </script>
 
