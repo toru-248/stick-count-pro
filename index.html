@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Stick Count Pro v8.8</title>
+  <title>Stick Count Pro v8.9</title>
   <meta id="appThemeColorMeta" name="theme-color" content="#060b16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1573,6 +1573,67 @@
         min-height: 38px !important;
       }
     }
+
+    /* ==========================================================================
+       v8.9 LIVE STAGE TRANSLUCENT BACKGROUND NEON PENDULUM STYLES
+       - Zero extra height: sits cleanly behind BPM, Beat Lamps & Stage Controls
+       - Subtle glass translucency on idle foreground boxes lets pendulum wave
+         shine through while keeping BPM digits & button labels razor-sharp
+       ========================================================================== */
+    #liveBlinkerDock > :not(#livePendulumBgLayer) {
+      position: relative;
+      z-index: 2;
+    }
+    #livePendulumBgLayer {
+      position: absolute !important;
+      inset: 0 !important;
+      margin: 0 !important;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.78;
+      transition: opacity 0.22s ease;
+    }
+    #livePendulumBgLayer.pendulum-hidden {
+      opacity: 0 !important;
+    }
+    #livePendulumArmGroup {
+      transform-origin: 170px 240px;
+      will-change: transform;
+    }
+    #livePendulumPulseHalo {
+      transition: opacity 0.08s ease-out, fill 0.08s ease-out;
+    }
+    #liveBlinkerDock.live-pendulum-on #liveDockBpm {
+      text-shadow: 0 2px 12px rgba(4, 9, 20, 0.92), 0 0 18px rgb(var(--c-pri-400) / 0.28);
+    }
+    #liveBlinkerDock.live-pendulum-on #liveDockTitle {
+      text-shadow: 0 2px 8px rgba(4, 9, 20, 0.88);
+    }
+    #liveBlinkerDock.live-pendulum-on .beat-dot:not(.active):not(.accent-active):not(.text-glow-active):not(.text-glow-accent) {
+      background-color: rgba(15, 23, 42, 0.56) !important;
+      backdrop-filter: blur(1px);
+      -webkit-backdrop-filter: blur(1px);
+    }
+    #liveBlinkerDock.live-pendulum-on #liveBlinkStyleBtn {
+      background-color: rgba(15, 23, 42, 0.62) !important;
+      backdrop-filter: blur(1.5px);
+      -webkit-backdrop-filter: blur(1.5px);
+    }
+
+    @media (orientation: landscape) and (min-width: 560px) {
+      /* Keep #liveBlinkerDock as positioning root for #livePendulumBgLayer in Landscape! */
+      #liveBlinkerDock,
+      html.ios-standalone #liveBlinkerDock {
+        position: relative !important;
+      }
+      #livePendulumBgLayer {
+        opacity: 0.74;
+      }
+      #liveDockCompactTools button {
+        padding: 2.5px 5.5px !important;
+        font-size: 9.5px !important;
+      }
+    }
   </style>
   <script>
     if (window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)) {
@@ -1610,7 +1671,7 @@
           <div id="headerTitleBlock" class="min-w-0 flex-1 flex flex-col items-start gap-1">
             <h1 class="text-[15px] sm:text-base font-extrabold tracking-tight text-white flex items-center gap-1.5 leading-none whitespace-nowrap">
               <span class="header-app-name-text">Stick Count Pro</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v8.8</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v8.9</span>
             </h1>
             <button type="button" id="headerStudioNameBadge" onclick="openMyStudioSetupModal(true)" class="text-[10px] px-2.5 py-0.5 rounded-full bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/45 font-extrabold transition active:scale-95 max-w-[165px] truncate" title="マイスタジオ登録・好きな曲やアルバムの一括追加">✨ マイスタジオ登録</button>
             <p id="headerSubTagline" class="header-app-sub-text text-[10px] text-slate-400 font-medium leading-tight truncate max-w-full">Precision Drum Tempo &amp; Live System</p>
@@ -2738,7 +2799,7 @@
       <!-- PANE 1 (LEFT FIXED IN LANDSCAPE / STICKY DOCK IN PORTRAIT) -->
       <div id="liveFixedPane" class="portrait-contents">
         <!-- 2. LIVE STAGE TEMPO BLINKER DOCK (v5.1 Pinned cleanly at the TOP of the screen when scrolling!) -->
-      <section id="liveBlinkerDock" class="navy-card rounded-2xl p-3.5 space-y-2.5 stage-dock-sticky border-2 border-cyan-500/40 bg-navy-900/98 backdrop-blur-md shadow-2xl transition-colors">
+      <section id="liveBlinkerDock" class="live-pendulum-on relative overflow-hidden navy-card rounded-2xl p-3.5 space-y-2.5 stage-dock-sticky border-2 border-cyan-500/40 bg-navy-900/98 backdrop-blur-md shadow-2xl transition-colors">
         <!-- Row 1: Fixed-Max Full-Width Song Title Row (Zero Jitter!) -->
         <div id="liveDockTitleRow" class="w-full flex items-center gap-2 py-0.5">
           <span id="liveDockNum" class="font-mono font-black px-2 py-0.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shrink-0" style="font-size: 13px; line-height: 1.2;">#01</span>
@@ -2760,13 +2821,18 @@
           </div>
         </div>
 
-        <!-- Row 3: Left = Compact Quick Tools ([無音➔音出す] [⬆️上へ] [📂譜面・動画]) / Right = Fixed-Max BPM -->
+        <!-- Row 3: Left = 2-Row Compact Quick Tools ([🔇光のみ][🕰️振り子ON] / [⬆️上へ][📂譜面・動画]) / Right = Fixed-Max BPM -->
         <div id="liveDockInfoBpmRow" class="w-full flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
-          <div id="liveDockCompactTools" class="min-w-0 flex-1 flex flex-wrap items-center gap-1 text-[10.5px]">
-            <button type="button" id="liveVisualOnlyBtn" onclick="toggleLiveVisualOnly()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-500/45 font-extrabold truncate max-w-full whitespace-nowrap transition">🔇 無音(光のみ) ➔ 音出す</button>
-            <button type="button" id="stageTopOrMenuBtn" onclick="scrollStageTop()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-extrabold whitespace-nowrap transition" title="一番上のメニュー・セットリスト選択へ戻る">⬆️ 上へ</button>
-            <button type="button" onclick="openCurrentSongKarteViewer()" class="px-2 py-1 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 border border-indigo-400/40 font-bold whitespace-nowrap">📂 譜面・動画</button>
-            <button type="button" onclick="openCurrentLiveSongInPractice()" class="edit-only-el hidden px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 font-bold whitespace-nowrap">🎯 練習</button>
+          <div id="liveDockCompactTools" class="min-w-0 flex-1 flex flex-col justify-center gap-1 text-[10px]">
+            <div class="flex items-center gap-1 min-w-0">
+              <button type="button" id="liveVisualOnlyBtn" onclick="toggleLiveVisualOnly()" class="px-1.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-amber-200 border border-amber-500/45 font-extrabold whitespace-nowrap active:scale-95 transition" title="クリック音の有無を切り替え">🔇 光のみ</button>
+              <button type="button" id="livePendulumToggleBtn" onclick="toggleLiveStagePendulum()" class="px-1.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/55 font-extrabold whitespace-nowrap active:scale-95 transition" title="背後の光る振り子メトロノーム ON / OFF">🕰️ 振り子ON</button>
+            </div>
+            <div class="flex items-center gap-1 min-w-0">
+              <button type="button" id="stageTopOrMenuBtn" onclick="scrollStageTop()" class="px-1.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-600 font-extrabold whitespace-nowrap active:scale-95 transition" title="一番上のメニュー・セットリスト選択へ戻る">⬆️ 上へ</button>
+              <button type="button" id="liveOpenKarteBtn" onclick="openCurrentSongKarteViewer()" class="px-1.5 py-1 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 border border-indigo-400/40 font-bold whitespace-nowrap active:scale-95 transition">📂 譜面・動画</button>
+              <button type="button" onclick="openCurrentLiveSongInPractice()" class="edit-only-el hidden px-1.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-cyan-300 border border-slate-700 font-bold whitespace-nowrap active:scale-95 transition">🎯 練習</button>
+            </div>
           </div>
 
           <div id="liveDockRightBpmCluster" class="flex items-center justify-end gap-1 shrink-0 pl-1">
@@ -2780,12 +2846,64 @@
         </div>
 
         <!-- 4 Bright Stage Beat Lamps -->
-        <div class="grid grid-cols-4 gap-2">
+        <div id="liveBeatDotsRow" class="grid grid-cols-4 gap-2">
           <div id="liveBeatDot1" class="beat-dot h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-black text-slate-300">1</div>
           <div id="liveBeatDot2" class="beat-dot h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-black text-slate-400">2</div>
           <div id="liveBeatDot3" class="beat-dot h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-black text-slate-400">3</div>
           <div id="liveBeatDot4" class="beat-dot h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-black text-slate-400">4</div>
         </div>
+
+        <!-- v8.9 Translucent Background Glowing Neon Pendulum Layer for LIVE Stage (Zero Extra Height, Hardware-Clock Synced) -->
+        <aside id="livePendulumBgLayer" aria-hidden="true" class="absolute inset-0 pointer-events-none select-none flex items-center justify-center">
+          <svg id="livePendulumSvg" viewBox="0 0 340 275" preserveAspectRatio="xMidYMid meet" class="w-full h-full">
+            <defs>
+              <radialGradient id="livePendAmbientGrad" cx="50%" cy="56%" r="54%">
+                <stop offset="0%" stop-color="rgb(var(--c-pri-500))" stop-opacity="0.20" />
+                <stop offset="68%" stop-color="rgb(var(--c-pri-600))" stop-opacity="0.05" />
+                <stop offset="100%" stop-color="rgb(var(--c-navy-950))" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="livePendTowerGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="rgb(var(--c-pri-300))" stop-opacity="0.32" />
+                <stop offset="55%" stop-color="rgb(var(--c-pri-500))" stop-opacity="0.14" />
+                <stop offset="100%" stop-color="rgb(var(--c-pri-700))" stop-opacity="0.26" />
+              </linearGradient>
+              <linearGradient id="livePendRodGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96" />
+                <stop offset="36%" stop-color="rgb(var(--c-pri-300))" stop-opacity="0.92" />
+                <stop offset="100%" stop-color="rgb(var(--c-pri-500))" stop-opacity="0.46" />
+              </linearGradient>
+            </defs>
+
+            <!-- Ambient Backlight & Beat Pulse Halo -->
+            <circle cx="170" cy="142" r="126" fill="url(#livePendAmbientGrad)" />
+            <circle id="livePendulumPulseHalo" cx="170" cy="136" r="112" fill="rgb(var(--c-pri-400))" opacity="0.04" />
+
+            <!-- Classic Pyramid Metronome Neon Frame & Wide Stage Tempo Scale Arc -->
+            <path d="M 68 72 A 182 182 0 0 1 272 72" fill="none" stroke="rgb(var(--c-pri-400))" stroke-opacity="0.24" stroke-width="1.6" stroke-dasharray="3 7" />
+            <polygon points="170,14 254,252 86,252" fill="none" stroke="url(#livePendTowerGrad)" stroke-width="2.1" stroke-linejoin="round" />
+            <polygon points="170,28 238,246 102,246" fill="none" stroke="rgb(var(--c-pri-400))" stroke-opacity="0.11" stroke-width="1" stroke-linejoin="round" />
+            <line x1="170" y1="32" x2="170" y2="232" stroke="rgb(var(--c-pri-300))" stroke-opacity="0.16" stroke-width="1.2" stroke-dasharray="2 8" />
+            <line x1="66" y1="252" x2="274" y2="252" stroke="rgb(var(--c-pri-400))" stroke-opacity="0.32" stroke-width="2.4" stroke-linecap="round" />
+
+            <!-- Left / Right Beat Turnaround Edge Sparks -->
+            <circle id="livePendApexLeft" cx="74" cy="76" r="4.8" fill="rgb(var(--c-pri-300))" opacity="0.14" />
+            <circle id="livePendApexRight" cx="266" cy="76" r="4.8" fill="rgb(var(--c-pri-300))" opacity="0.14" />
+
+            <!-- Swinging Neon Pendulum Arm & BPM-Linked Sliding Weight (Pivot at 170, 240) -->
+            <g id="livePendulumArmGroup" class="pm-pend-glow-pri" style="transform: rotate(0deg);">
+              <line id="livePendulumRodLine" x1="170" y1="246" x2="170" y2="22" stroke="url(#livePendRodGrad)" stroke-width="3.8" stroke-linecap="round" />
+              <circle id="livePendulumTipOrb" cx="170" cy="24" r="5.6" fill="#ffffff" stroke="rgb(var(--c-pri-300))" stroke-width="2.2" />
+              <g id="livePendulumWeightGroup" transform="translate(0, 0)">
+                <polygon id="livePendulumWeightBody" points="156,54 184,54 180,75 160,75" fill="rgb(var(--c-pri-400))" fill-opacity="0.88" stroke="#ffffff" stroke-opacity="0.92" stroke-width="1.5" stroke-linejoin="round" />
+                <line x1="160" y1="64.5" x2="180" y2="64.5" stroke="rgb(var(--c-navy-950))" stroke-opacity="0.65" stroke-width="1.5" />
+              </g>
+            </g>
+
+            <!-- Bottom Fulcrum Pivot Jewel -->
+            <circle cx="170" cy="240" r="7.5" fill="rgb(var(--c-navy-900))" stroke="rgb(var(--c-pri-400))" stroke-width="2.4" />
+            <circle id="livePendulumPivotCore" cx="170" cy="240" r="3.2" fill="rgb(var(--c-pri-300))" />
+          </svg>
+        </aside>
 
         <!-- Stage Controls Row A: Blink Start / Stop + 1-Tap Auto-Stop Bar Selector -->
         <div class="flex items-stretch gap-1.5">
@@ -3430,7 +3548,7 @@
         <div class="navy-card-alt p-3 rounded-2xl space-y-2.5 border border-indigo-500/35">
           <div class="flex items-center justify-between">
             <span class="font-extrabold text-indigo-300">🧪 モニター検証・診断＆データ初期化</span>
-            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v8.8 製品版</span>
+            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v8.9 製品版</span>
           </div>
           <p class="text-[10px] text-slate-300 leading-relaxed">
             モニターの方からの動作確認レポート作成や、テスト・出荷用の初期データ切替が行えます。
@@ -6848,7 +6966,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v8.8.html';
+      const fileName = customFilename || 'StickCountPro_v8.9.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -7933,7 +8051,7 @@
     <div class="safe-modal-card navy-card w-full max-w-md rounded-3xl flex flex-col overflow-hidden shadow-2xl border-2 border-cyan-500/40">
       <div class="p-3.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
         <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5 truncate">
-          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v8.8)
+          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v8.9)
         </h3>
         <button type="button" onclick="closeModal('privacyLegalModal')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow shrink-0">← 戻る</button>
       </div>
@@ -7961,7 +8079,7 @@
           <div class="font-extrabold text-indigo-300">4. 免責事項・製品情報</div>
           <p class="text-[11px] text-slate-300">
             重要な本番前には「☁️ バックアップ」機能よりデータの控えを保存することを推奨いたします。ステージ演奏時の音量および端末の固定・落下防止には十分ご注意ください。<br>
-            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v8.8 (Commercial Release Edition)</span>
+            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v8.9 (Commercial Release Edition)</span>
           </p>
         </div>
       </div>
@@ -9169,7 +9287,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${escapeHtmlSafe(setlistName)}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v8.8 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v8.9 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -11874,7 +11992,7 @@
       const isLandscape = isLandscapeCockpitActive();
 
       const report = [
-        '【Stick Count Pro v8.8 モニター動作確認レポート】',
+        '【Stick Count Pro v8.9 モニター動作確認レポート】',
         `・日時: ${new Date().toLocaleString('ja-JP')}`,
         `・端末画面: ${window.innerWidth}x${window.innerHeight} (${isLandscape ? '横向き2画面モード' : '縦向きモード'})`,
         `・起動形態: ${isStandalone ? 'ホーム画面アプリ(PWA)' : 'ブラウザ起動'}`,
@@ -11889,7 +12007,7 @@
 
       if (navigator.share) {
         try {
-          await navigator.share({ title: 'Stick Count Pro v8.8 モニターレポート', text: report });
+          await navigator.share({ title: 'Stick Count Pro v8.9 モニターレポート', text: report });
           showFloatingToast('📤 モニターレポート共有シートを開きました');
           return;
         } catch (err) {
@@ -13293,7 +13411,7 @@
       const passCnt = recent.filter(x => x.pass).length;
       const avgJit = Math.round(recent.reduce((s, x) => s + (x.jit || 0), 0) / recent.length);
       const lines = [
-        `【Stick Count Pro v8.8 カウント成長カルテ】`,
+        `【Stick Count Pro v8.9 カウント成長カルテ】`,
         `・累計カウント記録: ${logs.length}回`,
         `・直近${recent.length}回の合格率: ${Math.round((passCnt / recent.length) * 100)}% ／ 平均ブレ幅: ${avgJit}ms`,
         `・現在の設定: ${appState.fifthPredMode === 'trend' ? '②加速度予測' : '①後半重視'} ＋ ${appState.sixthAfterMode === 'keep' ? '実測BPM維持' : '目標BPM合流'}`,
@@ -17717,7 +17835,7 @@
         const todayBars = todayReps.reduce((s, r) => s + (Number(r.bars) || 0), 0);
         const totalBars = repLogs.reduce((s, r) => s + (Number(r.bars) || 0), 0);
         const txt = [
-          '【Stick Count Pro v8.8 カウント＆メトロ成長カルテ】',
+          '【Stick Count Pro v8.9 カウント＆メトロ成長カルテ】',
           `・今日のメトロ反復完走: ${todayReps.length}周（計 ${todayBars}小節）`,
           `・累計メトロ反復完走: ${repLogs.length}周（計 ${totalBars}小節）`
         ].join('\n');
@@ -17734,7 +17852,7 @@
       const passCnt = recent.filter(x => x.pass).length;
       const avgJit = Math.round(recent.reduce((s, x) => s + (x.jit || 0), 0) / recent.length);
       const lines = [
-        '【Stick Count Pro v8.8 カウント＆メトロ成長カルテ】',
+        '【Stick Count Pro v8.9 カウント＆メトロ成長カルテ】',
         `・累計4打カウント記録: ${countLogs.length}回（直近合格率 ${Math.round((passCnt / recent.length) * 100)}% ／ 平均ブレ ${avgJit}ms）`,
         `・メトロ反復完走: 今日 ${todayReps.length}周 (${todayBars}小節) ／ 累計 ${repLogs.length}周 (${totalBars}小節)`,
         '--- 直近5回のカウント区間データ ---'
@@ -18706,6 +18824,314 @@
     window.addEventListener('DOMContentLoaded', () => {
       _lastMemoMarqueeSignature = '';
       syncLiveDockMemoBarV88(true);
+    });
+
+
+    /* ==========================================================================
+       35. v8.9 LIVE STAGE TRANSLUCENT BACKGROUND NEON PENDULUM ENGINE
+           - Synchronized to the exact same single AudioContext & metroVisualBeatTimeline
+             as Pro Metronome (zero drift, zero extra AudioContext)
+           - Works in both Silent Flash-Only (🔇 光のみ) and Audio+Flash (🔊 音＋光) modes,
+             as well as Dark-Stage Low-Glare (🌙 1234文字のみ) mode!
+           - 1-Tap ON/OFF via [🕰️ 振り子ON/OFF] right next to [🔇 光のみ]
+       ========================================================================== */
+    if (typeof appState.livePendulumOn !== 'boolean') {
+      appState.livePendulumOn = true;
+    }
+
+    let livePendulumRafId = null;
+    let livePendulumPulseUntilPerf = 0;
+    let livePendulumLastAccent = false;
+
+    function isLiveOrEditStageActiveV89() {
+      return (appState.activeTab === 4 || appState.activeTab === 5);
+    }
+
+    function syncLivePendulumWeightByBpmV89() {
+      const wGroup = document.getElementById('livePendulumWeightGroup');
+      if (!wGroup) return;
+      const bpm = Math.max(40, Math.min(240, Number(appState.targetBpm) || 120));
+      const ratio = (bpm - 40) / 200;
+      const yOffset = -10 + ratio * 104;
+      wGroup.setAttribute('transform', `translate(0, ${yOffset.toFixed(1)})`);
+    }
+
+    function syncLiveStagePendulumToggleUIV89() {
+      const isOn = (appState.livePendulumOn !== false);
+      const isEn = (appState.language === 'en');
+      const dock = document.getElementById('liveBlinkerDock');
+      const layer = document.getElementById('livePendulumBgLayer');
+      const btn = document.getElementById('livePendulumToggleBtn');
+
+      if (dock) dock.classList.toggle('live-pendulum-on', isOn);
+      if (layer) layer.classList.toggle('pendulum-hidden', !isOn);
+      if (btn) {
+        if (isOn) {
+          btn.textContent = isEn ? '🕰️ Pendulum' : '🕰️ 振り子ON';
+          btn.className = 'px-1.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/55 font-extrabold whitespace-nowrap active:scale-95 transition';
+        } else {
+          btn.textContent = isEn ? '🕰️ Off' : '🕰️ 振り子OFF';
+          btn.className = 'px-1.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-400 border border-slate-700 font-extrabold whitespace-nowrap active:scale-95 transition';
+        }
+      }
+    }
+
+    // Keep #liveVisualOnlyBtn crisp & compact so [🔇 光のみ] + [🕰️ 振り子ON] fit side-by-side on all iPhones!
+    syncLiveVisualOnlyUI = function() {
+      const btn = document.getElementById('liveVisualOnlyBtn');
+      if (!btn) return;
+      const isEn = (appState.language === 'en');
+      if (appState.liveVisualOnly) {
+        btn.textContent = isEn ? '🔇 Flash Only' : '🔇 光のみ';
+        btn.className = 'px-1.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-amber-200 border border-amber-500/45 font-extrabold whitespace-nowrap active:scale-95 transition';
+      } else {
+        btn.textContent = appState.headphoneBoost
+          ? (isEn ? '🎧 Sound+LED' : '🎧 音＋光')
+          : (isEn ? '🔊 Sound+LED' : '🔊 音＋光');
+        btn.className = 'px-1.5 py-1 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-400/60 font-extrabold whitespace-nowrap glow-emerald active:scale-95 transition';
+      }
+    };
+
+    function resetLivePendulumRestPoseV89() {
+      const arm = document.getElementById('livePendulumArmGroup');
+      const halo = document.getElementById('livePendulumPulseHalo');
+      const apexL = document.getElementById('livePendApexLeft');
+      const apexR = document.getElementById('livePendApexRight');
+      const tip = document.getElementById('livePendulumTipOrb');
+      const weightBody = document.getElementById('livePendulumWeightBody');
+
+      if (arm) {
+        arm.style.transform = 'rotate(0deg)';
+        arm.classList.remove('pm-pend-glow-accent', 'pm-pend-glow-gap');
+        arm.classList.add('pm-pend-glow-pri');
+      }
+      if (halo) {
+        halo.setAttribute('opacity', '0.04');
+        halo.setAttribute('fill', 'rgb(var(--c-pri-400))');
+      }
+      if (apexL) apexL.setAttribute('opacity', '0.14');
+      if (apexR) apexR.setAttribute('opacity', '0.14');
+      if (tip) tip.setAttribute('stroke', 'rgb(var(--c-pri-300))');
+      if (weightBody) weightBody.setAttribute('fill', 'rgb(var(--c-pri-400))');
+    }
+
+    function stopLivePendulumLoopV89(resetPose = true) {
+      if (livePendulumRafId) {
+        cancelAnimationFrame(livePendulumRafId);
+        livePendulumRafId = null;
+      }
+      if (resetPose) {
+        resetLivePendulumRestPoseV89();
+      }
+    }
+
+    function renderLivePendulumFrameV89() {
+      livePendulumRafId = null;
+      if (!isMetronomeRunning || !isLiveOrEditStageActiveV89() || appState.livePendulumOn === false) {
+        resetLivePendulumRestPoseV89();
+        return;
+      }
+
+      const arm = document.getElementById('livePendulumArmGroup');
+      if (!arm) return;
+
+      const bpm = Math.max(40, Math.min(240, Number(appState.targetBpm) || 120));
+      const defaultStepSec = 60.0 / bpm;
+      const maxDeg = bpm >= 185 ? 25 : (bpm >= 145 ? 28 : 31);
+      let angleDeg = 0;
+
+      if (audioCtx && audioCtx.state === 'running' && metroVisualBeatTimeline.length > 0) {
+        const nowAudio = audioCtx.currentTime;
+        const firstEntry = metroVisualBeatTimeline[0];
+
+        if (nowAudio < firstEntry.startAudio && firstEntry.beatCount === 1) {
+          const remainLead = Math.max(0, firstEntry.startAudio - nowAudio);
+          const leadProg = 1.0 - Math.min(1.0, remainLead / 0.050);
+          angleDeg = -maxDeg * leadProg;
+        } else {
+          let activeEntry = null;
+          for (let i = metroVisualBeatTimeline.length - 1; i >= 0; i--) {
+            const e = metroVisualBeatTimeline[i];
+            if (nowAudio >= e.startAudio) {
+              activeEntry = e;
+              break;
+            }
+          }
+          if (!activeEntry) activeEntry = firstEntry;
+
+          let frac = (nowAudio - activeEntry.startAudio) / Math.max(0.12, activeEntry.stepSec);
+          if (frac < 0) frac = 0;
+          if (frac > 1) frac = 1;
+
+          const isOddBeat = (activeEntry.beatCount % 2) === 1;
+          const dirSign = isOddBeat ? 1 : -1;
+          angleDeg = dirSign * (-Math.cos(Math.PI * frac)) * maxDeg;
+        }
+      } else {
+        const stepSec = (typeof metroDynamicBeatSec === 'number' && metroDynamicBeatSec > 0.18)
+          ? metroDynamicBeatSec
+          : defaultStepSec;
+        const remSec = (metronomeNextBeatTime - performance.now()) / 1000.0;
+        let frac = 1.0 - (remSec / Math.max(0.12, stepSec));
+        if (frac < 0) frac = 0;
+        if (frac > 1) frac = 1;
+        const isOddBeat = (Math.max(1, metronomeBeatCount) % 2) === 1;
+        const dirSign = isOddBeat ? 1 : -1;
+        angleDeg = dirSign * (-Math.cos(Math.PI * frac)) * maxDeg;
+      }
+
+      arm.style.transform = `rotate(${angleDeg.toFixed(2)}deg)`;
+
+      const nowPerf = performance.now();
+      const pulseActive = nowPerf < livePendulumPulseUntilPerf;
+      const halo = document.getElementById('livePendulumPulseHalo');
+      const apexL = document.getElementById('livePendApexLeft');
+      const apexR = document.getElementById('livePendApexRight');
+
+      if (halo) {
+        if (pulseActive) {
+          const remainRatio = Math.max(0, (livePendulumPulseUntilPerf - nowPerf) / 170);
+          const op = (0.04 + remainRatio * (livePendulumLastAccent ? 0.20 : 0.13)).toFixed(3);
+          halo.setAttribute('opacity', op);
+        } else {
+          halo.setAttribute('opacity', '0.04');
+        }
+      }
+
+      if (apexL && apexR) {
+        const leftNear = angleDeg < -maxDeg * 0.82;
+        const rightNear = angleDeg > maxDeg * 0.82;
+        apexL.setAttribute('opacity', leftNear ? '0.92' : '0.14');
+        apexR.setAttribute('opacity', rightNear ? '0.92' : '0.14');
+      }
+
+      livePendulumRafId = requestAnimationFrame(renderLivePendulumFrameV89);
+    }
+
+    function startLivePendulumLoopV89() {
+      if (livePendulumRafId) cancelAnimationFrame(livePendulumRafId);
+      if (!isMetronomeRunning || !isLiveOrEditStageActiveV89() || appState.livePendulumOn === false) {
+        resetLivePendulumRestPoseV89();
+        return;
+      }
+      livePendulumRafId = requestAnimationFrame(renderLivePendulumFrameV89);
+    }
+
+    function triggerLivePendulumBeatGlowV89(isEffectiveAccent) {
+      if (!isLiveOrEditStageActiveV89() || appState.livePendulumOn === false) return;
+      livePendulumLastAccent = !!isEffectiveAccent;
+      livePendulumPulseUntilPerf = performance.now() + 170;
+
+      const arm = document.getElementById('livePendulumArmGroup');
+      const halo = document.getElementById('livePendulumPulseHalo');
+      const tip = document.getElementById('livePendulumTipOrb');
+      const weightBody = document.getElementById('livePendulumWeightBody');
+
+      if (arm) {
+        arm.classList.remove('pm-pend-glow-pri', 'pm-pend-glow-accent', 'pm-pend-glow-gap');
+        arm.classList.add(isEffectiveAccent ? 'pm-pend-glow-accent' : 'pm-pend-glow-pri');
+      }
+      if (halo) {
+        halo.setAttribute('fill', isEffectiveAccent ? 'var(--theme-beat1-bg)' : 'rgb(var(--c-pri-400))');
+      }
+      if (tip) {
+        tip.setAttribute('stroke', isEffectiveAccent ? 'var(--theme-beat1-border)' : 'rgb(var(--c-pri-300))');
+      }
+      if (weightBody) {
+        weightBody.setAttribute('fill', isEffectiveAccent ? 'var(--theme-beat1-bg)' : 'rgb(var(--c-pri-400))');
+      }
+    }
+
+    function toggleLiveStagePendulum() {
+      appState.livePendulumOn = !(appState.livePendulumOn !== false);
+      syncLiveStagePendulumToggleUIV89();
+      saveState();
+      if (appState.livePendulumOn && isMetronomeRunning && isLiveOrEditStageActiveV89()) {
+        startLivePendulumLoopV89();
+      } else {
+        stopLivePendulumLoopV89(true);
+      }
+      const isEn = (appState.language === 'en');
+      showFloatingToast(
+        appState.livePendulumOn
+          ? (isEn ? '🕰️ LIVE Stage Neon Pendulum: ON' : '🕰️ LIVEステージの背面ネオン振り子をONにしました！')
+          : (isEn ? '🕰️ LIVE Stage Neon Pendulum: OFF' : '🕰️ LIVEステージの背面振り子をOFFにしました')
+      );
+    }
+
+    // Hook into Beat Visuals, Start/Stop Metronome, BPM Setters, Song Updates, Tab Switch & Language
+    const _origFlashAllMetronomeVisualsV88 = flashAllMetronomeVisuals;
+    flashAllMetronomeVisuals = function(beatInBar, isEffectiveAccent, isGapSilent, barNum1, gapPhaseCur, gapPhaseTotal) {
+      _origFlashAllMetronomeVisualsV88(beatInBar, isEffectiveAccent, isGapSilent, barNum1, gapPhaseCur, gapPhaseTotal);
+      if (isLiveOrEditStageActiveV89()) {
+        triggerLivePendulumBeatGlowV89(isEffectiveAccent);
+        if (isMetronomeRunning && appState.livePendulumOn !== false && !livePendulumRafId) {
+          startLivePendulumLoopV89();
+        }
+      }
+    };
+
+    const _origStartStandaloneV88 = startStandaloneMetronome;
+    startStandaloneMetronome = function() {
+      _origStartStandaloneV88();
+      if (isLiveOrEditStageActiveV89() && appState.livePendulumOn !== false) {
+        syncLivePendulumWeightByBpmV89();
+        startLivePendulumLoopV89();
+      }
+    };
+
+    const _origStopMetronomeV88 = stopMetronome;
+    stopMetronome = function() {
+      _origStopMetronomeV88();
+      stopLivePendulumLoopV89(true);
+    };
+
+    const _origSetTargetBPMV88 = setTargetBPM;
+    setTargetBPM = function(bpm) {
+      _origSetTargetBPMV88(bpm);
+      syncLivePendulumWeightByBpmV89();
+    };
+
+    const _origUpdateBannerSongV88 = updateBannerSong;
+    updateBannerSong = function() {
+      _origUpdateBannerSongV88();
+      syncLivePendulumWeightByBpmV89();
+    };
+
+    const _origSwitchTabV88 = switchTab;
+    switchTab = function(tabNum) {
+      _origSwitchTabV88(tabNum);
+      if (tabNum === 4 || tabNum === 5) {
+        syncLivePendulumWeightByBpmV89();
+        syncLiveStagePendulumToggleUIV89();
+        syncLiveVisualOnlyUI();
+        if (isMetronomeRunning && appState.livePendulumOn !== false) {
+          startLivePendulumLoopV89();
+        } else {
+          resetLivePendulumRestPoseV89();
+        }
+      } else {
+        stopLivePendulumLoopV89(true);
+      }
+    };
+
+    const _origChangeLanguageV88 = changeLanguage;
+    changeLanguage = function(lang) {
+      _origChangeLanguageV88(lang);
+      const isEn = (appState.language === 'en');
+      const karteBtn = document.getElementById('liveOpenKarteBtn');
+      if (karteBtn) {
+        karteBtn.textContent = isEn ? '📂 Charts' : '📂 譜面・動画';
+      }
+      syncLiveStagePendulumToggleUIV89();
+      syncLiveVisualOnlyUI();
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      syncLivePendulumWeightByBpmV89();
+      syncLiveStagePendulumToggleUIV89();
+      syncLiveVisualOnlyUI();
+      resetLivePendulumRestPoseV89();
     });
 
   </script>
