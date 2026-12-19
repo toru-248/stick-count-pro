@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Stick Count Pro v8.7</title>
+  <title>Stick Count Pro v8.8</title>
   <meta id="appThemeColorMeta" name="theme-color" content="#060b16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1456,6 +1456,123 @@
         box-shadow: 0 0 28px rgb(var(--theme-beat1-glow) / 0.72), inset 0 0 26px rgb(var(--theme-beat1-glow) / 0.44) !important;
       }
     }
+
+    /* ==========================================================================
+       v8.8 FULL-WIDTH 1-LINE MEMO BAR & SMOOTH LEFT-FLOWING MARQUEE TICKER
+       - Positioned directly below Song Title across 100% width (1段固定)
+       - Long memo text glides smoothly to the left without shifting layout
+       - Tapping opens a 1-line inline input in the exact same fixed-height bar
+       ========================================================================== */
+    #liveDockMemoRow {
+      height: 33px;
+      min-height: 33px;
+      max-height: 33px;
+      width: 100%;
+      flex-shrink: 0;
+    }
+    #liveDockSub.live-memo-pill:not(.hidden) {
+      display: flex !important;
+      align-items: center;
+      width: 100%;
+      height: 33px;
+      min-height: 33px;
+      max-height: 33px;
+      padding: 0 12px;
+      border-radius: 9999px;
+      overflow: hidden !important;
+      text-overflow: clip !important;
+      white-space: nowrap !important;
+      cursor: pointer;
+      box-sizing: border-box;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .live-memo-pill-filled {
+      background: rgba(8, 15, 30, 0.82);
+      border: 1.5px solid rgba(251, 191, 36, 0.55);
+      color: #fef3c7;
+      font-weight: 700;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+    .live-memo-pill-empty {
+      background: rgba(8, 15, 30, 0.45);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: #64748b;
+      font-weight: 600;
+    }
+    .live-memo-pill-editmode {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1.5px dashed rgba(251, 191, 36, 0.68);
+      color: #fde68a;
+      font-weight: 700;
+    }
+    #liveDockMemoEditWrap.live-memo-edit-pill:not(.hidden) {
+      display: flex !important;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+      height: 33px;
+      min-height: 33px;
+      max-height: 33px;
+      padding: 0 5px 0 9px;
+      border-radius: 9999px;
+      background: #040914;
+      border: 2px solid #fbbf24;
+      box-sizing: border-box;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.25);
+    }
+    .live-memo-track {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+    }
+    .live-memo-clone {
+      display: none;
+      padding-left: 56px;
+    }
+    .live-memo-track.is-scrolling .live-memo-clone {
+      display: inline-block;
+    }
+    @keyframes liveMemoMarqueeLeft {
+      0%, 15% {
+        transform: translate3d(0, 0, 0);
+      }
+      100% {
+        transform: translate3d(var(--memo-scroll-dist, -260px), 0, 0);
+      }
+    }
+    .live-memo-track.is-scrolling {
+      animation: liveMemoMarqueeLeft var(--memo-scroll-dur, 9s) linear infinite;
+    }
+
+    @media (orientation: landscape) and (min-width: 560px) {
+      #liveDockMemoRow,
+      #liveDockSub.live-memo-pill:not(.hidden),
+      #liveDockMemoEditWrap.live-memo-edit-pill:not(.hidden) {
+        height: 27px !important;
+        min-height: 27px !important;
+        max-height: 27px !important;
+      }
+      html.landscape-topbar-hidden #liveDockMemoRow,
+      html.landscape-topbar-hidden #liveDockSub.live-memo-pill:not(.hidden),
+      html.landscape-topbar-hidden #liveDockMemoEditWrap.live-memo-edit-pill:not(.hidden) {
+        height: 30px !important;
+        min-height: 30px !important;
+        max-height: 30px !important;
+      }
+      #liveDockInfoBpmRow {
+        padding-top: 2px !important;
+        flex-shrink: 0 !important;
+      }
+      #liveBlinkerDock > div {
+        flex-shrink: 0;
+      }
+      #liveDockRowB {
+        flex: 1 1 0% !important;
+        min-height: 38px !important;
+      }
+    }
   </style>
   <script>
     if (window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)) {
@@ -1493,7 +1610,7 @@
           <div id="headerTitleBlock" class="min-w-0 flex-1 flex flex-col items-start gap-1">
             <h1 class="text-[15px] sm:text-base font-extrabold tracking-tight text-white flex items-center gap-1.5 leading-none whitespace-nowrap">
               <span class="header-app-name-text">Stick Count Pro</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v8.7</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v8.8</span>
             </h1>
             <button type="button" id="headerStudioNameBadge" onclick="openMyStudioSetupModal(true)" class="text-[10px] px-2.5 py-0.5 rounded-full bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/45 font-extrabold transition active:scale-95 max-w-[165px] truncate" title="マイスタジオ登録・好きな曲やアルバムの一括追加">✨ マイスタジオ登録</button>
             <p id="headerSubTagline" class="header-app-sub-text text-[10px] text-slate-400 font-medium leading-tight truncate max-w-full">Precision Drum Tempo &amp; Live System</p>
@@ -2628,25 +2745,28 @@
           <span id="liveDockTitle" class="font-extrabold text-white truncate min-w-0 flex-1" style="font-size: 26px; line-height: 1.22;">Standard 120 Groove</span>
         </div>
 
-        <!-- Row 2: Left = Memo + Compact Quick Tools ([無音➔音出す] [⬆️上へ] [📂譜面・動画]) / Right = Fixed-Max BPM -->
-        <div id="liveDockInfoBpmRow" class="w-full flex items-center justify-between gap-2.5 pt-1.5 border-t border-slate-800/85">
-          <div id="liveDockLeftMemoStack" class="min-w-0 flex-1 flex flex-col justify-center gap-1.5">
-            <div id="liveDockSub" onclick="handleDockMemoTap(event)" title="編集モード時：タップでメモ編集" class="text-slate-200/95 truncate leading-snug transition" style="font-size: 12px;">📝 「✨マイスタジオ登録」から好きな曲・アルバムを一括登録できます</div>
-            <div id="liveDockMemoEditWrap" ondblclick="onInlineMemoDblClick(event)" onpointerdown="onInlineMemoPointerDown(event)" class="hidden space-y-1">
-              <textarea id="liveDockMemoInput" rows="2" placeholder="ステージメモを入力..." class="w-full bg-slate-950 text-white font-bold rounded-xl px-2.5 py-1.5 border-2 border-amber-400/80 focus:outline-none focus:border-amber-300 leading-snug shadow-inner resize-none" style="font-size: 16px;"></textarea>
-              <div class="flex items-center justify-between text-[10px] font-extrabold text-amber-300 px-0.5 select-none">
-                <span>✏️ 追記・書き換え中</span>
-                <span class="bg-amber-500/20 border border-amber-400/40 rounded px-1.5 py-0.5">ダブルタップで保存終了</span>
-              </div>
+        <!-- Row 2: Dedicated Full-Width 1-Line Stage Memo Bar (Auto Left-Scrolling Marquee for Long Text + 1-Line Inline Edit!) -->
+        <div id="liveDockMemoRow" class="w-full">
+          <div id="liveDockSub" onclick="handleDockMemoTap(event)" title="タップしてステージメモを1行編集" class="live-memo-pill">
+            <div id="liveDockMemoTrack" class="live-memo-track">
+              <span id="liveDockMemoSpan1">📝 「✨マイスタジオ登録」から好きな曲・アルバムを一括登録できます</span>
+              <span id="liveDockMemoSpan2" class="live-memo-clone" aria-hidden="true"></span>
             </div>
+          </div>
+          <div id="liveDockMemoEditWrap" ondblclick="onInlineMemoDblClick(event)" onpointerdown="onInlineMemoPointerDown(event)" class="hidden live-memo-edit-pill">
+            <span class="text-amber-300 text-xs shrink-0 pl-1 select-none">✏️</span>
+            <input type="text" id="liveDockMemoInput" onkeydown="if(event.key==='Enter'){event.preventDefault();commitInlineDockMemoEdit(true);}" placeholder="ステージメモを入力..." class="flex-1 min-w-0 bg-transparent text-white font-bold px-1.5 focus:outline-none" style="font-size: 16px;">
+            <button type="button" onclick="event.stopPropagation(); commitInlineDockMemoEdit(true);" class="px-2.5 py-0.5 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px] shrink-0 shadow active:scale-95 transition">保存</button>
+          </div>
+        </div>
 
-            <!-- Compact Quick Controls Tucked Under Memo (Left of BPM) — Bottom Bar Eliminated! -->
-            <div id="liveDockCompactTools" class="flex flex-wrap items-center gap-1 text-[10.5px]">
-              <button type="button" id="liveVisualOnlyBtn" onclick="toggleLiveVisualOnly()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-500/45 font-extrabold truncate max-w-full whitespace-nowrap transition">🔇 無音(光のみ) ➔ 音出す</button>
-              <button type="button" id="stageTopOrMenuBtn" onclick="scrollStageTop()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-extrabold whitespace-nowrap transition" title="一番上のメニュー・セットリスト選択へ戻る">⬆️ 上へ</button>
-              <button type="button" onclick="openCurrentSongKarteViewer()" class="px-2 py-1 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 border border-indigo-400/40 font-bold whitespace-nowrap">📂 譜面・動画</button>
-              <button type="button" onclick="openCurrentLiveSongInPractice()" class="edit-only-el hidden px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 font-bold whitespace-nowrap">🎯 練習</button>
-            </div>
+        <!-- Row 3: Left = Compact Quick Tools ([無音➔音出す] [⬆️上へ] [📂譜面・動画]) / Right = Fixed-Max BPM -->
+        <div id="liveDockInfoBpmRow" class="w-full flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
+          <div id="liveDockCompactTools" class="min-w-0 flex-1 flex flex-wrap items-center gap-1 text-[10.5px]">
+            <button type="button" id="liveVisualOnlyBtn" onclick="toggleLiveVisualOnly()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-500/45 font-extrabold truncate max-w-full whitespace-nowrap transition">🔇 無音(光のみ) ➔ 音出す</button>
+            <button type="button" id="stageTopOrMenuBtn" onclick="scrollStageTop()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-extrabold whitespace-nowrap transition" title="一番上のメニュー・セットリスト選択へ戻る">⬆️ 上へ</button>
+            <button type="button" onclick="openCurrentSongKarteViewer()" class="px-2 py-1 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 border border-indigo-400/40 font-bold whitespace-nowrap">📂 譜面・動画</button>
+            <button type="button" onclick="openCurrentLiveSongInPractice()" class="edit-only-el hidden px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 font-bold whitespace-nowrap">🎯 練習</button>
           </div>
 
           <div id="liveDockRightBpmCluster" class="flex items-center justify-end gap-1 shrink-0 pl-1">
@@ -3310,7 +3430,7 @@
         <div class="navy-card-alt p-3 rounded-2xl space-y-2.5 border border-indigo-500/35">
           <div class="flex items-center justify-between">
             <span class="font-extrabold text-indigo-300">🧪 モニター検証・診断＆データ初期化</span>
-            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v8.7 製品版</span>
+            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v8.8 製品版</span>
           </div>
           <p class="text-[10px] text-slate-300 leading-relaxed">
             モニターの方からの動作確認レポート作成や、テスト・出荷用の初期データ切替が行えます。
@@ -6728,7 +6848,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v8.7.html';
+      const fileName = customFilename || 'StickCountPro_v8.8.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -7813,7 +7933,7 @@
     <div class="safe-modal-card navy-card w-full max-w-md rounded-3xl flex flex-col overflow-hidden shadow-2xl border-2 border-cyan-500/40">
       <div class="p-3.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
         <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5 truncate">
-          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v8.7)
+          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v8.8)
         </h3>
         <button type="button" onclick="closeModal('privacyLegalModal')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow shrink-0">← 戻る</button>
       </div>
@@ -7841,7 +7961,7 @@
           <div class="font-extrabold text-indigo-300">4. 免責事項・製品情報</div>
           <p class="text-[11px] text-slate-300">
             重要な本番前には「☁️ バックアップ」機能よりデータの控えを保存することを推奨いたします。ステージ演奏時の音量および端末の固定・落下防止には十分ご注意ください。<br>
-            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v8.7 (Commercial Release Edition)</span>
+            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v8.8 (Commercial Release Edition)</span>
           </p>
         </div>
       </div>
@@ -9049,7 +9169,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${escapeHtmlSafe(setlistName)}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v8.7 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v8.8 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -11754,7 +11874,7 @@
       const isLandscape = isLandscapeCockpitActive();
 
       const report = [
-        '【Stick Count Pro v8.7 モニター動作確認レポート】',
+        '【Stick Count Pro v8.8 モニター動作確認レポート】',
         `・日時: ${new Date().toLocaleString('ja-JP')}`,
         `・端末画面: ${window.innerWidth}x${window.innerHeight} (${isLandscape ? '横向き2画面モード' : '縦向きモード'})`,
         `・起動形態: ${isStandalone ? 'ホーム画面アプリ(PWA)' : 'ブラウザ起動'}`,
@@ -11769,7 +11889,7 @@
 
       if (navigator.share) {
         try {
-          await navigator.share({ title: 'Stick Count Pro v8.7 モニターレポート', text: report });
+          await navigator.share({ title: 'Stick Count Pro v8.8 モニターレポート', text: report });
           showFloatingToast('📤 モニターレポート共有シートを開きました');
           return;
         } catch (err) {
@@ -13173,7 +13293,7 @@
       const passCnt = recent.filter(x => x.pass).length;
       const avgJit = Math.round(recent.reduce((s, x) => s + (x.jit || 0), 0) / recent.length);
       const lines = [
-        `【Stick Count Pro v8.7 カウント成長カルテ】`,
+        `【Stick Count Pro v8.8 カウント成長カルテ】`,
         `・累計カウント記録: ${logs.length}回`,
         `・直近${recent.length}回の合格率: ${Math.round((passCnt / recent.length) * 100)}% ／ 平均ブレ幅: ${avgJit}ms`,
         `・現在の設定: ${appState.fifthPredMode === 'trend' ? '②加速度予測' : '①後半重視'} ＋ ${appState.sixthAfterMode === 'keep' ? '実測BPM維持' : '目標BPM合流'}`,
@@ -17597,7 +17717,7 @@
         const todayBars = todayReps.reduce((s, r) => s + (Number(r.bars) || 0), 0);
         const totalBars = repLogs.reduce((s, r) => s + (Number(r.bars) || 0), 0);
         const txt = [
-          '【Stick Count Pro v8.7 カウント＆メトロ成長カルテ】',
+          '【Stick Count Pro v8.8 カウント＆メトロ成長カルテ】',
           `・今日のメトロ反復完走: ${todayReps.length}周（計 ${todayBars}小節）`,
           `・累計メトロ反復完走: ${repLogs.length}周（計 ${totalBars}小節）`
         ].join('\n');
@@ -17614,7 +17734,7 @@
       const passCnt = recent.filter(x => x.pass).length;
       const avgJit = Math.round(recent.reduce((s, x) => s + (x.jit || 0), 0) / recent.length);
       const lines = [
-        '【Stick Count Pro v8.7 カウント＆メトロ成長カルテ】',
+        '【Stick Count Pro v8.8 カウント＆メトロ成長カルテ】',
         `・累計4打カウント記録: ${countLogs.length}回（直近合格率 ${Math.round((passCnt / recent.length) * 100)}% ／ 平均ブレ ${avgJit}ms）`,
         `・メトロ反復完走: 今日 ${todayReps.length}周 (${todayBars}小節) ／ 累計 ${repLogs.length}周 (${totalBars}小節)`,
         '--- 直近5回のカウント区間データ ---'
@@ -18441,6 +18561,151 @@
     window.addEventListener('resize', applyLockedFixedMaxDockSizesV87);
     window.addEventListener('DOMContentLoaded', () => {
       applyLockedFixedMaxDockSizesV87();
+    });
+
+
+    /* ==========================================================================
+       34. v8.8 FULL-WIDTH 1-LINE MEMO BAR & AUTO LEFT-MARQUEE ENGINE
+           - Keeps Stage Memo in a dedicated 1-line full-width bar under Song Title
+           - Automatically glides long memo text smoothly to the left (marquee)
+             while keeping short text stationary and legible
+           - Preserves 1-tap inline editing in the exact same 1-line slot (zero shift!)
+       ========================================================================== */
+    let _lastMemoMarqueeSignature = '';
+
+    function ensureLiveDockMemoDomStructureV88() {
+      const sub = document.getElementById('liveDockSub');
+      if (!sub) return null;
+      let track = document.getElementById('liveDockMemoTrack');
+      let s1 = document.getElementById('liveDockMemoSpan1');
+      let s2 = document.getElementById('liveDockMemoSpan2');
+      if (!track || !s1 || !s2) {
+        sub.textContent = '';
+        track = document.createElement('div');
+        track.id = 'liveDockMemoTrack';
+        track.className = 'live-memo-track';
+        s1 = document.createElement('span');
+        s1.id = 'liveDockMemoSpan1';
+        s2 = document.createElement('span');
+        s2.id = 'liveDockMemoSpan2';
+        s2.className = 'live-memo-clone';
+        s2.setAttribute('aria-hidden', 'true');
+        track.appendChild(s1);
+        track.appendChild(s2);
+        sub.appendChild(track);
+      }
+      return { sub, track, s1, s2 };
+    }
+
+    function refreshLiveDockMemoMarqueeGeometryV88(forceRestart = false) {
+      const dom = ensureLiveDockMemoDomStructureV88();
+      if (!dom || dom.sub.classList.contains('hidden')) return;
+      const { sub, track, s1 } = dom;
+
+      // Measure actual single-line text width vs visible pill inner width
+      const style = window.getComputedStyle(sub);
+      const padX = (parseFloat(style.paddingLeft) || 12) + (parseFloat(style.paddingRight) || 12);
+      const availWidth = Math.max(0, sub.clientWidth - padX);
+      const textWidth = s1.offsetWidth || s1.scrollWidth || 0;
+
+      if (availWidth > 20 && textWidth > availWidth + 4) {
+        const gapPx = 56;
+        const distPx = -(textWidth + gapPx);
+        // Smooth, unhurried stage ticker speed (~46 px/sec + 1.4s initial read pause)
+        const durSec = Math.max(5.5, ((textWidth + gapPx) / 46.0) + 1.4);
+
+        if (forceRestart) {
+          track.classList.remove('is-scrolling');
+          void track.offsetWidth; // trigger clean CSS animation restart at 0px
+        }
+        track.style.setProperty('--memo-scroll-dist', `${distPx}px`);
+        track.style.setProperty('--memo-scroll-dur', `${durSec.toFixed(2)}s`);
+        track.classList.add('is-scrolling');
+      } else {
+        track.classList.remove('is-scrolling');
+        track.style.removeProperty('--memo-scroll-dist');
+        track.style.removeProperty('--memo-scroll-dur');
+      }
+    }
+
+    function syncLiveDockMemoBarV88(forceMeasure = false) {
+      const sub = document.getElementById('liveDockSub');
+      if (!sub) return;
+
+      const song = appState.setlists?.[appState.activeSetlistId]?.songs?.[appState.currentLiveSongIdx];
+      const isEditMode = (appState.activeTab === 4);
+      const isEn = (appState.language === 'en');
+      const rawMemo = String(song?.memo || '').trim();
+      const hasMemo = rawMemo.length > 0;
+
+      const displayStr = hasMemo
+        ? `📝 ${rawMemo}`
+        : (isEditMode
+            ? (isEn ? '📝 Tap here to enter stage memo...' : '📝 タップしてステージメモを入力...')
+            : (isEn ? '📝 No stage memo (Tap to add)' : '📝 メモなし（タップで入力可）'));
+
+      let pillStateCls = 'live-memo-pill-empty';
+      if (isEditMode) {
+        pillStateCls = 'live-memo-pill-editmode';
+      } else if (hasMemo) {
+        pillStateCls = 'live-memo-pill-filled';
+      }
+
+      const isHidden = sub.classList.contains('hidden') || isInlineMemoEditing;
+      sub.className = `live-memo-pill ${pillStateCls}${isHidden ? ' hidden' : ''}`;
+
+      const isLand = (typeof isLandscapeCockpitActive === 'function') && isLandscapeCockpitActive();
+      const fontPx = isLand ? 12 : 13;
+      sub.style.fontSize = `${fontPx}px`;
+      sub.style.lineHeight = '1';
+
+      const dom = ensureLiveDockMemoDomStructureV88();
+      if (!dom) return;
+
+      const sig = `${appState.activeSetlistId}|${appState.currentLiveSongIdx}|${isEditMode ? 1 : 0}|${fontPx}|${displayStr}`;
+      const changed = (sig !== _lastMemoMarqueeSignature);
+      _lastMemoMarqueeSignature = sig;
+
+      if (changed || dom.s1.textContent !== displayStr) {
+        dom.s1.textContent = displayStr;
+        dom.s2.textContent = displayStr;
+      }
+
+      if (changed || forceMeasure) {
+        requestAnimationFrame(() => {
+          refreshLiveDockMemoMarqueeGeometryV88(changed);
+        });
+      }
+    }
+
+    // Override syncLiveBlinkButtonUI so legacy sub.textContent assignment never wipes out our marquee DOM!
+    const _origSyncLiveBlinkBtnV87 = syncLiveBlinkButtonUI;
+    syncLiveBlinkButtonUI = function() {
+      _origSyncLiveBlinkBtnV87();
+      syncLiveDockMemoBarV88(false);
+    };
+
+    // Keep marquee geometry accurate when rotating screen, toggling menu, or switching tabs
+    const _origApplyDockSizesV87 = applyDockSizesUI;
+    applyDockSizesUI = function() {
+      _origApplyDockSizesV87();
+      syncLiveDockMemoBarV88(true);
+    };
+
+    const _origCommitInlineMemoV87 = commitInlineDockMemoEdit;
+    commitInlineDockMemoEdit = function(showNotification = true) {
+      _origCommitInlineMemoV87(showNotification);
+      _lastMemoMarqueeSignature = '';
+      syncLiveDockMemoBarV88(true);
+    };
+
+    window.addEventListener('resize', () => {
+      refreshLiveDockMemoMarqueeGeometryV88(false);
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      _lastMemoMarqueeSignature = '';
+      syncLiveDockMemoBarV88(true);
     });
 
   </script>
