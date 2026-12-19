@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Stick Count Pro v8.6</title>
+  <title>Stick Count Pro v8.7</title>
   <meta id="appThemeColorMeta" name="theme-color" content="#060b16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1395,6 +1395,67 @@
     .pm-countin-armed {
       animation: pmStandbyPulse 1.6s infinite;
     }
+
+    /* ==========================================================================
+       v8.7 ZERO-JITTER FIXED-MAX LIVE DOCK & LANDSCAPE FLASH RESTORATION
+       - Locks Title & Info/BPM row dimensions so switching short/long titles
+         NEVER shifts buttons up/down by even 1px!
+       - Restores bright full-panel beat flash on #liveBlinkerDock in Landscape!
+       ========================================================================== */
+    #liveDockTitleRow {
+      height: 36px;
+      min-height: 36px;
+      max-height: 36px;
+    }
+    #liveDockTitle {
+      display: block !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+    #liveDockSub:not(.hidden) {
+      display: block !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+
+    @media (orientation: landscape) and (min-width: 560px) {
+      #liveDockTitleRow {
+        height: 30px !important;
+        min-height: 30px !important;
+        max-height: 30px !important;
+      }
+      html.landscape-topbar-hidden #liveDockTitleRow {
+        height: 34px !important;
+        min-height: 34px !important;
+        max-height: 34px !important;
+      }
+      #liveDockLeftMemoStack {
+        gap: 4px !important;
+      }
+      #liveDockCompactTools {
+        gap: 3px !important;
+        font-size: 10px !important;
+      }
+      #liveDockCompactTools > button {
+        padding: 3px 6px !important;
+      }
+
+      /* CRITICAL FIX: Override #liveBlinkerDock !important background/border/shadow in Landscape when flashing! */
+      #liveBlinkerDock.live-card-flash,
+      html.ios-standalone #liveBlinkerDock.live-card-flash {
+        background: var(--theme-flash-bg) !important;
+        border-color: rgb(var(--c-pri-400)) !important;
+        box-shadow: 0 0 24px rgb(var(--c-pri-400) / 0.60), inset 0 0 22px rgb(var(--c-pri-500) / 0.36) !important;
+      }
+      #liveBlinkerDock.live-card-accent-flash,
+      html.ios-standalone #liveBlinkerDock.live-card-accent-flash {
+        background: var(--theme-beat1-card-bg) !important;
+        border-color: var(--theme-beat1-text) !important;
+        box-shadow: 0 0 28px rgb(var(--theme-beat1-glow) / 0.72), inset 0 0 26px rgb(var(--theme-beat1-glow) / 0.44) !important;
+      }
+    }
   </style>
   <script>
     if (window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)) {
@@ -1432,7 +1493,7 @@
           <div id="headerTitleBlock" class="min-w-0 flex-1 flex flex-col items-start gap-1">
             <h1 class="text-[15px] sm:text-base font-extrabold tracking-tight text-white flex items-center gap-1.5 leading-none whitespace-nowrap">
               <span class="header-app-name-text">Stick Count Pro</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v8.6</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v8.7</span>
             </h1>
             <button type="button" id="headerStudioNameBadge" onclick="openMyStudioSetupModal(true)" class="text-[10px] px-2.5 py-0.5 rounded-full bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/45 font-extrabold transition active:scale-95 max-w-[165px] truncate" title="マイスタジオ登録・好きな曲やアルバムの一括追加">✨ マイスタジオ登録</button>
             <p id="headerSubTagline" class="header-app-sub-text text-[10px] text-slate-400 font-medium leading-tight truncate max-w-full">Precision Drum Tempo &amp; Live System</p>
@@ -2561,16 +2622,16 @@
       <div id="liveFixedPane" class="portrait-contents">
         <!-- 2. LIVE STAGE TEMPO BLINKER DOCK (v5.1 Pinned cleanly at the TOP of the screen when scrolling!) -->
       <section id="liveBlinkerDock" class="navy-card rounded-2xl p-3.5 space-y-2.5 stage-dock-sticky border-2 border-cyan-500/40 bg-navy-900/98 backdrop-blur-md shadow-2xl transition-colors">
-        <!-- Row 1: Dedicated Full-Width Song Title Row -->
-        <div class="w-full min-h-[36px] flex items-center gap-2 py-0.5">
-          <span id="liveDockNum" class="font-mono font-black px-2 py-0.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shrink-0" style="font-size: 12px; line-height: 1.2;">#01</span>
-          <span id="liveDockTitle" class="font-extrabold text-white dock-title-clamp-2 min-w-0 flex-1" style="font-size: 16px; line-height: 1.32;">Standard 120 Groove</span>
+        <!-- Row 1: Fixed-Max Full-Width Song Title Row (Zero Jitter!) -->
+        <div id="liveDockTitleRow" class="w-full flex items-center gap-2 py-0.5">
+          <span id="liveDockNum" class="font-mono font-black px-2 py-0.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shrink-0" style="font-size: 13px; line-height: 1.2;">#01</span>
+          <span id="liveDockTitle" class="font-extrabold text-white truncate min-w-0 flex-1" style="font-size: 26px; line-height: 1.22;">Standard 120 Groove</span>
         </div>
 
-        <!-- Row 2: Dedicated BPM & Editable Stage Memo Row Below -->
-        <div class="w-full min-h-[44px] flex items-center justify-between gap-3 pt-1.5 border-t border-slate-800/85">
-          <div class="min-w-0 flex-1">
-            <div id="liveDockSub" onclick="handleDockMemoTap(event)" title="編集モード時：タップでメモ編集" class="text-slate-300/90 line-clamp-2 leading-snug transition" style="font-size: 11px;">📝 「✨マイスタジオ登録」から好きな曲・アルバムを一括登録できます</div>
+        <!-- Row 2: Left = Memo + Compact Quick Tools ([無音➔音出す] [⬆️上へ] [📂譜面・動画]) / Right = Fixed-Max BPM -->
+        <div id="liveDockInfoBpmRow" class="w-full flex items-center justify-between gap-2.5 pt-1.5 border-t border-slate-800/85">
+          <div id="liveDockLeftMemoStack" class="min-w-0 flex-1 flex flex-col justify-center gap-1.5">
+            <div id="liveDockSub" onclick="handleDockMemoTap(event)" title="編集モード時：タップでメモ編集" class="text-slate-200/95 truncate leading-snug transition" style="font-size: 12px;">📝 「✨マイスタジオ登録」から好きな曲・アルバムを一括登録できます</div>
             <div id="liveDockMemoEditWrap" ondblclick="onInlineMemoDblClick(event)" onpointerdown="onInlineMemoPointerDown(event)" class="hidden space-y-1">
               <textarea id="liveDockMemoInput" rows="2" placeholder="ステージメモを入力..." class="w-full bg-slate-950 text-white font-bold rounded-xl px-2.5 py-1.5 border-2 border-amber-400/80 focus:outline-none focus:border-amber-300 leading-snug shadow-inner resize-none" style="font-size: 16px;"></textarea>
               <div class="flex items-center justify-between text-[10px] font-extrabold text-amber-300 px-0.5 select-none">
@@ -2578,12 +2639,21 @@
                 <span class="bg-amber-500/20 border border-amber-400/40 rounded px-1.5 py-0.5">ダブルタップで保存終了</span>
               </div>
             </div>
+
+            <!-- Compact Quick Controls Tucked Under Memo (Left of BPM) — Bottom Bar Eliminated! -->
+            <div id="liveDockCompactTools" class="flex flex-wrap items-center gap-1 text-[10.5px]">
+              <button type="button" id="liveVisualOnlyBtn" onclick="toggleLiveVisualOnly()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-500/45 font-extrabold truncate max-w-full whitespace-nowrap transition">🔇 無音(光のみ) ➔ 音出す</button>
+              <button type="button" id="stageTopOrMenuBtn" onclick="scrollStageTop()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-extrabold whitespace-nowrap transition" title="一番上のメニュー・セットリスト選択へ戻る">⬆️ 上へ</button>
+              <button type="button" onclick="openCurrentSongKarteViewer()" class="px-2 py-1 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 border border-indigo-400/40 font-bold whitespace-nowrap">📂 譜面・動画</button>
+              <button type="button" onclick="openCurrentLiveSongInPractice()" class="edit-only-el hidden px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 font-bold whitespace-nowrap">🎯 練習</button>
+            </div>
           </div>
-          <div class="flex items-center justify-end gap-1.5 shrink-0 pl-1">
+
+          <div id="liveDockRightBpmCluster" class="flex items-center justify-end gap-1 shrink-0 pl-1">
             <button type="button" id="liveDockBpmMinus" onclick="quickNudgeLiveSongBpm(-1)" class="w-7 h-7 rounded-lg bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-cyan-300 border border-slate-700 font-black text-sm flex items-center justify-center" title="BPMを-1微調整(自動保存)">−</button>
             <div class="flex items-baseline gap-1">
-              <span id="liveDockBpm" class="font-black font-mono text-cyan-400 block" style="font-size: 28px; line-height: 1.02;">139</span>
-              <span id="liveDockBpmUnit" class="font-extrabold text-slate-400 block" style="font-size: 11px;">BPM</span>
+              <span id="liveDockBpm" class="font-black font-mono text-cyan-400 block" style="font-size: 50px; line-height: 0.96;">120</span>
+              <span id="liveDockBpmUnit" class="font-extrabold text-slate-400 block" style="font-size: 12px;">BPM</span>
             </div>
             <button type="button" id="liveDockBpmPlus" onclick="quickNudgeLiveSongBpm(1)" class="w-7 h-7 rounded-lg bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-cyan-300 border border-slate-700 font-black text-sm flex items-center justify-center" title="BPMを+1微調整(自動保存)">＋</button>
           </div>
@@ -2597,13 +2667,13 @@
           <div id="liveBeatDot4" class="beat-dot h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-black text-slate-400">4</div>
         </div>
 
-        <!-- Stage Controls Row A: Blink Start / Stop + 1-Tap Auto-Stop Bar Selector (v7.9) -->
+        <!-- Stage Controls Row A: Blink Start / Stop + 1-Tap Auto-Stop Bar Selector -->
         <div class="flex items-stretch gap-1.5">
           <button type="button" id="liveBlinkToggleBtn" onclick="toggleLiveBlinker()" class="flex-1 py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-black shadow-md transition">▶️ 点滅スタート</button>
           <button type="button" id="liveAutoStopCycleBtn" onclick="cycleMetroAutoStopBars()" class="px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-extrabold whitespace-nowrap shrink-0 flex items-center justify-center gap-1 active:scale-95 transition" title="オートストップ（指定小節で自動停止：∞連続 / 1 / 2 / 4 / 8 / 16小節）">∞ 連続</button>
         </div>
 
-        <!-- Stage Controls Row B: Soft-Orange Prev Song | 点滅切り替え (Dark-Stage Text-Only Toggle) | Soft-Orange Next Song (v7.1) -->
+        <!-- Stage Controls Row B: Bottom Edge cleanly anchored by [◀ 前曲 | 点滅切り替え | 次曲 ▶] -->
         <div id="liveDockRowB" class="dock-stage-row-b grid grid-cols-3 gap-2">
           <button type="button" id="livePrevSongBtn" onclick="stepLiveSongInPlace(-1)" class="soft-orange-nav-btn w-full h-[104px] min-h-[104px] rounded-2xl transition active:scale-[0.985] flex items-center justify-center gap-1.5 text-base font-black tracking-wide">
             <span class="nav-arrow-icon text-lg">◀</span><span id="livePrevSongLabel">前曲</span>
@@ -2617,24 +2687,6 @@
           <button type="button" id="liveNextSongBtn" onclick="stepLiveSongInPlace(1)" class="soft-orange-nav-btn w-full h-[104px] min-h-[104px] rounded-2xl transition active:scale-[0.985] flex items-center justify-center gap-1.5 text-base font-black tracking-wide">
             <span id="liveNextSongLabel">次曲</span><span class="nav-arrow-icon text-lg">▶</span>
           </button>
-        </div>
-
-        <div class="flex items-center justify-between gap-1 pt-0.5 text-[11px]">
-          <button id="liveVisualOnlyBtn" onclick="toggleLiveVisualOnly()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-500/45 font-extrabold truncate min-w-0 whitespace-nowrap">🔇 無音(光のみ) ➔ 音出す</button>
-          <div class="flex items-center gap-1 shrink-0">
-            <button id="liveQuickSizeBtn" onclick="cycleDockTextSize()" class="live-only-el px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-extrabold active:scale-95 transition" title="曲名とBPMの文字サイズ（自動最大／手動）を切り替え">
-              ✨ 自動最大
-            </button>
-            <button onclick="openCurrentSongKarteViewer()" class="px-2 py-1 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 border border-indigo-400/40 font-bold">
-              📂 譜面・動画
-            </button>
-            <button onclick="openCurrentLiveSongInPractice()" class="edit-only-el hidden px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 font-bold">
-              🎯 練習
-            </button>
-            <button type="button" id="stageTopOrMenuBtn" onclick="scrollStageTop()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-extrabold transition" title="一番上のメニュー・セットリスト選択へ戻る">
-              ⬆️ 上へ
-            </button>
-          </div>
         </div>
       </section>
       </div>
@@ -2725,16 +2777,11 @@
         <div id="liveEditToolsGroup" class="portrait-contents space-y-2.5">
           <!-- EDIT MODE PANEL: Stage Dock Song Title & BPM Size Customizer (v4.1) -->
       <section class="edit-only-el hidden navy-card rounded-2xl p-3 space-y-2.5 border border-cyan-500/30">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-extrabold text-cyan-300 flex items-center gap-1">🔎 上パネル「曲名・BPM」表示サイズ</span>
-          <span id="editDockSizeSummary" class="text-[10px] font-mono font-bold text-emerald-300">✨自動最大化ON</span>
+        <div class="hidden">
+          <span id="editDockSizeSummary">最大固定</span>
+          <button type="button" id="editDockPreset-autoMax" onclick="setDockSizePreset('autoMax')">最大固定</button>
         </div>
-
-        <button type="button" id="editDockPreset-autoMax" onclick="setDockSizePreset('autoMax')" class="w-full py-2 px-3 rounded-xl bg-emerald-600 text-white border border-emerald-400 shadow-md text-xs font-black flex items-center justify-center gap-1.5 transition">
-          <span>✨ 自動最大化（文字数に応じて最大表示・推奨）</span>
-        </button>
-
-        <details class="pt-1 border-t border-slate-800/80 text-[11px]">
+        <details class="hidden">
           <summary class="cursor-pointer text-slate-400 hover:text-slate-200 font-bold text-[10px] select-none py-0.5">
             ▸ 手動固定サイズに切り替える場合はこちら
           </summary>
@@ -3209,8 +3256,8 @@
           </div>
         </div>
 
-        <!-- Card 5A: Stage Panel Song Title & BPM Size (v7.7 Auto-Maximize) -->
-        <div class="navy-card-alt p-3 rounded-2xl space-y-2.5 border border-cyan-500/30">
+        <!-- Card 5A: Stage Panel Song Title & BPM Size (Hidden in v8.7 — Locked to Fixed Maximum) -->
+        <div class="hidden navy-card-alt p-3 rounded-2xl space-y-2.5 border border-cyan-500/30">
           <div class="flex items-center justify-between">
             <label class="font-extrabold text-cyan-300">🎸 LIVEパネル「曲名・BPM」文字サイズ</label>
             <span id="settingsDockSizeSummary" class="text-[10px] font-mono font-bold text-emerald-300">✨自動最大</span>
@@ -3263,7 +3310,7 @@
         <div class="navy-card-alt p-3 rounded-2xl space-y-2.5 border border-indigo-500/35">
           <div class="flex items-center justify-between">
             <span class="font-extrabold text-indigo-300">🧪 モニター検証・診断＆データ初期化</span>
-            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v8.6 製品版</span>
+            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v8.7 製品版</span>
           </div>
           <p class="text-[10px] text-slate-300 leading-relaxed">
             モニターの方からの動作確認レポート作成や、テスト・出荷用の初期データ切替が行えます。
@@ -6681,7 +6728,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v8.6.html';
+      const fileName = customFilename || 'StickCountPro_v8.7.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -7766,7 +7813,7 @@
     <div class="safe-modal-card navy-card w-full max-w-md rounded-3xl flex flex-col overflow-hidden shadow-2xl border-2 border-cyan-500/40">
       <div class="p-3.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
         <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5 truncate">
-          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v8.6)
+          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v8.7)
         </h3>
         <button type="button" onclick="closeModal('privacyLegalModal')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow shrink-0">← 戻る</button>
       </div>
@@ -7794,7 +7841,7 @@
           <div class="font-extrabold text-indigo-300">4. 免責事項・製品情報</div>
           <p class="text-[11px] text-slate-300">
             重要な本番前には「☁️ バックアップ」機能よりデータの控えを保存することを推奨いたします。ステージ演奏時の音量および端末の固定・落下防止には十分ご注意ください。<br>
-            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v8.6 (Commercial Release Edition)</span>
+            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v8.7 (Commercial Release Edition)</span>
           </p>
         </div>
       </div>
@@ -9002,7 +9049,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${escapeHtmlSafe(setlistName)}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v8.6 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v8.7 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -11412,7 +11459,7 @@
           return;
         }
         const tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : '';
-        if (tag === 'input' || tag === 'textarea' || tag === 'select') {
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || (ev.target && ev.target.closest('button, a, label'))) {
           tracking = false;
           return;
         }
@@ -11707,7 +11754,7 @@
       const isLandscape = isLandscapeCockpitActive();
 
       const report = [
-        '【Stick Count Pro v8.6 モニター動作確認レポート】',
+        '【Stick Count Pro v8.7 モニター動作確認レポート】',
         `・日時: ${new Date().toLocaleString('ja-JP')}`,
         `・端末画面: ${window.innerWidth}x${window.innerHeight} (${isLandscape ? '横向き2画面モード' : '縦向きモード'})`,
         `・起動形態: ${isStandalone ? 'ホーム画面アプリ(PWA)' : 'ブラウザ起動'}`,
@@ -11722,7 +11769,7 @@
 
       if (navigator.share) {
         try {
-          await navigator.share({ title: 'Stick Count Pro v8.6 モニターレポート', text: report });
+          await navigator.share({ title: 'Stick Count Pro v8.7 モニターレポート', text: report });
           showFloatingToast('📤 モニターレポート共有シートを開きました');
           return;
         } catch (err) {
@@ -13126,7 +13173,7 @@
       const passCnt = recent.filter(x => x.pass).length;
       const avgJit = Math.round(recent.reduce((s, x) => s + (x.jit || 0), 0) / recent.length);
       const lines = [
-        `【Stick Count Pro v8.6 カウント成長カルテ】`,
+        `【Stick Count Pro v8.7 カウント成長カルテ】`,
         `・累計カウント記録: ${logs.length}回`,
         `・直近${recent.length}回の合格率: ${Math.round((passCnt / recent.length) * 100)}% ／ 平均ブレ幅: ${avgJit}ms`,
         `・現在の設定: ${appState.fifthPredMode === 'trend' ? '②加速度予測' : '①後半重視'} ＋ ${appState.sixthAfterMode === 'keep' ? '実測BPM維持' : '目標BPM合流'}`,
@@ -17550,7 +17597,7 @@
         const todayBars = todayReps.reduce((s, r) => s + (Number(r.bars) || 0), 0);
         const totalBars = repLogs.reduce((s, r) => s + (Number(r.bars) || 0), 0);
         const txt = [
-          '【Stick Count Pro v8.6 カウント＆メトロ成長カルテ】',
+          '【Stick Count Pro v8.7 カウント＆メトロ成長カルテ】',
           `・今日のメトロ反復完走: ${todayReps.length}周（計 ${todayBars}小節）`,
           `・累計メトロ反復完走: ${repLogs.length}周（計 ${totalBars}小節）`
         ].join('\n');
@@ -17567,7 +17614,7 @@
       const passCnt = recent.filter(x => x.pass).length;
       const avgJit = Math.round(recent.reduce((s, x) => s + (x.jit || 0), 0) / recent.length);
       const lines = [
-        '【Stick Count Pro v8.6 カウント＆メトロ成長カルテ】',
+        '【Stick Count Pro v8.7 カウント＆メトロ成長カルテ】',
         `・累計4打カウント記録: ${countLogs.length}回（直近合格率 ${Math.round((passCnt / recent.length) * 100)}% ／ 平均ブレ ${avgJit}ms）`,
         `・メトロ反復完走: 今日 ${todayReps.length}周 (${todayBars}小節) ／ 累計 ${repLogs.length}周 (${totalBars}小節)`,
         '--- 直近5回のカウント区間データ ---'
@@ -18309,6 +18356,92 @@
       ensureHealthyAudioOnGestureV86();
       _origScheduleFifthBeatV85(fourthHitOriginPerf, predInfo);
     };
+
+
+    /* ==========================================================================
+       33. v8.7 FIXED-MAXIMUM ZERO-JITTER LIVE PANEL ENGINE
+           - Permanently locks Song Title & BPM to crisp maximum single-line sizes
+             so switching songs NEVER causes vertical jump or layout shift!
+           - Simplifies Memo + Compact Tools row on the left of BPM
+       ========================================================================== */
+    function applyLockedFixedMaxDockSizesV87() {
+      const isLand = (typeof isLandscapeCockpitActive === 'function') && isLandscapeCockpitActive();
+      const topHidden = document.documentElement.classList.contains('landscape-topbar-hidden');
+
+      const titlePx = isLand ? (topHidden ? 25 : 22) : 26;
+      const bpmPx = isLand ? (topHidden ? 48 : 42) : 52;
+      const numPx = isLand ? 12 : 13;
+      const subPx = isLand ? 11.5 : 12.5;
+      const unitPx = isLand ? 11 : 13;
+
+      const titleEl = document.getElementById('liveDockTitle');
+      const bpmEl = document.getElementById('liveDockBpm');
+      const numEl = document.getElementById('liveDockNum');
+      const subEl = document.getElementById('liveDockSub');
+      const unitEl = document.getElementById('liveDockBpmUnit');
+
+      if (titleEl) {
+        titleEl.style.fontSize = `${titlePx}px`;
+        titleEl.style.lineHeight = '1.2';
+        titleEl.classList.remove('dock-title-clamp-2', 'text-sm');
+        titleEl.classList.add('truncate');
+      }
+      if (bpmEl) {
+        bpmEl.style.fontSize = `${bpmPx}px`;
+        bpmEl.style.lineHeight = '0.96';
+      }
+      if (numEl) {
+        numEl.style.fontSize = `${numPx}px`;
+        numEl.style.lineHeight = '1.2';
+      }
+      if (subEl) {
+        subEl.style.fontSize = `${subPx}px`;
+        subEl.style.lineHeight = '1.3';
+        subEl.classList.remove('line-clamp-2');
+        subEl.classList.add('truncate');
+      }
+      if (unitEl) {
+        unitEl.style.fontSize = `${unitPx}px`;
+      }
+    }
+
+    // Lock applyDockSizesUI, setDockSizePreset & cycleDockTextSize to the fixed zero-jitter maximum
+    applyDockSizesUI = function() {
+      appState.dockSizePreset = 'fixedMax';
+      applyLockedFixedMaxDockSizesV87();
+    };
+
+    setDockSizePreset = function() {
+      appState.dockSizePreset = 'fixedMax';
+      applyLockedFixedMaxDockSizesV87();
+    };
+
+    cycleDockTextSize = function() {
+      applyLockedFixedMaxDockSizesV87();
+    };
+
+    // Keep single-line truncate on #liveDockSub when syncLiveBlinkButtonUI updates memo text
+    const _origSyncLiveBlinkBtnV86 = syncLiveBlinkButtonUI;
+    syncLiveBlinkButtonUI = function() {
+      _origSyncLiveBlinkBtnV86();
+      const sub = document.getElementById('liveDockSub');
+      if (sub) {
+        sub.classList.remove('line-clamp-2');
+        sub.classList.add('truncate');
+      }
+    };
+
+    // Re-apply clean landscape vs portrait fixed sizes on rotation / top-bar hide
+    const _origSetLandscapeTopBarHiddenV86 = setLandscapeTopBarHidden;
+    setLandscapeTopBarHidden = function(hide, showHintToast = false) {
+      _origSetLandscapeTopBarHiddenV86(hide, showHintToast);
+      applyLockedFixedMaxDockSizesV87();
+    };
+
+    window.addEventListener('resize', applyLockedFixedMaxDockSizesV87);
+    window.addEventListener('DOMContentLoaded', () => {
+      applyLockedFixedMaxDockSizesV87();
+    });
 
   </script>
 
