@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Stick Count Pro v8.9</title>
+  <title>Stick Count Pro v9.0</title>
   <meta id="appThemeColorMeta" name="theme-color" content="#060b16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1671,7 +1671,7 @@
           <div id="headerTitleBlock" class="min-w-0 flex-1 flex flex-col items-start gap-1">
             <h1 class="text-[15px] sm:text-base font-extrabold tracking-tight text-white flex items-center gap-1.5 leading-none whitespace-nowrap">
               <span class="header-app-name-text">Stick Count Pro</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v8.9</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v9.0</span>
             </h1>
             <button type="button" id="headerStudioNameBadge" onclick="openMyStudioSetupModal(true)" class="text-[10px] px-2.5 py-0.5 rounded-full bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/45 font-extrabold transition active:scale-95 max-w-[165px] truncate" title="マイスタジオ登録・好きな曲やアルバムの一括追加">✨ マイスタジオ登録</button>
             <p id="headerSubTagline" class="header-app-sub-text text-[10px] text-slate-400 font-medium leading-tight truncate max-w-full">Precision Drum Tempo &amp; Live System</p>
@@ -2957,8 +2957,13 @@
           </button>
         </div>
 
-        <!-- v5.6 1-TAP HORIZONTAL SETLIST SWITCHER CHIPS (Switch past/new setlists in 1 tap without opening drawer!) -->
-        <div id="quickSetlistChipsBar" class="flex items-center gap-1.5 overflow-x-auto pb-1 pt-0.5"></div>
+        <!-- v5.6 1-TAP HORIZONTAL SETLIST SWITCHER CHIPS + v9.0 1-TAP APPLE MUSIC SETLIST PLAYLIST LAUNCHER -->
+        <div class="flex items-center justify-between gap-1.5 pt-0.5">
+          <div id="quickSetlistChipsBar" class="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+          <button type="button" id="quickApplePlaylistHeaderBtn" onclick="openAppleSetlistPlaylistModal()" class="px-2.5 py-1 rounded-full bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white border border-rose-300/60 text-[11px] font-black whitespace-nowrap shrink-0 shadow-md flex items-center gap-1 active:scale-95 transition" title="現在のセットリスト順でApple Music連続試聴＆プレイリスト作成">
+            <span>🍎</span><span id="quickApplePlHdrLbl">セトリ順再生</span>
+          </button>
+        </div>
 
         <!-- EXPANDABLE PAST / SAVED SETLISTS DRAWER (Opens immediately when tapping Setlist Title!) -->
         <div id="pastSetlistsDrawer" class="hidden pt-2.5 border-t border-slate-800 space-y-2">
@@ -2977,9 +2982,14 @@
               <span>✨</span><span>空の新規リスト作成</span>
             </button>
           </div>
-          <button type="button" onclick="openLineSetlistExportModal()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-400/50 font-black text-xs flex items-center justify-center gap-1.5 active:scale-98 transition">
-            <span>📤</span><span>今のセトリをLINE・コピペ用テキストに出力</span>
-          </button>
+          <div class="grid grid-cols-1 gap-1.5">
+            <button type="button" onclick="openAppleSetlistPlaylistModal()" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-rose-600/35 to-pink-600/35 hover:from-rose-600/50 hover:to-pink-600/50 text-rose-100 border border-rose-400/55 font-black text-xs flex items-center justify-center gap-1.5 active:scale-98 transition">
+              <span>🍎</span><span id="drawerApplePlBtnLbl">今のセトリ順でApple Musicプレイリスト・通し再生</span>
+            </button>
+            <button type="button" onclick="openLineSetlistExportModal()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-400/50 font-black text-xs flex items-center justify-center gap-1.5 active:scale-98 transition">
+              <span>📤</span><span>今のセトリをLINE・コピペ用テキストに出力</span>
+            </button>
+          </div>
         </div>
 
         <!-- Edit Mode Management Row -->
@@ -3112,8 +3122,11 @@
         </div>
       </section>
 
-      <!-- Action Button Grid (LINE Export, A4, Copy-Paste Import, Vault, DB) -->
+      <!-- Action Button Grid (Apple Music Playlist, LINE Export, A4, Copy-Paste Import, Vault, DB) -->
       <div class="edit-only-el hidden space-y-2 text-xs font-bold">
+        <button type="button" onclick="openAppleSetlistPlaylistModal()" class="w-full p-3 rounded-xl bg-gradient-to-r from-rose-600 via-pink-600 to-indigo-600 hover:from-rose-500 hover:to-indigo-500 text-white border border-rose-300/60 flex items-center justify-center gap-2 shadow-md font-black active:scale-98 transition">
+          <span>🍎</span><span id="editApplePlaylistBtnLbl">セトリ順 Apple Music プレイリスト作成 ＆ 通し試聴</span>
+        </button>
         <button type="button" onclick="openLineSetlistExportModal()" class="w-full p-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white border border-emerald-300/50 flex items-center justify-center gap-2 shadow-md font-black active:scale-98 transition">
           <span>📤</span><span id="editLineExportBtnLbl">LINE・コピペ用セトリ書き出し（順番変更後の共有に！）</span>
         </button>
@@ -3548,7 +3561,7 @@
         <div class="navy-card-alt p-3 rounded-2xl space-y-2.5 border border-indigo-500/35">
           <div class="flex items-center justify-between">
             <span class="font-extrabold text-indigo-300">🧪 モニター検証・診断＆データ初期化</span>
-            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v8.9 製品版</span>
+            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v9.0 製品版</span>
           </div>
           <p class="text-[10px] text-slate-300 leading-relaxed">
             モニターの方からの動作確認レポート作成や、テスト・出荷用の初期データ切替が行えます。
@@ -6966,7 +6979,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v8.9.html';
+      const fileName = customFilename || 'StickCountPro_v9.0.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -8051,7 +8064,7 @@
     <div class="safe-modal-card navy-card w-full max-w-md rounded-3xl flex flex-col overflow-hidden shadow-2xl border-2 border-cyan-500/40">
       <div class="p-3.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
         <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5 truncate">
-          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v8.9)
+          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v9.0)
         </h3>
         <button type="button" onclick="closeModal('privacyLegalModal')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow shrink-0">← 戻る</button>
       </div>
@@ -8079,12 +8092,126 @@
           <div class="font-extrabold text-indigo-300">4. 免責事項・製品情報</div>
           <p class="text-[11px] text-slate-300">
             重要な本番前には「☁️ バックアップ」機能よりデータの控えを保存することを推奨いたします。ステージ演奏時の音量および端末の固定・落下防止には十分ご注意ください。<br>
-            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v8.9 (Commercial Release Edition)</span>
+            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v9.0 (Commercial Release Edition)</span>
           </p>
         </div>
       </div>
       <div class="p-2.5 bg-slate-900 border-t border-slate-800 shrink-0">
         <button type="button" onclick="closeModal('privacyLegalModal')" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-extrabold text-xs border border-slate-600">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: SETLIST-ORDER APPLE MUSIC PLAYLIST BUILDER & CONTINUOUS PLAYER (v9.0) ================= -->
+  <div id="appleSetlistPlaylistModal" onclick="if(event.target===this)closeAppleSetlistPlaylistModal()" class="safe-modal-pad hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center px-3">
+    <div class="safe-modal-card navy-card w-full max-w-md rounded-3xl flex flex-col overflow-hidden shadow-2xl border-2 border-rose-500/55">
+      <!-- Header -->
+      <div class="p-3.5 flex items-center justify-between gap-2 border-b border-rose-900/50 shrink-0" style="background: linear-gradient(90deg, #9f1239 0%, #581c87 55%, #1e1b4b 100%);">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-xl shrink-0">🍎</span>
+          <div class="min-w-0">
+            <h3 id="amplModalHeading" class="text-xs font-black text-white truncate">セットリスト順 Apple Music プレイリスト</h3>
+            <p id="amplModalSub" class="text-[10px] text-rose-200 truncate">曲順イメージ通し試聴 ＆ Apple Musicプレイリスト作成</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAppleSetlistPlaylistModal()" class="px-3 py-1.5 rounded-xl bg-black/60 hover:bg-black/80 text-white border border-white/25 text-xs font-extrabold shrink-0">← 戻る</button>
+      </div>
+
+      <!-- Scrollable Body -->
+      <div class="p-3.5 space-y-3 overflow-y-auto flex-1 text-xs">
+        <!-- Target Setlist & Re-match Bar -->
+        <div class="flex items-center gap-1.5">
+          <select id="amplSetlistSelect" onchange="onAmplSetlistChange()" class="flex-1 min-w-0 bg-slate-900 text-white font-bold px-3 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-rose-400 text-xs"></select>
+          <button type="button" onclick="matchApplePlaylistTracksForSelected(true)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-200 border border-rose-500/40 font-extrabold text-[11px] shrink-0 active:scale-95 transition">🔄 再照会</button>
+        </div>
+
+        <!-- Continuous Setlist-Order Preview Player (Image Live Flow Immediately!) -->
+        <div class="navy-card-alt p-3 rounded-2xl border border-rose-500/40 bg-gradient-to-b from-rose-950/35 to-slate-950/90 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              <img id="amplNowArtwork" src="" alt="" class="hidden w-10 h-10 rounded-xl border border-white/20 object-cover shrink-0 shadow">
+              <div class="min-w-0 flex-1">
+                <div id="amplNowOrderTag" class="text-[10px] font-mono font-extrabold text-rose-300">📋 曲順イメージ連続プレーヤー</div>
+                <div id="amplNowTitle" class="text-xs font-black text-white truncate">下の「▶️ 1曲目から順番に通し試聴」で曲の繋がりを確認！</div>
+                <div id="amplNowArtistBpm" class="text-[10px] text-slate-400 truncate">曲間の雰囲気・テンポ差（BPM）を曲順どおりに聴けます</div>
+              </div>
+            </div>
+          </div>
+
+          <audio id="amplAudioEl" preload="none" class="hidden"></audio>
+
+          <!-- Progress Bar -->
+          <div class="w-full bg-slate-900 h-1.5 rounded-full overflow-hidden border border-slate-800">
+            <div id="amplPlayProgressFill" class="bg-gradient-to-r from-rose-500 via-pink-400 to-amber-300 h-full w-0 transition-all duration-150"></div>
+          </div>
+
+          <!-- Transport Controls -->
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="stepAmplContinuousTrack(-1)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-extrabold text-[11px] active:scale-95 transition">⏮ 前</button>
+            <button type="button" id="amplPlayAllBtn" onclick="toggleAmplContinuousPlay()" class="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-black text-xs shadow-lg border border-rose-300/50 flex items-center justify-center gap-1.5 active:scale-95 transition">
+              <span>▶️</span><span id="amplPlayAllBtnLbl">1曲目からセトリ順に通し試聴</span>
+            </button>
+            <button type="button" onclick="stepAmplContinuousTrack(1)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-extrabold text-[11px] active:scale-95 transition">次 ⏭</button>
+          </div>
+        </div>
+
+        <!-- Apple Music Native Playlist Creation Card (iOS Shortcuts Bridge + Export + Guide) -->
+        <div class="navy-card-alt p-3 rounded-2xl border border-indigo-500/40 space-y-2">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="font-extrabold text-rose-200 text-[11px]">🍎 Apple Music アプリ内にプレイリストを作成</span>
+            <button type="button" onclick="toggleAmplShortcutGuide()" class="px-2 py-0.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 border border-indigo-400/40 text-[10px] font-extrabold">💡 自動作成の設定方法</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="runIosShortcutForApplePlaylist()" class="py-2.5 px-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-black text-[11px] border border-indigo-300/50 shadow flex items-center justify-center gap-1 active:scale-95 transition">
+              <span>⚡</span><span>iPhone自動作成を起動</span>
+            </button>
+            <button type="button" onclick="copyAppleMusicPlaylistLinksText()" class="py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-200 border border-rose-500/40 font-extrabold text-[11px] flex items-center justify-center gap-1 active:scale-95 transition">
+              <span>📋</span><span>URL付リストをコピー</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="shareAppleMusicPlaylistLinksText()" class="py-2 px-2 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-400/45 font-extrabold text-[10.5px] flex items-center justify-center gap-1 active:scale-95 transition">
+              <span>📤</span><span>LINEでメンバーに共有</span>
+            </button>
+            <button type="button" onclick="downloadAmplM3u8File()" class="py-2 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-200 border border-cyan-500/35 font-extrabold text-[10.5px] flex items-center justify-center gap-1 active:scale-95 transition">
+              <span>💾</span><span>M3U8書き出し (Mac/PC)</span>
+            </button>
+          </div>
+
+          <!-- Collapsible 1-Minute iOS Shortcut Setup Guide + Direct Tap Checklist Hint -->
+          <div id="amplShortcutGuideBox" class="hidden bg-slate-950/95 border border-indigo-500/45 rounded-xl p-2.5 space-y-2 text-[10.5px] text-slate-200 leading-relaxed">
+            <div class="font-black text-amber-300">📱 Apple Musicへプレイリストを入れる2つの方法</div>
+            <div>
+              <strong class="text-rose-300">方法A（一番手軽・設定不要）：</strong><br>
+              下の曲順リストの各曲にある <strong>[🍎 開く]</strong> を順番にタップするとApple Musicの該当曲が直接開くので、右上の「<strong>…</strong>」➔「<strong>プレイリストに追加</strong>」で確実に曲順どおり追加できます（追加済チェック✓付き！）。
+            </div>
+            <div class="pt-1 border-t border-slate-800">
+              <strong class="text-indigo-300">方法B（iPhone「ショートカット」で一発自動作成・初回1分のみ設定）：</strong><br>
+              Appleの仕様上、Web画面から直接ライブラリを書き換えるにはiPhone標準「ショートカット」アプリを橋渡しします。一度だけ以下の名前でショートカットを作ると、上の <strong>[⚡ iPhone自動作成を起動]</strong> ボタン1つで全曲プレイリストが作れます！
+              <ol class="list-decimal pl-4 mt-1 space-y-0.5 text-[10px] text-slate-300">
+                <li>iPhoneの「<strong>ショートカット</strong>」アプリで「＋」新規作成し、名前を <code>StickCountセトリ作成</code> にする</li>
+                <li>「<strong>クリップボードを取得</strong>」➔「<strong>テキストを分割</strong>（改行）」を追加</li>
+                <li>「<strong>各項目を繰り返す</strong>」を追加し、その中に「<strong>iTunes Storeを検索</strong>（検索語＝繰り返し項目、結果＝1件）」を入れる</li>
+                <li>繰り返しの外（一番下）に「<strong>プレイリストを作成</strong>（入力＝繰り返しの結果）」を置いて完了！</li>
+              </ol>
+              <div class="flex items-center gap-1.5 mt-1.5">
+                <span class="text-[10px] text-slate-400 shrink-0">ショートカット名:</span>
+                <input type="text" id="amplShortcutNameInput" value="StickCountセトリ作成" onchange="saveAmplShortcutName(this.value)" class="flex-1 bg-slate-900 text-white font-mono text-[10.5px] px-2 py-1 rounded border border-slate-700">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Setlist-Order Matched Tracks List (with Artwork, BPM Delta, Preview, Wrong-Match Swap & [🍎 開く] + Added Check) -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between px-0.5">
+            <span id="amplListStatusLbl" class="text-[11px] font-extrabold text-cyan-300">🎵 セットリスト曲順マッチ一覧</span>
+            <span id="amplAddedProgressLbl" class="text-[10px] font-mono font-bold text-slate-400">追加チェック 0/0</span>
+          </div>
+          <div id="amplTracksContainer" class="space-y-1.5 max-h-[300px] overflow-y-auto pr-0.5"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -9287,7 +9414,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${escapeHtmlSafe(setlistName)}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v8.9 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v9.0 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -11992,7 +12119,7 @@
       const isLandscape = isLandscapeCockpitActive();
 
       const report = [
-        '【Stick Count Pro v8.9 モニター動作確認レポート】',
+        '【Stick Count Pro v9.0 モニター動作確認レポート】',
         `・日時: ${new Date().toLocaleString('ja-JP')}`,
         `・端末画面: ${window.innerWidth}x${window.innerHeight} (${isLandscape ? '横向き2画面モード' : '縦向きモード'})`,
         `・起動形態: ${isStandalone ? 'ホーム画面アプリ(PWA)' : 'ブラウザ起動'}`,
@@ -12007,7 +12134,7 @@
 
       if (navigator.share) {
         try {
-          await navigator.share({ title: 'Stick Count Pro v8.9 モニターレポート', text: report });
+          await navigator.share({ title: 'Stick Count Pro v9.0 モニターレポート', text: report });
           showFloatingToast('📤 モニターレポート共有シートを開きました');
           return;
         } catch (err) {
@@ -13411,7 +13538,7 @@
       const passCnt = recent.filter(x => x.pass).length;
       const avgJit = Math.round(recent.reduce((s, x) => s + (x.jit || 0), 0) / recent.length);
       const lines = [
-        `【Stick Count Pro v8.9 カウント成長カルテ】`,
+        `【Stick Count Pro v9.0 カウント成長カルテ】`,
         `・累計カウント記録: ${logs.length}回`,
         `・直近${recent.length}回の合格率: ${Math.round((passCnt / recent.length) * 100)}% ／ 平均ブレ幅: ${avgJit}ms`,
         `・現在の設定: ${appState.fifthPredMode === 'trend' ? '②加速度予測' : '①後半重視'} ＋ ${appState.sixthAfterMode === 'keep' ? '実測BPM維持' : '目標BPM合流'}`,
@@ -17835,7 +17962,7 @@
         const todayBars = todayReps.reduce((s, r) => s + (Number(r.bars) || 0), 0);
         const totalBars = repLogs.reduce((s, r) => s + (Number(r.bars) || 0), 0);
         const txt = [
-          '【Stick Count Pro v8.9 カウント＆メトロ成長カルテ】',
+          '【Stick Count Pro v9.0 カウント＆メトロ成長カルテ】',
           `・今日のメトロ反復完走: ${todayReps.length}周（計 ${todayBars}小節）`,
           `・累計メトロ反復完走: ${repLogs.length}周（計 ${totalBars}小節）`
         ].join('\n');
@@ -17852,7 +17979,7 @@
       const passCnt = recent.filter(x => x.pass).length;
       const avgJit = Math.round(recent.reduce((s, x) => s + (x.jit || 0), 0) / recent.length);
       const lines = [
-        '【Stick Count Pro v8.9 カウント＆メトロ成長カルテ】',
+        '【Stick Count Pro v9.0 カウント＆メトロ成長カルテ】',
         `・累計4打カウント記録: ${countLogs.length}回（直近合格率 ${Math.round((passCnt / recent.length) * 100)}% ／ 平均ブレ ${avgJit}ms）`,
         `・メトロ反復完走: 今日 ${todayReps.length}周 (${todayBars}小節) ／ 累計 ${repLogs.length}周 (${totalBars}小節)`,
         '--- 直近5回のカウント区間データ ---'
@@ -19133,6 +19260,729 @@
       syncLiveVisualOnlyUI();
       resetLivePendulumRestPoseV89();
     });
+
+
+    /* ==========================================================================
+       36. v9.0 SETLIST-ORDER APPLE MUSIC PLAYLIST BUILDER & CONTINUOUS FLOW PLAYER
+           - Matches active/selected setlist in exact performance order (#01 -> #02 -> ...)
+             against Apple Music (iTunes Search API JP/Global) with localStorage caching
+           - In-app Continuous Setlist-Order Preview Player (auto-advances 1 -> 2 -> 3...)
+             showing BPM transitions (e.g. 120 -> 150 BPM (+30)) so drummers/bands can
+             immediately feel the live setlist flow!
+           - 1-Tap [🍎 開く] direct Apple Music track launcher with "+Added (✓)" tracker,
+             per-song candidate switcher if cover/live versions exist, iOS Shortcuts
+             1-tap automatic playlist generator bridge, LINE URL share & M3U8 export
+       ========================================================================== */
+    if (!appState.appleTrackCache || typeof appState.appleTrackCache !== 'object') {
+      appState.appleTrackCache = {};
+    }
+    if (typeof appState.appleShortcutName !== 'string' || !appState.appleShortcutName.trim()) {
+      appState.appleShortcutName = 'StickCountセトリ作成';
+    }
+
+    let amplCurrentRows = []; // [{ idx, song, candidates: [...], pickedIdx: 0, addedCheck: false, searching: false }]
+    let amplPlayingIdx = -1;
+    let amplIsContinuousPlaying = false;
+    let amplMatchToken = 0;
+    let amplSwapOpenRowIdx = -1;
+
+    function makeAmplCacheKey(title, artist) {
+      const t = String(title || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      const a = String(artist || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      const cleanA = (a === 'tempo anchor' || a === 'original / band' || a === 'my studio' || a === 'stick count studio') ? '' : a;
+      return `${t}__${cleanA}`;
+    }
+
+    function toDirectAppleMusicAppUrl(rawUrl, trackName, artistName) {
+      if (rawUrl && typeof rawUrl === 'string') {
+        // Universal https://music.apple.com/... link opens Apple Music app directly on iPhone, iPad, Mac & Android!
+        return rawUrl.replace(/^https?:\/\/itunes\.apple\.com\//i, 'https://music.apple.com/');
+      }
+      const q = encodeURIComponent(`${trackName || ''} ${artistName || ''}`.trim());
+      return `https://music.apple.com/jp/search?term=${q}`;
+    }
+
+    function openAppleSetlistPlaylistModal(targetSetlistId = null) {
+      // Stop metronome if running so audio preview is crisp and uninterrupted
+      if (isMetronomeRunning) {
+        stopMetronome();
+        resetDots();
+      }
+      const sel = document.getElementById('amplSetlistSelect');
+      const activeId = targetSetlistId && appState.setlists?.[targetSetlistId]
+        ? targetSetlistId
+        : appState.activeSetlistId;
+
+      if (sel && appState.setlists) {
+        sel.innerHTML = Object.entries(appState.setlists).map(([id, obj]) => {
+          const cnt = Array.isArray(obj.songs) ? obj.songs.length : 0;
+          return `<option value="${escapeHtmlSafe(id)}">${escapeHtmlSafe(obj.name)} (${cnt}曲)</option>`;
+        }).join('');
+        sel.value = activeId;
+      }
+
+      const scInp = document.getElementById('amplShortcutNameInput');
+      if (scInp) scInp.value = appState.appleShortcutName || 'StickCountセトリ作成';
+
+      bindAmplAudioEventsOnce();
+      openModal('appleSetlistPlaylistModal');
+      matchApplePlaylistTracksForSelected(false);
+    }
+
+    function closeAppleSetlistPlaylistModal() {
+      stopAmplContinuousPlay(true);
+      closeModal('appleSetlistPlaylistModal');
+    }
+
+    function onAmplSetlistChange() {
+      stopAmplContinuousPlay(true);
+      amplSwapOpenRowIdx = -1;
+      matchApplePlaylistTracksForSelected(false);
+    }
+
+    function toggleAmplShortcutGuide() {
+      const box = document.getElementById('amplShortcutGuideBox');
+      if (box) box.classList.toggle('hidden');
+    }
+
+    function saveAmplShortcutName(val) {
+      const clean = String(val || '').trim() || 'StickCountセトリ作成';
+      appState.appleShortcutName = clean;
+      saveState();
+      showFloatingToast(`⚡ ショートカット名を「${clean}」に保存しました`);
+    }
+
+    async function queryItunesCandidatesForSong(song) {
+      const title = String(song?.title || '').trim();
+      if (!title) return [];
+
+      const rawArtist = String(song?.artist || '').trim();
+      const ignoreArtists = ['Tempo Anchor', 'Original / Band', 'My Studio', 'Stick Count Studio'];
+      const useArtist = (rawArtist && !ignoreArtists.includes(rawArtist) && !rawArtist.endsWith("'s Band"))
+        ? rawArtist
+        : '';
+
+      // Also check if Master Catalog already stores a saved Apple Music refUrl for this song
+      let masterRefUrl = '';
+      if (appState.masterCatalog) {
+        const m = (song.code && appState.masterCatalog[normalizeCodeNo(song.code)]) ||
+                  (typeof findMasterByFuzzyTitle === 'function' ? findMasterByFuzzyTitle(song.title, song.artist) : null);
+        if (m && m.refUrl && /apple\.com/i.test(m.refUrl)) {
+          masterRefUrl = m.refUrl;
+        }
+      }
+
+      const primaryTerm = useArtist ? `${title} ${useArtist}` : title;
+      const tryFetch = async (term, country) => {
+        const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&country=${country}&entity=song&limit=5`;
+        const res = await fetch(url);
+        if (!res.ok) return [];
+        const data = await res.json();
+        return Array.isArray(data?.results) ? data.results : [];
+      };
+
+      let results = [];
+      try {
+        results = await tryFetch(primaryTerm, 'JP');
+        if (!results.length && useArtist) {
+          results = await tryFetch(title, 'JP');
+        }
+        if (!results.length) {
+          results = await tryFetch(primaryTerm, 'US');
+        }
+      } catch (_) {
+        results = [];
+      }
+
+      const mapped = results.map(tr => ({
+        trackId: tr.trackId || 0,
+        trackName: tr.trackName || title,
+        artistName: tr.artistName || useArtist || '',
+        collectionName: tr.collectionName || '',
+        artworkUrl: tr.artworkUrl100 || tr.artworkUrl60 || '',
+        previewUrl: tr.previewUrl || '',
+        appleUrl: toDirectAppleMusicAppUrl(tr.trackViewUrl || masterRefUrl, tr.trackName || title, tr.artistName || useArtist)
+      }));
+
+      // If masterRefUrl matches one of the candidates, prioritize it first
+      if (masterRefUrl && mapped.length > 1) {
+        const cleanMaster = toDirectAppleMusicAppUrl(masterRefUrl, '', '');
+        const hitIdx = mapped.findIndex(c => c.appleUrl.split('?')[0] === cleanMaster.split('?')[0]);
+        if (hitIdx > 0) {
+          const [picked] = mapped.splice(hitIdx, 1);
+          mapped.unshift(picked);
+        }
+      }
+      return mapped;
+    }
+
+    async function matchApplePlaylistTracksForSelected(forceRefresh = false) {
+      const sel = document.getElementById('amplSetlistSelect');
+      const sid = (sel && sel.value && appState.setlists?.[sel.value]) ? sel.value : appState.activeSetlistId;
+      const sl = appState.setlists?.[sid];
+      const songs = Array.isArray(sl?.songs) ? sl.songs : [];
+
+      stopAmplContinuousPlay(true);
+      amplSwapOpenRowIdx = -1;
+      const myTok = ++amplMatchToken;
+
+      const statusLbl = document.getElementById('amplListStatusLbl');
+      const isEn = (appState.language === 'en');
+
+      if (!songs.length) {
+        amplCurrentRows = [];
+        renderAmplTracksList();
+        if (statusLbl) statusLbl.textContent = isEn ? '🎵 No songs in setlist' : '🎵 セットリストに曲がありません';
+        return;
+      }
+
+      amplCurrentRows = songs.map((s, idx) => {
+        const cKey = makeAmplCacheKey(s.title, s.artist);
+        const cached = (!forceRefresh && Array.isArray(appState.appleTrackCache?.[cKey]) && appState.appleTrackCache[cKey].length > 0)
+          ? appState.appleTrackCache[cKey]
+          : null;
+        return {
+          idx,
+          song: s,
+          cacheKey: cKey,
+          candidates: cached ? cached : [],
+          pickedIdx: 0,
+          addedCheck: false,
+          searching: !cached
+        };
+      });
+
+      renderAmplTracksList();
+
+      let matchedCount = 0;
+      for (let i = 0; i < amplCurrentRows.length; i++) {
+        if (myTok !== amplMatchToken) return;
+        const row = amplCurrentRows[i];
+        if (row.searching) {
+          if (statusLbl) {
+            statusLbl.textContent = isEn
+              ? `🔍 Matching Apple Music (${i + 1}/${amplCurrentRows.length})...`
+              : `🔍 Apple Music 曲順マッチング中 (${i + 1}/${amplCurrentRows.length}曲)...`;
+          }
+          const cands = await queryItunesCandidatesForSong(row.song);
+          if (myTok !== amplMatchToken) return;
+          row.candidates = cands;
+          row.pickedIdx = 0;
+          row.searching = false;
+          if (cands.length > 0) {
+            appState.appleTrackCache[row.cacheKey] = cands;
+          }
+          renderAmplTracksList();
+        }
+        if (row.candidates.length > 0) matchedCount++;
+      }
+
+      saveState();
+      if (statusLbl) {
+        statusLbl.textContent = isEn
+          ? `✅ Matched ${matchedCount}/${amplCurrentRows.length} songs in setlist order`
+          : `✅ セットリスト順に ${matchedCount}/${amplCurrentRows.length}曲 Apple Music特定完了`;
+      }
+    }
+
+    function getPickedCandidateForRow(row) {
+      if (!row || !Array.isArray(row.candidates) || !row.candidates.length) return null;
+      return row.candidates[row.pickedIdx] || row.candidates[0];
+    }
+
+    function renderAmplTracksList() {
+      const box = document.getElementById('amplTracksContainer');
+      const progLbl = document.getElementById('amplAddedProgressLbl');
+      if (!box) return;
+      const isEn = (appState.language === 'en');
+
+      const total = amplCurrentRows.length;
+      const checkedCnt = amplCurrentRows.filter(r => r.addedCheck).length;
+      if (progLbl) {
+        progLbl.textContent = isEn
+          ? `Added ✓ ${checkedCnt}/${total}`
+          : `追加チェック ✓ ${checkedCnt}/${total}`;
+      }
+
+      if (!total) {
+        box.innerHTML = `<div class="text-center text-slate-400 py-4">${isEn ? 'No songs in this setlist.' : 'このセットリストにはまだ曲が登録されていません。'}</div>`;
+        return;
+      }
+
+      box.innerHTML = amplCurrentRows.map((row, idx) => {
+        const num = String(idx + 1).padStart(2, '0');
+        const s = row.song;
+        const cand = getPickedCandidateForRow(row);
+        const isPlayingThis = (amplPlayingIdx === idx && amplIsContinuousPlaying);
+
+        // Compute BPM transition delta from previous song so band/drummer can feel tempo jumps!
+        let bpmFlowHtml = `<span class="font-mono text-cyan-300 font-extrabold">${s.bpm} BPM</span>`;
+        if (idx > 0) {
+          const prevBpm = Number(amplCurrentRows[idx - 1].song?.bpm) || 120;
+          const diff = (Number(s.bpm) || 120) - prevBpm;
+          if (diff !== 0) {
+            const dStr = diff > 0 ? `+${diff}` : `${diff}`;
+            const dCol = diff > 0 ? 'text-amber-300' : 'text-sky-300';
+            bpmFlowHtml += ` <span class="font-mono text-[9.5px] ${dCol}">(${dStr})</span>`;
+          } else {
+            bpmFlowHtml += ` <span class="font-mono text-[9.5px] text-emerald-300">(=同BPM)</span>`;
+          }
+        }
+
+        const artHtml = cand && cand.artworkUrl
+          ? `<img src="${escapeHtmlSafe(cand.artworkUrl)}" alt="" class="w-10 h-10 rounded-xl object-cover border border-white/15 shrink-0">`
+          : `<div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-sm shrink-0">${row.searching ? '⏳' : '🎵'}</div>`;
+
+        const matchSub = row.searching
+          ? `<span class="text-rose-300 animate-pulse">${isEn ? 'Searching Apple Music...' : 'Apple Music 照会中...'}</span>`
+          : (cand
+              ? `<span class="text-slate-300">${escapeHtmlSafe(cand.trackName)} — ${escapeHtmlSafe(cand.artistName)}</span>`
+              : `<span class="text-amber-300">${isEn ? 'No exact catalog hit (Tap 🍎 to search in app)' : '自動一致なし（🍎ボタンでApple Music検索が開きます）'}</span>`);
+
+        const appleHref = cand
+          ? cand.appleUrl
+          : toDirectAppleMusicAppUrl('', s.title, (s.artist && s.artist !== 'Tempo Anchor' && s.artist !== 'Original / Band') ? s.artist : '');
+
+        const swapDrawerHtml = (amplSwapOpenRowIdx === idx && row.candidates.length > 1)
+          ? `<div class="mt-2 pt-2 border-t border-slate-800 space-y-1">
+               <div class="text-[10px] font-bold text-amber-300">🔄 別バージョン・原曲を選択：</div>
+               ${row.candidates.map((c, cIdx) => `
+                 <button type="button" onclick="selectAmplCandidate(${idx}, ${cIdx})" class="w-full text-left px-2 py-1.5 rounded-lg border text-[10.5px] flex items-center justify-between gap-2 ${cIdx === row.pickedIdx ? 'bg-rose-600/30 border-rose-400 text-white font-bold' : 'bg-slate-900/90 border-slate-800 text-slate-300 hover:bg-slate-800'}">
+                   <span class="truncate">${escapeHtmlSafe(c.trackName)} / ${escapeHtmlSafe(c.artistName)} <span class="text-slate-400">(${escapeHtmlSafe(c.collectionName)})</span></span>
+                   <span class="shrink-0 font-mono text-[9.5px] ${cIdx === row.pickedIdx ? 'text-rose-200' : 'text-cyan-300'}">${cIdx === row.pickedIdx ? '✓選択中' : '切替'}</span>
+                 </button>
+               `).join('')}
+             </div>`
+          : '';
+
+        return `
+          <div class="rounded-2xl p-2.5 border transition-all ${isPlayingThis ? 'bg-rose-950/45 border-rose-400 shadow-lg' : (row.addedCheck ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-950/85 border-slate-800')}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                ${artHtml}
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5">
+                    <span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-200 border border-rose-400/40 font-mono font-black text-[10px] shrink-0">#${num}</span>
+                    <span class="font-extrabold text-white text-xs truncate">${escapeHtmlSafe(s.title)}</span>
+                  </div>
+                  <div class="text-[10px] truncate mt-0.5">${matchSub}</div>
+                  <div class="flex items-center gap-2 text-[10px] mt-0.5">
+                    ${bpmFlowHtml}
+                    ${s.memo ? `<span class="text-slate-400 truncate">📝${escapeHtmlSafe(s.memo)}</span>` : ''}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Action Cluster: Preview | Swap Candidate | Open in Apple Music (Auto-marks ✓) -->
+              <div class="flex flex-col items-end gap-1 shrink-0">
+                <div class="flex items-center gap-1">
+                  ${cand && cand.previewUrl ? `
+                    <button type="button" onclick="playAmplTrackAt(${idx})" class="px-2 py-1 rounded-lg ${isPlayingThis ? 'bg-rose-500 text-white font-black' : 'bg-slate-800 hover:bg-slate-700 text-rose-200 border border-slate-700 font-bold'} text-[10.5px] active:scale-95 transition" title="この曲からセトリ順に連続試聴">
+                      ${isPlayingThis ? '⏸ 再生中' : '▶️ 試聴'}
+                    </button>
+                  ` : ''}
+                  <a href="${escapeHtmlSafe(appleHref)}" target="_blank" rel="noopener" onclick="markAmplRowAdded(${idx}, true)" class="px-2.5 py-1 rounded-lg ${row.addedCheck ? 'bg-emerald-600/35 text-emerald-200 border border-emerald-400/60' : 'bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white border border-rose-300/50'} font-black text-[10.5px] whitespace-nowrap shadow-sm active:scale-95 transition flex items-center gap-0.5">
+                    <span>${row.addedCheck ? '✓' : '🍎'}</span><span>${row.addedCheck ? (isEn ? 'Opened' : '追加済') : (isEn ? 'Open' : '開く')}</span>
+                  </a>
+                </div>
+                <div class="flex items-center gap-1">
+                  ${row.candidates.length > 1 ? `
+                    <button type="button" onclick="toggleAmplCandidateDrawer(${idx})" class="text-[9.5px] text-cyan-300 hover:underline font-bold">🔄 候補(${row.candidates.length})</button>
+                  ` : ''}
+                  ${row.addedCheck ? `
+                    <button type="button" onclick="markAmplRowAdded(${idx}, false)" class="text-[9.5px] text-slate-400 hover:text-white">✓解除</button>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+            ${swapDrawerHtml}
+          </div>`;
+      }).join('');
+    }
+
+    function toggleAmplCandidateDrawer(rowIdx) {
+      amplSwapOpenRowIdx = (amplSwapOpenRowIdx === rowIdx) ? -1 : rowIdx;
+      renderAmplTracksList();
+    }
+
+    function selectAmplCandidate(rowIdx, candIdx) {
+      const row = amplCurrentRows[rowIdx];
+      if (!row || !row.candidates[candIdx]) return;
+      row.pickedIdx = candIdx;
+      // Persist re-ordered candidate preference to cache so user's chosen version sticks!
+      const chosen = row.candidates[candIdx];
+      const rest = row.candidates.filter((_, i) => i !== candIdx);
+      row.candidates = [chosen, ...rest];
+      row.pickedIdx = 0;
+      appState.appleTrackCache[row.cacheKey] = row.candidates;
+      amplSwapOpenRowIdx = -1;
+      saveState();
+      renderAmplTracksList();
+      if (amplPlayingIdx === rowIdx && amplIsContinuousPlaying) {
+        playAmplTrackAt(rowIdx, true);
+      }
+    }
+
+    function markAmplRowAdded(rowIdx, state) {
+      const row = amplCurrentRows[rowIdx];
+      if (!row) return;
+      row.addedCheck = !!state;
+      // Pause preview audio when jumping out to Apple Music app so audio doesn't collide
+      if (state && amplIsContinuousPlaying) {
+        stopAmplContinuousPlay(false);
+      }
+      renderAmplTracksList();
+    }
+
+    // --- Continuous Setlist-Order Preview Player ---
+    let _amplAudioBound = false;
+    function bindAmplAudioEventsOnce() {
+      if (_amplAudioBound) return;
+      const audio = document.getElementById('amplAudioEl');
+      if (!audio) return;
+      _amplAudioBound = true;
+
+      audio.addEventListener('timeupdate', () => {
+        const fill = document.getElementById('amplPlayProgressFill');
+        if (!fill) return;
+        const pct = (audio.duration && audio.duration > 0)
+          ? Math.min(100, (audio.currentTime / audio.duration) * 100)
+          : 0;
+        fill.style.width = `${pct.toFixed(1)}%`;
+      });
+
+      audio.addEventListener('ended', () => {
+        if (!amplIsContinuousPlaying) return;
+        const nextIdx = findNextPlayableAmplRow(amplPlayingIdx + 1);
+        if (nextIdx >= 0) {
+          playAmplTrackAt(nextIdx, true);
+        } else {
+          stopAmplContinuousPlay(true);
+          showFloatingToast('🎉 セットリスト全曲の通し試聴が完了しました！');
+        }
+      });
+
+      audio.addEventListener('error', () => {
+        if (!amplIsContinuousPlaying) return;
+        const nextIdx = findNextPlayableAmplRow(amplPlayingIdx + 1);
+        if (nextIdx >= 0) {
+          playAmplTrackAt(nextIdx, true);
+        } else {
+          stopAmplContinuousPlay(true);
+        }
+      });
+    }
+
+    function findNextPlayableAmplRow(startIdx) {
+      for (let i = Math.max(0, startIdx); i < amplCurrentRows.length; i++) {
+        const c = getPickedCandidateForRow(amplCurrentRows[i]);
+        if (c && c.previewUrl) return i;
+      }
+      return -1;
+    }
+
+    function findPrevPlayableAmplRow(fromIdx) {
+      for (let i = Math.min(amplCurrentRows.length - 1, fromIdx); i >= 0; i--) {
+        const c = getPickedCandidateForRow(amplCurrentRows[i]);
+        if (c && c.previewUrl) return i;
+      }
+      return -1;
+    }
+
+    function syncAmplNowPlayingHeaderUI() {
+      const btnLbl = document.getElementById('amplPlayAllBtnLbl');
+      const art = document.getElementById('amplNowArtwork');
+      const tag = document.getElementById('amplNowOrderTag');
+      const title = document.getElementById('amplNowTitle');
+      const sub = document.getElementById('amplNowArtistBpm');
+      const isEn = (appState.language === 'en');
+
+      if (btnLbl) {
+        btnLbl.textContent = amplIsContinuousPlaying
+          ? (isEn ? 'Pause Continuous Preview' : '通し試聴を一時停止')
+          : (amplPlayingIdx >= 0
+              ? (isEn ? 'Resume Setlist Preview' : '通し試聴を再開')
+              : (isEn ? 'Play All in Setlist Order' : '1曲目からセトリ順に通し試聴'));
+      }
+
+      if (amplPlayingIdx >= 0 && amplCurrentRows[amplPlayingIdx]) {
+        const row = amplCurrentRows[amplPlayingIdx];
+        const cand = getPickedCandidateForRow(row);
+        const num = String(amplPlayingIdx + 1).padStart(2, '0');
+        const nextRow = amplCurrentRows[amplPlayingIdx + 1];
+        const nextHint = nextRow
+          ? (isEn ? ` ➔ Next: #${String(amplPlayingIdx + 2).padStart(2, '0')} ${nextRow.song.title} (${nextRow.song.bpm} BPM)` : ` ➔ 次曲: #${String(amplPlayingIdx + 2).padStart(2, '0')} ${nextRow.song.title} (${nextRow.song.bpm} BPM)`)
+          : (isEn ? ' (Final Song)' : '（ラスト曲）');
+
+        if (art) {
+          if (cand && cand.artworkUrl) {
+            art.src = cand.artworkUrl;
+            art.classList.remove('hidden');
+          } else {
+            art.classList.add('hidden');
+          }
+        }
+        if (tag) {
+          tag.textContent = `${amplIsContinuousPlaying ? '🔊 連続再生中' : '⏸ 一時停止中'} • #${num} / 全${amplCurrentRows.length}曲 (${row.song.bpm} BPM)`;
+        }
+        if (title) {
+          title.textContent = cand ? `${row.song.title} (${cand.artistName})` : row.song.title;
+        }
+        if (sub) {
+          sub.textContent = `${row.song.memo ? '📝' + row.song.memo + ' ' : ''}${nextHint}`;
+        }
+      } else {
+        if (art) art.classList.add('hidden');
+        if (tag) tag.textContent = isEn ? '📋 Setlist-Order Flow Player' : '📋 曲順イメージ連続プレーヤー';
+        if (title) title.textContent = isEn ? 'Tap Play below to preview songs in exact setlist order!' : '下の「▶️ 1曲目からセトリ順に通し試聴」で曲の繋がりを確認！';
+        if (sub) sub.textContent = isEn ? 'Feel tempo jumps & transitions across your setlist' : '曲間の雰囲気・テンポ差（BPM）を曲順どおりに聴けます';
+      }
+    }
+
+    function playAmplTrackAt(rowIdx, forcePlay = false) {
+      const audio = document.getElementById('amplAudioEl');
+      const row = amplCurrentRows[rowIdx];
+      const cand = getPickedCandidateForRow(row);
+      if (!audio || !row || !cand || !cand.previewUrl) {
+        showFloatingToast('⚠️ この曲の試聴プレビュー音源が見つかりません');
+        return;
+      }
+
+      if (!forcePlay && amplPlayingIdx === rowIdx && amplIsContinuousPlaying) {
+        stopAmplContinuousPlay(false);
+        return;
+      }
+
+      amplPlayingIdx = rowIdx;
+      amplIsContinuousPlaying = true;
+      if (audio.src !== cand.previewUrl) {
+        audio.src = cand.previewUrl;
+      }
+      audio.play().catch(() => {});
+      syncAmplNowPlayingHeaderUI();
+      renderAmplTracksList();
+    }
+
+    function toggleAmplContinuousPlay() {
+      const audio = document.getElementById('amplAudioEl');
+      if (!audio) return;
+
+      if (amplIsContinuousPlaying) {
+        stopAmplContinuousPlay(false);
+        return;
+      }
+
+      if (amplPlayingIdx >= 0 && amplCurrentRows[amplPlayingIdx]) {
+        const cand = getPickedCandidateForRow(amplCurrentRows[amplPlayingIdx]);
+        if (cand && cand.previewUrl) {
+          amplIsContinuousPlaying = true;
+          if (audio.src !== cand.previewUrl) audio.src = cand.previewUrl;
+          audio.play().catch(() => {});
+          syncAmplNowPlayingHeaderUI();
+          renderAmplTracksList();
+          return;
+        }
+      }
+
+      const firstIdx = findNextPlayableAmplRow(0);
+      if (firstIdx < 0) {
+        showFloatingToast('⚠️ 試聴可能なApple Musicマッチ曲がまだありません');
+        return;
+      }
+      playAmplTrackAt(firstIdx, true);
+    }
+
+    function stepAmplContinuousTrack(delta) {
+      if (!amplCurrentRows.length) return;
+      const base = amplPlayingIdx >= 0 ? amplPlayingIdx : 0;
+      const target = delta > 0
+        ? findNextPlayableAmplRow(base + 1)
+        : findPrevPlayableAmplRow(base - 1);
+      if (target >= 0) {
+        playAmplTrackAt(target, true);
+      }
+    }
+
+    function stopAmplContinuousPlay(resetIdx = false) {
+      const audio = document.getElementById('amplAudioEl');
+      if (audio) {
+        try { audio.pause(); } catch (_) {}
+        if (resetIdx) {
+          audio.removeAttribute('src');
+        }
+      }
+      amplIsContinuousPlaying = false;
+      if (resetIdx) {
+        amplPlayingIdx = -1;
+        const fill = document.getElementById('amplPlayProgressFill');
+        if (fill) fill.style.width = '0%';
+      }
+      syncAmplNowPlayingHeaderUI();
+      renderAmplTracksList();
+    }
+
+    // --- Apple Music Native Playlist Bridge (iOS Shortcuts, Shareable URL List & M3U8 Export) ---
+    function buildAmplClipboardSearchPayload() {
+      // Clean 1-song-per-line "Title Artist" queries in exact setlist order for iOS Shortcuts `iTunes Storeを検索` -> `プレイリストを作成`!
+      const ignoreArtists = ['Tempo Anchor', 'Original / Band', 'My Studio', 'Stick Count Studio'];
+      return amplCurrentRows.map(row => {
+        const cand = getPickedCandidateForRow(row);
+        if (cand) {
+          return `${cand.trackName} ${cand.artistName}`.trim();
+        }
+        const s = row.song;
+        const a = (s.artist && !ignoreArtists.includes(s.artist) && !s.artist.endsWith("'s Band")) ? s.artist : '';
+        return `${s.title} ${a}`.trim();
+      }).filter(Boolean).join('\n');
+    }
+
+    function runIosShortcutForApplePlaylist() {
+      if (!amplCurrentRows.length) {
+        showFloatingToast('⚠️ セットリストに曲がありません');
+        return;
+      }
+      stopAmplContinuousPlay(false);
+      const payload = buildAmplClipboardSearchPayload();
+      const scName = (document.getElementById('amplShortcutNameInput')?.value || appState.appleShortcutName || 'StickCountセトリ作成').trim();
+      appState.appleShortcutName = scName;
+      saveState();
+
+      const launchShortcutUrl = () => {
+        showFloatingToast(`⚡ 曲順リストをコピーしました！ショートカット「${scName}」を起動します`);
+        const url = `shortcuts://run-shortcut?name=${encodeURIComponent(scName)}&input=clipboard`;
+        setTimeout(() => {
+          window.location.href = url;
+        }, 120);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(payload).then(launchShortcutUrl).catch(() => {
+          copyToClipboard(payload);
+          launchShortcutUrl();
+        });
+      } else {
+        copyToClipboard(payload);
+        launchShortcutUrl();
+      }
+    }
+
+    function buildAppleMusicLinksShareText() {
+      const sel = document.getElementById('amplSetlistSelect');
+      const sid = (sel && sel.value && appState.setlists?.[sel.value]) ? sel.value : appState.activeSetlistId;
+      const sl = appState.setlists?.[sid];
+      if (!sl || !amplCurrentRows.length) return '';
+
+      const lines = [
+        `🍎 ${sl.name}（Apple Music セットリスト順リスト・全${amplCurrentRows.length}曲）`,
+        '━━━━━━━━━━━━━━'
+      ];
+      amplCurrentRows.forEach((row, idx) => {
+        const num = String(idx + 1).padStart(2, '0');
+        const s = row.song;
+        const cand = getPickedCandidateForRow(row);
+        const artistTxt = cand && cand.artistName ? ` - ${cand.artistName}` : '';
+        const url = cand
+          ? cand.appleUrl
+          : toDirectAppleMusicAppUrl('', s.title, '');
+        lines.push(`${num}. ${s.title}${artistTxt} (${s.bpm} BPM)`);
+        lines.push(url);
+      });
+      return lines.join('\n');
+    }
+
+    function copyAppleMusicPlaylistLinksText() {
+      const txt = buildAppleMusicLinksShareText();
+      if (!txt) {
+        showFloatingToast('⚠️ コピーできる曲がありません');
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => {
+          showFloatingToast('📋 Apple Musicリンク付き曲順リストをコピーしました！メモ帳やLINEに貼ると1タップで開けます');
+        }).catch(() => {
+          copyToClipboard(txt);
+          showFloatingToast('📋 Apple Musicリンク付き曲順リストをコピーしました！');
+        });
+      } else {
+        copyToClipboard(txt);
+        showFloatingToast('📋 Apple Musicリンク付き曲順リストをコピーしました！');
+      }
+    }
+
+    async function shareAppleMusicPlaylistLinksText() {
+      const txt = buildAppleMusicLinksShareText();
+      if (!txt) {
+        showFloatingToast('⚠️ 共有できる曲がありません');
+        return;
+      }
+      const sel = document.getElementById('amplSetlistSelect');
+      const sid = (sel && sel.value && appState.setlists?.[sel.value]) ? sel.value : appState.activeSetlistId;
+      const slName = appState.setlists?.[sid]?.name || 'Setlist';
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: `🍎 ${slName} (Apple Music)`, text: txt });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      copyAppleMusicPlaylistLinksText();
+    }
+
+    function downloadAmplM3u8File() {
+      const sel = document.getElementById('amplSetlistSelect');
+      const sid = (sel && sel.value && appState.setlists?.[sel.value]) ? sel.value : appState.activeSetlistId;
+      const sl = appState.setlists?.[sid];
+      if (!sl || !amplCurrentRows.length) {
+        showFloatingToast('⚠️ 書き出す曲がありません');
+        return;
+      }
+
+      const lines = ['#EXTM3U', `#PLAYLIST:${sl.name}`];
+      amplCurrentRows.forEach(row => {
+        const s = row.song;
+        const cand = getPickedCandidateForRow(row);
+        const dispArtist = (cand && cand.artistName) ? cand.artistName : (s.artist || '');
+        const dispTitle = (cand && cand.trackName) ? cand.trackName : s.title;
+        lines.push(`#EXTINF:-1,${dispArtist ? dispArtist + ' - ' : ''}${dispTitle}`);
+        if (cand && cand.previewUrl) {
+          lines.push(cand.previewUrl);
+        } else {
+          lines.push(`# ${dispTitle}`);
+        }
+      });
+
+      const blob = new Blob([lines.join('\n')], { type: 'audio/x-mpegurl;charset=utf-8' });
+      const a = document.createElement('a');
+      const safeName = String(sl.name || 'setlist').replace(/[\\/:*?"<>|]/g, '_');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${safeName}.m3u8`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        URL.revokeObjectURL(a.href);
+        a.remove();
+      }, 400);
+      showFloatingToast(`💾「${safeName}.m3u8」を書き出しました（Mac/PCのミュージックアプリ等で読込可）`);
+    }
+
+    // Bilingual sync for v9.0 buttons
+    const _origChangeLanguageV89 = changeLanguage;
+    changeLanguage = function(lang) {
+      _origChangeLanguageV89(lang);
+      const isEn = (appState.language === 'en');
+      const setTxt = (id, jaTxt, enTxt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = isEn ? enTxt : jaTxt;
+      };
+      setTxt('quickApplePlHdrLbl', 'セトリ順再生', 'Apple Music');
+      setTxt('drawerApplePlBtnLbl', '今のセトリ順でApple Musicプレイリスト・通し再生', 'Setlist-Order Apple Music Playlist & Flow');
+      setTxt('editApplePlaylistBtnLbl', 'セトリ順 Apple Music プレイリスト作成 ＆ 通し試聴', 'Apple Music Setlist Playlist & Flow Player');
+      setTxt('amplModalHeading', 'セットリスト順 Apple Music プレイリスト', 'Setlist-Order Apple Music Playlist');
+      setTxt('amplModalSub', '曲順イメージ通し試聴 ＆ Apple Musicプレイリスト作成', 'Continuous Setlist Flow & Apple Music Builder');
+      syncAmplNowPlayingHeaderUI();
+    };
 
   </script>
 
