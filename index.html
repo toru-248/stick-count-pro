@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Stick Count Pro v9.0</title>
+  <title>Stick Count Pro v9.1</title>
   <meta id="appThemeColorMeta" name="theme-color" content="#060b16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1671,7 +1671,7 @@
           <div id="headerTitleBlock" class="min-w-0 flex-1 flex flex-col items-start gap-1">
             <h1 class="text-[15px] sm:text-base font-extrabold tracking-tight text-white flex items-center gap-1.5 leading-none whitespace-nowrap">
               <span class="header-app-name-text">Stick Count Pro</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v9.0</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v9.1</span>
             </h1>
             <button type="button" id="headerStudioNameBadge" onclick="openMyStudioSetupModal(true)" class="text-[10px] px-2.5 py-0.5 rounded-full bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/45 font-extrabold transition active:scale-95 max-w-[165px] truncate" title="マイスタジオ登録・好きな曲やアルバムの一括追加">✨ マイスタジオ登録</button>
             <p id="headerSubTagline" class="header-app-sub-text text-[10px] text-slate-400 font-medium leading-tight truncate max-w-full">Precision Drum Tempo &amp; Live System</p>
@@ -3561,7 +3561,7 @@
         <div class="navy-card-alt p-3 rounded-2xl space-y-2.5 border border-indigo-500/35">
           <div class="flex items-center justify-between">
             <span class="font-extrabold text-indigo-300">🧪 モニター検証・診断＆データ初期化</span>
-            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v9.0 製品版</span>
+            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v9.1 製品版</span>
           </div>
           <p class="text-[10px] text-slate-300 leading-relaxed">
             モニターの方からの動作確認レポート作成や、テスト・出荷用の初期データ切替が行えます。
@@ -6979,7 +6979,7 @@
        10. FILE EXPORT & SIMPLE GITHUB PAGES HELPERS
        ========================================================================== */
     function downloadSelfHtml(customFilename) {
-      const fileName = customFilename || 'StickCountPro_v9.0.html';
+      const fileName = customFilename || 'StickCountPro_v9.1.html';
       const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlStr], { type: 'text/html' });
       const a = document.createElement('a');
@@ -8064,7 +8064,7 @@
     <div class="safe-modal-card navy-card w-full max-w-md rounded-3xl flex flex-col overflow-hidden shadow-2xl border-2 border-cyan-500/40">
       <div class="p-3.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
         <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5 truncate">
-          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v9.0)
+          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v9.1)
         </h3>
         <button type="button" onclick="closeModal('privacyLegalModal')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow shrink-0">← 戻る</button>
       </div>
@@ -8092,7 +8092,7 @@
           <div class="font-extrabold text-indigo-300">4. 免責事項・製品情報</div>
           <p class="text-[11px] text-slate-300">
             重要な本番前には「☁️ バックアップ」機能よりデータの控えを保存することを推奨いたします。ステージ演奏時の音量および端末の固定・落下防止には十分ご注意ください。<br>
-            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v9.0 (Commercial Release Edition)</span>
+            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v9.1 (Commercial Release Edition)</span>
           </p>
         </div>
       </div>
@@ -9414,7 +9414,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${escapeHtmlSafe(setlistName)}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v9.0 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v9.1 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -12119,7 +12119,7 @@
       const isLandscape = isLandscapeCockpitActive();
 
       const report = [
-        '【Stick Count Pro v9.0 モニター動作確認レポート】',
+        '【Stick Count Pro v9.1 モニター動作確認レポート】',
         `・日時: ${new Date().toLocaleString('ja-JP')}`,
         `・端末画面: ${window.innerWidth}x${window.innerHeight} (${isLandscape ? '横向き2画面モード' : '縦向きモード'})`,
         `・起動形態: ${isStandalone ? 'ホーム画面アプリ(PWA)' : 'ブラウザ起動'}`,
@@ -12134,7 +12134,7 @@
 
       if (navigator.share) {
         try {
-          await navigator.share({ title: 'Stick Count Pro v9.0 モニターレポート', text: report });
+          await navigator.share({ title: 'Stick Count Pro v9.1 モニターレポート', text: report });
           showFloatingToast('📤 モニターレポート共有シートを開きました');
           return;
         } catch (err) {
@@ -13538,7 +13538,7 @@
       const passCnt = recent.filter(x => x.pass).length;
       const avgJit = Math.round(recent.reduce((s, x) => s + (x.jit || 0), 0) / recent.length);
       const lines = [
-        `【Stick Count Pro v9.0 カウント成長カルテ】`,
+        `【Stick Count Pro v9.1 カウント成長カルテ】`,
         `・累計カウント記録: ${logs.length}回`,
         `・直近${recent.length}回の合格率: ${Math.round((passCnt / recent.length) * 100)}% ／ 平均ブレ幅: ${avgJit}ms`,
         `・現在の設定: ${appState.fifthPredMode === 'trend' ? '②加速度予測' : '①後半重視'} ＋ ${appState.sixthAfterMode === 'keep' ? '実測BPM維持' : '目標BPM合流'}`,
@@ -17962,7 +17962,7 @@
         const todayBars = todayReps.reduce((s, r) => s + (Number(r.bars) || 0), 0);
         const totalBars = repLogs.reduce((s, r) => s + (Number(r.bars) || 0), 0);
         const txt = [
-          '【Stick Count Pro v9.0 カウント＆メトロ成長カルテ】',
+          '【Stick Count Pro v9.1 カウント＆メトロ成長カルテ】',
           `・今日のメトロ反復完走: ${todayReps.length}周（計 ${todayBars}小節）`,
           `・累計メトロ反復完走: ${repLogs.length}周（計 ${totalBars}小節）`
         ].join('\n');
@@ -17979,7 +17979,7 @@
       const passCnt = recent.filter(x => x.pass).length;
       const avgJit = Math.round(recent.reduce((s, x) => s + (x.jit || 0), 0) / recent.length);
       const lines = [
-        '【Stick Count Pro v9.0 カウント＆メトロ成長カルテ】',
+        '【Stick Count Pro v9.1 カウント＆メトロ成長カルテ】',
         `・累計4打カウント記録: ${countLogs.length}回（直近合格率 ${Math.round((passCnt / recent.length) * 100)}% ／ 平均ブレ ${avgJit}ms）`,
         `・メトロ反復完走: 今日 ${todayReps.length}周 (${todayBars}小節) ／ 累計 ${repLogs.length}周 (${totalBars}小節)`,
         '--- 直近5回のカウント区間データ ---'
@@ -19994,24 +19994,25 @@
     z-index: 85;
     opacity: 0;
     --v91-flash-alpha: 0.85;
+    --v91-flash-god-alpha: 0.98;
   }
   #v91JudgeScreenFlash.is-pass {
     animation: v91FlashPass 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    box-shadow: inset 0 0 0 6px rgba(52, 211, 153, 0.85), inset 0 0 70px rgba(16, 185, 129, 0.35);
-    background: radial-gradient(circle at 50% 35%, rgba(52, 211, 153, 0.16), transparent 65%);
+    box-shadow: inset 0 0 0 6px rgba(52, 211, 153, 0.88), inset 0 0 76px rgba(16, 185, 129, 0.42);
+    background: radial-gradient(circle at 50% 35%, rgba(52, 211, 153, 0.20), transparent 66%);
   }
   #v91JudgeScreenFlash.is-pass-god {
-    animation: v91FlashPassGod 820ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    box-shadow: inset 0 0 0 8px rgba(251, 191, 36, 0.92), inset 0 0 95px rgba(45, 212, 191, 0.42);
-    background: radial-gradient(circle at 50% 35%, rgba(251, 191, 36, 0.22), rgba(16, 185, 129, 0.12) 45%, transparent 72%);
+    animation: v91FlashPassGod 840ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    box-shadow: inset 0 0 0 8px rgba(251, 191, 36, 0.95), inset 0 0 100px rgba(45, 212, 191, 0.48);
+    background: radial-gradient(circle at 50% 35%, rgba(251, 191, 36, 0.26), rgba(16, 185, 129, 0.14) 45%, transparent 72%);
   }
   #v91JudgeScreenFlash.is-slow {
     animation: v91FlashSlow 420ms ease-out forwards;
-    background: linear-gradient(to top, rgba(244, 63, 94, 0.16), transparent 38%);
+    background: linear-gradient(to top, rgba(244, 63, 94, 0.18), transparent 40%);
   }
   #v91JudgeScreenFlash.is-fast {
     animation: v91FlashFast 380ms ease-out forwards;
-    background: linear-gradient(to bottom, rgba(251, 191, 36, 0.16), transparent 36%);
+    background: linear-gradient(to bottom, rgba(251, 191, 36, 0.18), transparent 38%);
   }
 
   .v91-judge-pass-burst {
@@ -20037,53 +20038,53 @@
   }
   @keyframes v91FlashPassGod {
     0% { opacity: 0; transform: scale(1.01); }
-    20% { opacity: Math.min(1, calc(var(--v91-flash-alpha, 0.9) + 0.1)); transform: scale(1); }
-    55% { opacity: calc(var(--v91-flash-alpha, 0.85) * 0.65); }
+    20% { opacity: var(--v91-flash-god-alpha, 0.98); transform: scale(1); }
+    55% { opacity: calc(var(--v91-flash-alpha, 0.85) * 0.68); }
     100% { opacity: 0; transform: scale(1); }
   }
   @keyframes v91FlashSlow {
     0% { opacity: 0; }
-    25% { opacity: calc(var(--v91-flash-alpha, 0.5) * 0.85); }
+    25% { opacity: var(--v91-flash-alpha, 0.42); }
     100% { opacity: 0; }
   }
   @keyframes v91FlashFast {
     0% { opacity: 0; }
-    22% { opacity: calc(var(--v91-flash-alpha, 0.5) * 0.9); }
+    22% { opacity: var(--v91-flash-alpha, 0.45); }
     100% { opacity: 0; }
   }
   @keyframes v91CardPassBurst {
-    0% { transform: scale(1); filter: brightness(1); box-shadow: 0 0 0 rgba(52,211,153,0); }
+    0% { transform: scale(1); filter: brightness(1); box-shadow: 0 0 0 rgba(52, 211, 153, 0); }
     22% {
       transform: scale(var(--v91-card-scale, 1.07));
       filter: brightness(var(--v91-card-brightness, 1.45));
-      box-shadow: 0 0 var(--v91-glow-spread, 28px) rgba(52,211,153,0.95), 0 0 calc(var(--v91-glow-spread, 28px) * 1.8) rgba(45,212,191,0.55);
+      box-shadow: 0 0 var(--v91-glow-spread, 28px) rgba(52, 211, 153, 0.95), 0 0 calc(var(--v91-glow-spread, 28px) * 1.8) rgba(45, 212, 191, 0.55);
     }
     55% { transform: scale(1.02); filter: brightness(1.18); }
-    100% { transform: scale(1); filter: brightness(1); box-shadow: 0 0 0 rgba(52,211,153,0); }
+    100% { transform: scale(1); filter: brightness(1); box-shadow: 0 0 0 rgba(52, 211, 153, 0); }
   }
   @keyframes v91CardSlowDim {
     0% { transform: translateY(0) scale(1); opacity: 1; }
-    35% { transform: translateY(3px) scale(var(--v91-card-scale, 0.97)); opacity: calc(0.55 + var(--v91-flash-alpha, 0.4) * 0.45); box-shadow: 0 0 10px rgba(244,63,94,0.28); }
+    35% { transform: translateY(3px) scale(var(--v91-card-scale, 0.97)); opacity: var(--v91-card-opacity, 0.75); box-shadow: 0 0 10px rgba(244, 63, 94, 0.28); }
     100% { transform: translateY(0) scale(1); opacity: 1; }
   }
   @keyframes v91CardFastDim {
     0% { transform: translateX(0) scale(1); opacity: 0.95; }
-    25% { transform: translateX(3px) scale(var(--v91-card-scale, 0.98)); opacity: calc(0.58 + var(--v91-flash-alpha, 0.4) * 0.42); box-shadow: 0 0 10px rgba(251,191,36,0.26); }
+    25% { transform: translateX(3px) scale(var(--v91-card-scale, 0.98)); opacity: var(--v91-card-opacity, 0.76); box-shadow: 0 0 10px rgba(251, 191, 36, 0.26); }
     55% { transform: translateX(-3px) scale(0.98); }
     100% { transform: translateX(0) scale(1); opacity: 1; }
   }
   @keyframes v91PadPass {
-    0% { box-shadow: 0 0 0 rgba(52,211,153,0); }
-    30% { box-shadow: 0 0 34px rgba(52,211,153,0.55) inset; }
-    100% { box-shadow: 0 0 0 rgba(52,211,153,0); }
+    0% { box-shadow: 0 0 0 rgba(52, 211, 153, 0); }
+    30% { border-color: #6ee7b7 !important; box-shadow: inset 0 0 36px rgba(52, 211, 153, 0.65), 0 0 26px rgba(16, 185, 129, 0.50) !important; }
+    100% { box-shadow: 0 0 0 rgba(52, 211, 153, 0); }
   }
   @keyframes v91PadSlow {
-    0%, 100% { box-shadow: 0 0 0 rgba(244,63,94,0); }
-    40% { box-shadow: 0 -14px 20px -10px rgba(244,63,94,0.25) inset; }
+    0%, 100% { box-shadow: 0 0 0 rgba(244, 63, 94, 0); }
+    40% { border-color: rgba(244, 63, 94, 0.65) !important; box-shadow: inset 0 -18px 24px -8px rgba(244, 63, 94, 0.35) !important; }
   }
   @keyframes v91PadFast {
-    0%, 100% { box-shadow: 0 0 0 rgba(251,191,36,0); }
-    40% { box-shadow: 0 14px 20px -10px rgba(251,191,36,0.25) inset; }
+    0%, 100% { box-shadow: 0 0 0 rgba(251, 191, 36, 0); }
+    40% { border-color: rgba(251, 191, 36, 0.65) !important; box-shadow: inset 0 18px 24px -8px rgba(251, 191, 36, 0.35) !important; }
   }
 
   #v91BpmLockBar {
@@ -20091,22 +20092,60 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin: 8px 0;
-    padding: 8px 12px;
-    border-radius: 14px;
-    background: rgba(15, 23, 42, 0.9);
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    font-size: 12px;
+    margin-top: 6px;
+    padding: 6px 10px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    font-size: 11.5px;
+  }
+  #v91BpmLockBtn {
+    padding: 4px 11px;
+    border-radius: 9px;
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    background: rgba(30, 41, 59, 0.95);
+    color: #e2e8f0;
+    font-weight: 800;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s ease;
   }
   #v91BpmLockBtn.is-locked {
-    background: rgba(16, 185, 129, 0.22);
-    border-color: rgba(52, 211, 153, 0.75);
+    background: rgba(16, 185, 129, 0.24);
+    border-color: rgba(52, 211, 153, 0.85);
     color: #6ee7b7;
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.25);
   }
 </style>
 
 <script id="v91AddonJs">
   (function () {
+    if (window.__v91AddonApplied) return;
+    window.__v91AddonApplied = true;
+
+    // lexical let appState と window.appState を双方向ブリッジ
+    if (typeof appState !== 'undefined' && !Object.getOwnPropertyDescriptor(window, 'appState')) {
+      Object.defineProperty(window, 'appState', {
+        configurable: true,
+        get: function () { return appState; },
+        set: function (v) { appState = v; }
+      });
+    }
+
+    function getState() {
+      return (typeof appState !== 'undefined' && appState) ? appState : window.appState;
+    }
+
+    // 0. ヘッダー・タイトルのバージョン表記を確実に v9.1 に維持
+    function applyV91VersionBadges() {
+      document.title = 'Stick Count Pro v9.1';
+      document.querySelectorAll('#appHeaderCard span, #settingsModal span').forEach(function (el) {
+        const t = (el.textContent || '').trim();
+        if (t === 'v9.0') el.textContent = 'v9.1';
+        else if (t === 'v9.0 製品版') el.textContent = 'v9.1 製品版';
+      });
+    }
+
     // 1. 近さ連動の判定フラッシュ（4打判定時のみ発火）
     function ensureFlashOverlay() {
       let el = document.getElementById('v91JudgeScreenFlash');
@@ -20121,7 +20160,9 @@
 
     function restartClass(el, removeList, addCls) {
       if (!el) return;
-      el.classList.remove(...removeList);
+      for (let i = 0; i < removeList.length; i++) {
+        el.classList.remove(removeList[i]);
+      }
       void el.offsetWidth;
       if (addCls) el.classList.add(addCls);
     }
@@ -20131,36 +20172,40 @@
     }
 
     function calcProximityIntensity(absDiff, isPassed) {
-      const tol = Math.max(1, Number(window.appState?.tolerance) || 3);
+      const st = getState();
+      const tol = Math.max(1, Number(st && st.tolerance) || 3);
       if (isPassed) {
         const nearRatio = 1 - clamp01(absDiff / (tol + 0.5));
-        return 0.58 + nearRatio * 0.42;
+        return 0.60 + nearRatio * 0.40;
       }
       const over = Math.max(0, absDiff - tol);
-      return 0.22 + (1 - clamp01(over / 12)) * 0.36;
+      return 0.18 + (1 - clamp01(over / 12)) * 0.38;
     }
 
     function triggerJudgeVisualFeedback(kind, absDiff) {
-      if (window.appState?.activeTab !== 7) return;
+      const st = getState();
+      if (!st || ![1, 2, 7].includes(st.activeTab)) return;
       const overlay = ensureFlashOverlay();
       const cardMap = {
         pass: document.getElementById('tokkunPassBtn'),
         slow: document.getElementById('tokkunSlowBtn'),
         fast: document.getElementById('tokkunFastBtn')
       };
-      const card = cardMap[kind];
+      const card = (st.activeTab === 7) ? cardMap[kind] : null;
       const pad = document.getElementById('tapPad');
-      const isPassed = kind === 'pass';
+      const isPassed = (kind === 'pass');
       const intensity = calcProximityIntensity(Number(absDiff) || 0, isPassed);
 
       overlay.style.setProperty('--v91-flash-alpha', intensity.toFixed(3));
+      overlay.style.setProperty('--v91-flash-god-alpha', Math.min(1, intensity + 0.12).toFixed(3));
       if (card) {
-        card.style.setProperty('--v91-card-brightness', (0.78 + intensity * 0.68).toFixed(3));
+        card.style.setProperty('--v91-card-brightness', (0.80 + intensity * 0.68).toFixed(3));
         card.style.setProperty(
           '--v91-card-scale',
           isPassed ? (1.02 + intensity * 0.06).toFixed(3) : (0.985 - (1 - intensity) * 0.025).toFixed(3)
         );
-        card.style.setProperty('--v91-glow-spread', `${Math.round(12 + intensity * 46)}px`);
+        card.style.setProperty('--v91-card-opacity', (0.58 + intensity * 0.42).toFixed(3));
+        card.style.setProperty('--v91-glow-spread', Math.round(14 + intensity * 46) + 'px');
       }
 
       restartClass(overlay, ['is-pass', 'is-pass-god', 'is-slow', 'is-fast'], null);
@@ -20168,110 +20213,300 @@
       if (pad) restartClass(pad, ['v91-pad-pass', 'v91-pad-slow', 'v91-pad-fast'], null);
 
       if (kind === 'pass') {
-        const isGod = typeof absDiff === 'number' && absDiff <= 0.35;
+        const isGod = (typeof absDiff === 'number' && absDiff <= 0.35);
         restartClass(overlay, [], isGod ? 'is-pass-god' : 'is-pass');
-        restartClass(card, [], 'v91-judge-pass-burst');
-        restartClass(pad, [], 'v91-pad-pass');
+        if (card) restartClass(card, [], 'v91-judge-pass-burst');
+        if (pad) restartClass(pad, [], 'v91-pad-pass');
       } else if (kind === 'slow') {
         restartClass(overlay, [], 'is-slow');
-        restartClass(card, [], 'v91-judge-slow-dim');
-        restartClass(pad, [], 'v91-pad-slow');
+        if (card) restartClass(card, [], 'v91-judge-slow-dim');
+        if (pad) restartClass(pad, [], 'v91-pad-slow');
       } else if (kind === 'fast') {
         restartClass(overlay, [], 'is-fast');
-        restartClass(card, [], 'v91-judge-fast-dim');
-        restartClass(pad, [], 'v91-pad-fast');
+        if (card) restartClass(card, [], 'v91-judge-fast-dim');
+        if (pad) restartClass(pad, [], 'v91-pad-fast');
       }
     }
 
-    const prevTokkunHandler = window.handleTokkunFourthTap;
+    const prevTokkunHandler = (typeof handleTokkunFourthTap === 'function')
+      ? handleTokkunFourthTap
+      : window.handleTokkunFourthTap;
     if (typeof prevTokkunHandler === 'function') {
-      window.handleTokkunFourthTap = function (measuredBPM, diff, isPassed, signStr) {
+      handleTokkunFourthTap = window.handleTokkunFourthTap = function (measuredBPM, diff, isPassed, signStr) {
         prevTokkunHandler.call(this, measuredBPM, diff, isPassed, signStr);
         const kind = isPassed ? 'pass' : (diff < 0 ? 'slow' : 'fast');
         triggerJudgeVisualFeedback(kind, Math.abs(diff));
       };
     }
 
-    // 2. メイン画面の目標BPM固定スイッチ（autoMetroMode と連動）
+    const prevAnatomyFn = (typeof computeAndRecordFourthTapAnatomy === 'function')
+      ? computeAndRecordFourthTapAnatomy
+      : window.computeAndRecordFourthTapAnatomy;
+    if (typeof prevAnatomyFn === 'function') {
+      computeAndRecordFourthTapAnatomy = window.computeAndRecordFourthTapAnatomy = function (intervals, measuredBPM, diff, isPassed, fromMic) {
+        const res = prevAnatomyFn.apply(this, arguments);
+        const st = getState();
+        if (st && (st.activeTab === 1 || st.activeTab === 2)) {
+          const kind = isPassed ? 'pass' : (diff < 0 ? 'slow' : 'fast');
+          triggerJudgeVisualFeedback(kind, Math.abs(diff));
+        }
+        return res;
+      };
+    }
+
+    // 2. 目標BPMの固定／連動スイッチ
+    let _suppressLockCapture = false;
+
     function isTargetBpmLocked() {
-      const mode = window.appState?.autoMetroMode;
-      return mode === 'fixed' || mode === 'conventional' || mode === 'targetFixed';
+      const st = getState();
+      if (!st) return false;
+      if (st.autoMetroMode === 'fixed' || st.autoMetroMode === 'conventional' || st.autoMetroMode === 'targetFixed') {
+        st.autoMetroMode = 'always';
+        st.targetBpmLocked = true;
+      }
+      return !!st.targetBpmLocked;
+    }
+
+    function getLockedBpmValue() {
+      const st = getState();
+      const v = Number(st && (st.lockedBpmValue || st.targetBpm)) || 120;
+      return Math.max(40, Math.min(240, Math.round(v)));
     }
 
     function syncBpmLockUI() {
+      const st = getState();
       const btn = document.getElementById('v91BpmLockBtn');
+      const titleEl = document.getElementById('v91BpmLockTitle');
       const bpmLabel = document.getElementById('v91BpmLockValue');
       if (!btn) return;
+      const isEn = (st && st.language === 'en');
       const locked = isTargetBpmLocked();
       btn.classList.toggle('is-locked', locked);
       btn.setAttribute('aria-pressed', locked ? 'true' : 'false');
-      btn.textContent = locked ? '🔒 固定中' : '🔓 連動中';
-      if (bpmLabel) bpmLabel.textContent = `${window.appState?.targetBpm || 120} BPM`;
+      btn.textContent = locked ? (isEn ? '🔒 Locked' : '🔒 固定中') : (isEn ? '🔓 Synced' : '🔓 連動中');
+      if (titleEl) titleEl.textContent = isEn ? '🎯 Target BPM' : '🎯 目標BPM';
+      if (bpmLabel) bpmLabel.textContent = ((st && st.targetBpm) || 120) + ' BPM';
     }
 
     function ensureBpmLockBar() {
-      if (document.getElementById('v91BpmLockBar')) {
-        syncBpmLockUI();
-        return;
-      }
-      const anchor =
-        document.getElementById('metroControlsCard') ||
-        document.getElementById('sharedPadSection') ||
-        document.querySelector('main');
-      if (!anchor || !anchor.parentNode) return;
+      let bar = document.getElementById('v91BpmLockBar');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'v91BpmLockBar';
+        bar.innerHTML =
+          '<div style="display:flex;align-items:center;gap:6px;">' +
+            '<strong id="v91BpmLockTitle" style="color:#cbd5e1;">🎯 目標BPM</strong>' +
+            '<span id="v91BpmLockValue" style="font-family:monospace;font-weight:900;color:#38bdf8;">120 BPM</span>' +
+          '</div>' +
+          '<button id="v91BpmLockBtn" type="button" aria-pressed="false">🔓 連動中</button>';
 
-      const bar = document.createElement('div');
-      bar.id = 'v91BpmLockBar';
-      bar.innerHTML = `
-        <div>
-          <strong>目標BPM</strong>
-          <span id="v91BpmLockValue" style="margin-left:6px;font-family:monospace;">120 BPM</span>
-        </div>
-        <button id="v91BpmLockBtn" type="button" aria-pressed="false" style="padding:5px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.45);background:rgba(30,41,59,0.9);color:#e2e8f0;font-weight:700;">🔓 連動中</button>
-      `;
-      anchor.parentNode.insertBefore(bar, anchor);
-
-      document.getElementById('v91BpmLockBtn')?.addEventListener('click', function () {
-        if (!window.appState) return;
-        const nextLocked = !isTargetBpmLocked();
-        window.appState.autoMetroMode = nextLocked ? 'fixed' : 'always';
-        const sel = document.getElementById('autoMetroModeSelect');
-        if (sel) sel.value = window.appState.autoMetroMode;
-        if (typeof window.saveState === 'function') window.saveState();
-        syncBpmLockUI();
-        if (typeof window.showFloatingToast === 'function') {
-          window.showFloatingToast(
-            nextLocked
-              ? `🔒 目標BPM（${window.appState.targetBpm}）を固定しました`
-              : '🔓 目標BPMを曲・計測に連動させました'
-          );
+        const lockBtn = bar.querySelector('#v91BpmLockBtn');
+        if (lockBtn) {
+          lockBtn.addEventListener('click', function () {
+            const st = getState();
+            if (!st) return;
+            const nextLocked = !isTargetBpmLocked();
+            st.targetBpmLocked = nextLocked;
+            if (!['always', 'passOnly', 'off'].includes(st.autoMetroMode)) {
+              st.autoMetroMode = 'always';
+              const autoSel = document.getElementById('autoMetroModeSelect');
+              if (autoSel) autoSel.value = 'always';
+            }
+            if (nextLocked) {
+              st.lockedBpmValue = Math.max(40, Math.min(240, Math.round(Number(st.targetBpm) || 120)));
+              if (st.fifthPredMode && st.fifthPredMode !== 'fixed') {
+                st._v91PrevPredMode = st.fifthPredMode;
+              }
+              st.fifthPredMode = 'fixed';
+            } else {
+              st.fifthPredMode = st._v91PrevPredMode || 'trend';
+              const songs = (st.setlists && st.setlists[st.activeSetlistId] && st.setlists[st.activeSetlistId].songs)
+                ? st.setlists[st.activeSetlistId].songs
+                : [];
+              const curSong = songs[st.currentLiveSongIdx];
+              if (curSong && curSong.bpm && typeof setTargetBPM === 'function') {
+                setTargetBPM(curSong.bpm);
+              }
+            }
+            if (typeof syncGrooveFeelUI === 'function') syncGrooveFeelUI();
+            if (typeof saveState === 'function') saveState();
+            syncBpmLockUI();
+            if (typeof showFloatingToast === 'function') {
+              const isEn = (st.language === 'en');
+              showFloatingToast(
+                nextLocked
+                  ? (isEn ? '🔒 Target BPM (' + st.targetBpm + ' BPM) locked' : '🔒 目標BPM（' + st.targetBpm + ' BPM）を固定しました')
+                  : (isEn ? '🔓 Target BPM synced to song & groove' : '🔓 目標BPMを曲・計測に連動させました')
+              );
+            }
+          });
         }
-      });
+      }
+
+      const st = getState();
+      const tab = st ? st.activeTab : 7;
+      let targetAnchor = null;
+      let mode = 'append';
+
+      if (tab === 7) {
+        const d7 = document.getElementById('tokkunTargetBpmDisplay');
+        targetAnchor = d7 ? d7.closest('.rounded-xl') : null;
+        mode = 'afterend';
+      } else if (tab === 1) {
+        const d1 = document.getElementById('targetBpmDisplay');
+        targetAnchor = d1 ? d1.closest('.navy-card') : null;
+        mode = 'append';
+      } else if (tab === 2) {
+        const d2 = document.getElementById('focusTargetBpmDisplay');
+        targetAnchor = d2 ? d2.closest('.navy-card') : null;
+        mode = 'append';
+      } else if (tab === 9) {
+        targetAnchor = document.getElementById('metroRightPane');
+        mode = 'prepend';
+      }
+
+      if (targetAnchor) {
+        bar.style.display = 'flex';
+        if (mode === 'afterend' && targetAnchor.parentNode) {
+          if (targetAnchor.nextElementSibling !== bar) {
+            targetAnchor.insertAdjacentElement('afterend', bar);
+          }
+        } else if (mode === 'prepend') {
+          if (targetAnchor.firstElementChild !== bar) {
+            targetAnchor.insertBefore(bar, targetAnchor.firstElementChild);
+          }
+        } else if (bar.parentNode !== targetAnchor) {
+          targetAnchor.appendChild(bar);
+        }
+      } else if (!bar.parentNode) {
+        const d7 = document.getElementById('tokkunTargetBpmDisplay');
+        const box = d7 ? d7.closest('.rounded-xl') : null;
+        if (box && box.parentNode) {
+          box.insertAdjacentElement('afterend', bar);
+        }
+      }
+
       syncBpmLockUI();
     }
 
-    const prevSetTargetBpm = window.setTargetBPM;
+    const prevSetTargetBpm = (typeof setTargetBPM === 'function') ? setTargetBPM : window.setTargetBPM;
     if (typeof prevSetTargetBpm === 'function') {
-      window.setTargetBPM = function (bpm) {
+      setTargetBPM = window.setTargetBPM = function (bpm) {
         prevSetTargetBpm.call(this, bpm);
+        const st = getState();
+        if (st && isTargetBpmLocked() && !_suppressLockCapture && [1, 2, 7, 9].includes(st.activeTab)) {
+          st.lockedBpmValue = st.targetBpm;
+          if (typeof saveState === 'function') saveState();
+        }
         syncBpmLockUI();
       };
     }
 
-    // 3. Apple Music ショートカット一発起動の補助（既存ボタンにクリップボード準備を強化）
-    const prevRunShortcut = window.runIosShortcutForApplePlaylist;
+    const prevStepTokkunSong = (typeof stepTokkunSong === 'function') ? stepTokkunSong : window.stepTokkunSong;
+    if (typeof prevStepTokkunSong === 'function') {
+      stepTokkunSong = window.stepTokkunSong = function (delta) {
+        const locked = isTargetBpmLocked();
+        const keepBpm = locked ? getLockedBpmValue() : null;
+        _suppressLockCapture = true;
+        try {
+          prevStepTokkunSong.call(this, delta);
+        } finally {
+          _suppressLockCapture = false;
+        }
+        if (keepBpm !== null && typeof setTargetBPM === 'function') {
+          setTargetBPM(keepBpm);
+          if (typeof updateTokkunPadHint === 'function') updateTokkunPadHint();
+          if (typeof setStatus === 'function') {
+            const st = getState();
+            const isEn = (st && st.language === 'en');
+            const list = (st && st.setlists && st.setlists[st.activeSetlistId] && st.setlists[st.activeSetlistId].songs) || [];
+            const song = list[st ? st.currentLiveSongIdx : 0];
+            if (song) {
+              setStatus(
+                isEn
+                  ? '🎵 ' + song.title + ' (🔒 Target ' + keepBpm + ' BPM locked) — Tap 1-2-3-4!'
+                  : '🎵 特訓曲：' + song.title + '（🔒 目標 ' + keepBpm + ' BPM 固定中）— 4打カウントしてください',
+                'text-emerald-300'
+              );
+            }
+          }
+        }
+      };
+    }
+
+    const prevSelectLiveSong = (typeof selectLiveSong === 'function') ? selectLiveSong : window.selectLiveSong;
+    if (typeof prevSelectLiveSong === 'function') {
+      selectLiveSong = window.selectLiveSong = function (idx) {
+        const locked = isTargetBpmLocked();
+        const keepBpm = locked ? getLockedBpmValue() : null;
+        _suppressLockCapture = true;
+        try {
+          prevSelectLiveSong.call(this, idx);
+        } finally {
+          _suppressLockCapture = false;
+        }
+        if (keepBpm !== null && typeof setTargetBPM === 'function') {
+          setTargetBPM(keepBpm);
+        }
+      };
+    }
+
+    const prevSwitchTab = (typeof switchTab === 'function') ? switchTab : window.switchTab;
+    if (typeof prevSwitchTab === 'function') {
+      switchTab = window.switchTab = function (tabNum) {
+        const locked = isTargetBpmLocked();
+        const keepBpm = (locked && [1, 2, 7, 9].includes(tabNum)) ? getLockedBpmValue() : null;
+        _suppressLockCapture = true;
+        try {
+          prevSwitchTab.call(this, tabNum);
+        } finally {
+          _suppressLockCapture = false;
+        }
+        if (keepBpm !== null && typeof setTargetBPM === 'function') {
+          setTargetBPM(keepBpm);
+          if (tabNum === 7 && typeof updateTokkunPadHint === 'function') updateTokkunPadHint();
+        }
+        ensureBpmLockBar();
+      };
+    }
+
+    const prevChangeLang = (typeof changeLanguage === 'function') ? changeLanguage : window.changeLanguage;
+    if (typeof prevChangeLang === 'function') {
+      changeLanguage = window.changeLanguage = function (lang) {
+        prevChangeLang.call(this, lang);
+        syncBpmLockUI();
+      };
+    }
+
+    // 3. Apple Music ショートカット一発起動の補助
+    const prevRunShortcut = (typeof runIosShortcutForApplePlaylist === 'function')
+      ? runIosShortcutForApplePlaylist
+      : window.runIosShortcutForApplePlaylist;
     if (typeof prevRunShortcut === 'function') {
-      window.runIosShortcutForApplePlaylist = function () {
-        if (typeof window.buildAmplClipboardSearchPayload === 'function' && navigator.clipboard?.writeText) {
-          const payload = window.buildAmplClipboardSearchPayload();
-          if (payload) navigator.clipboard.writeText(payload).catch(() => {});
+      runIosShortcutForApplePlaylist = window.runIosShortcutForApplePlaylist = function () {
+        if (typeof buildAmplClipboardSearchPayload === 'function' && navigator.clipboard && navigator.clipboard.writeText) {
+          const payload = buildAmplClipboardSearchPayload();
+          if (payload) navigator.clipboard.writeText(payload).catch(function () {});
         }
         return prevRunShortcut.apply(this, arguments);
       };
     }
 
-    document.addEventListener('DOMContentLoaded', ensureBpmLockBar);
-    if (document.readyState !== 'loading') ensureBpmLockBar();
+    function initV91Addon() {
+      applyV91VersionBadges();
+      const st = getState();
+      if (st && isTargetBpmLocked() && [1, 2, 7, 9].includes(st.activeTab) && st.lockedBpmValue) {
+        setTargetBPM(getLockedBpmValue());
+      }
+      ensureBpmLockBar();
+    }
+
+    window.addEventListener('DOMContentLoaded', function () {
+      setTimeout(initV91Addon, 0);
+    });
+    if (document.readyState !== 'loading') {
+      initV91Addon();
+    }
   })();
 </script>
 </body>
