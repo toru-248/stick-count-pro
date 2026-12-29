@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Stick Count Pro v9.2</title>
+  <title>Stick Count Pro v9.3</title>
   <meta id="appThemeColorMeta" name="theme-color" content="#060b16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1671,7 +1671,7 @@
           <div id="headerTitleBlock" class="min-w-0 flex-1 flex flex-col items-start gap-1">
             <h1 class="text-[15px] sm:text-base font-extrabold tracking-tight text-white flex items-center gap-1.5 leading-none whitespace-nowrap">
               <span class="header-app-name-text">Stick Count Pro</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v9.2</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v9.3</span>
             </h1>
             <button type="button" id="headerStudioNameBadge" onclick="openMyStudioSetupModal(true)" class="text-[10px] px-2.5 py-0.5 rounded-full bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/45 font-extrabold transition active:scale-95 max-w-[165px] truncate" title="マイスタジオ登録・好きな曲やアルバムの一括追加">✨ マイスタジオ登録</button>
             <p id="headerSubTagline" class="header-app-sub-text text-[10px] text-slate-400 font-medium leading-tight truncate max-w-full">Precision Drum Tempo &amp; Live System</p>
@@ -3561,7 +3561,7 @@
         <div class="navy-card-alt p-3 rounded-2xl space-y-2.5 border border-indigo-500/35">
           <div class="flex items-center justify-between">
             <span class="font-extrabold text-indigo-300">🧪 モニター検証・診断＆データ初期化</span>
-            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v9.2 製品版</span>
+            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v9.3 製品版</span>
           </div>
           <p class="text-[10px] text-slate-300 leading-relaxed">
             モニターの方からの動作確認レポート作成や、テスト・出荷用の初期データ切替が行えます。
@@ -20541,6 +20541,2098 @@
       initV91Addon();
     }
   })();
+</script>
+<!-- ================= v9.3 ADDON: PRIORITY ARTISTS, CODE LONG-PRESS PICKER & ALL-SCREEN SLIDE TOPBAR ================= -->
+<style id="v93AddonCss">
+  /* 1. 全画面共通：上部メニューバーの上スライド完全収納 ＆ 下スライド再表示 */
+  @media (orientation: portrait), (max-width: 559px) {
+    #v93TopBarSpacer {
+      display: block;
+      width: 100%;
+      flex-shrink: 0;
+      height: var(--v93-spacer-h, 118px);
+    }
+    html.v93-spacer-anim #v93TopBarSpacer {
+      transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #topFixedBar,
+    html.ios-standalone #topFixedBar {
+      position: fixed !important;
+      top: 0 !important;
+      left: 50% !important;
+      width: 100% !important;
+      max-width: 480px !important;
+      padding-left: 0.75rem !important;
+      padding-right: 0.75rem !important;
+      z-index: 44 !important;
+      transform: translate3d(-50%, 0, 0);
+      opacity: 1;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+      will-change: transform, opacity;
+      box-sizing: border-box;
+    }
+    html.v93-topbar-hidden #topFixedBar,
+    html.ios-standalone.v93-topbar-hidden #topFixedBar {
+      transform: translate3d(-50%, -115%, 0) !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    /* LIVEステージ固定ドック：上部バー表示時はそのすぐ下、収納時は画面最上部へ追従 */
+    .stage-dock-sticky {
+      transition: top 0.24s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease, border-color 0.15s ease;
+    }
+    html:not(.v93-topbar-hidden) .stage-dock-sticky,
+    html.ios-standalone:not(.v93-topbar-hidden) .stage-dock-sticky {
+      top: calc(var(--v93-topbar-live-h, 118px) + 4px) !important;
+    }
+  }
+  @media (orientation: landscape) and (min-width: 560px) {
+    #v93TopBarSpacer {
+      display: none !important;
+    }
+  }
+
+  /* 2. コードナンバー長押し＆スライド選択バッジ（touch-action: none でiOSスクロール横取りを防止） */
+  .v93-code-badge {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    transition: transform 0.1s ease, box-shadow 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+  }
+  .v93-code-badge:active,
+  .v93-code-badge.is-holding {
+    transform: scale(1.08);
+    background-color: rgba(245, 158, 11, 0.42) !important;
+    border-color: #fde68a !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 14px rgba(251, 191, 36, 0.65);
+  }
+
+  /* 3. コードNo候補ポップアップオーバーレイ（長押しスライド＆リリース確定対応） */
+  #v93CodeCandidateOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 130;
+    background: rgba(4, 9, 20, 0.72);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  #v93CodeCandidateOverlay.is-open {
+    display: flex;
+  }
+  #v93CodeCandidateCard {
+    width: 100%;
+    max-width: 396px;
+    max-height: min(78dvh, 530px);
+    background: rgb(var(--c-navy-900));
+    border: 2px solid rgba(251, 191, 36, 0.75);
+    border-radius: 20px;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.8), 0 0 24px rgba(6, 182, 212, 0.24);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .v93-cand-item {
+    border: 1.5px solid rgba(51, 65, 85, 0.88);
+    background: rgba(15, 23, 42, 0.94);
+    border-radius: 13px;
+    padding: 8px 10px;
+    transition: transform 0.08s ease, border-color 0.08s ease, background-color 0.08s ease, box-shadow 0.08s ease;
+    cursor: pointer;
+  }
+  .v93-cand-item.is-hovered,
+  .v93-cand-item:active {
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.36), rgba(6, 182, 212, 0.32)) !important;
+    border-color: #6ee7b7 !important;
+    transform: scale(1.015);
+    box-shadow: 0 0 16px rgba(16, 185, 129, 0.48);
+  }
+  .v93-cand-item.is-current {
+    border-color: rgba(56, 189, 248, 0.65);
+  }
+</style>
+
+<script id="v93AddonJs">
+(function () {
+  if (window.__v93AddonApplied) return;
+  window.__v93AddonApplied = true;
+
+  function getSt() {
+    return (typeof appState !== 'undefined' && appState) ? appState : window.appState;
+  }
+
+  /* ==========================================================================
+     0. バージョン表記を v9.3 へ統一 ＆ 初期設定の同期
+     ========================================================================== */
+  function upgradeVersionLabelsToV93() {
+    document.title = 'Stick Count Pro v9.3';
+    document.querySelectorAll('span, p, h1, h3').forEach(function (el) {
+      if (el.children.length === 0 && el.textContent && el.textContent.indexOf('v9.2') !== -1) {
+        el.textContent = el.textContent.replace(/v9\.2/g, 'v9.3');
+      }
+    });
+    if (typeof window.downloadSelfHtml === 'function') {
+      const origDl = window.downloadSelfHtml;
+      window.downloadSelfHtml = function (customFilename) {
+        return origDl.call(this, customFilename || 'StickCountPro_v9.3.html');
+      };
+    }
+    const st = getSt();
+    if (st) {
+      if (!Array.isArray(st.favoriteArtists)) st.favoriteArtists = [];
+      if (typeof st.importPriorityArtist !== 'string') st.importPriorityArtist = '__ALL_FAV__';
+      if (!st._v93CodeDefaultOn) {
+        st._v93CodeDefaultOn = true;
+        st.showCodeNo = true;
+        const sw = document.getElementById('showCodeToggle');
+        if (sw) sw.checked = true;
+        if (typeof saveState === 'function') saveState();
+      }
+    }
+  }
+
+  /* ==========================================================================
+     1. 優先アーティスト（好きなグループ）管理エンジン
+     ========================================================================== */
+  const GENERIC_ARTISTS_V93 = ['tempo anchor', 'original / band', 'my studio', 'stick count studio', 'unknown', ''];
+
+  function isGenericArtistV93(name) {
+    const raw = String(name || '').trim();
+    if (!raw) return true;
+    if (raw.endsWith("'s Band")) return true;
+    return GENERIC_ARTISTS_V93.indexOf(raw.toLowerCase()) !== -1;
+  }
+
+  function normKeyV93(str) {
+    if (typeof window.normalizeSongKey === 'function') return window.normalizeSongKey(str);
+    return String(str || '').toLowerCase().normalize('NFKC').replace(/[\s\-_.,!?'’"()（）\[\]「」『』/／&＆:：~〜・]/g, '');
+  }
+
+  function stripSongSuffixV93(title) {
+    return String(title || '')
+      .replace(/\s*[\(\[（【](?:live|acoustic|remaster(?:ed)?|single|album|ver\.?|version|inst(?:rumental)?|ライブ|アコースティック|リマスター)[^)\]}）】]*[\)\]）】]/gi, '')
+      .replace(/\s*-\s*(?:single|remaster(?:ed)?|live|ver\.?.*)\s*$/gi, '')
+      .trim();
+  }
+
+  function getFavoriteArtistsV93() {
+    const st = getSt();
+    if (!st || !Array.isArray(st.favoriteArtists)) return [];
+    return st.favoriteArtists.map(function (a) { return String(a || '').trim(); }).filter(Boolean);
+  }
+
+  // 優先リスト内の順位を返す（0が最優先、不一致は -1）
+  function getPriorityArtistRankV93(artistName, specificTarget) {
+    const aNorm = normKeyV93(artistName);
+    if (!aNorm || isGenericArtistV93(artistName)) return -1;
+
+    if (specificTarget && specificTarget !== '__ALL_FAV__' && specificTarget !== '__NONE__') {
+      const tNorm = normKeyV93(specificTarget);
+      if (!tNorm) return -1;
+      if (aNorm === tNorm || (tNorm.length >= 2 && (aNorm.indexOf(tNorm) !== -1 || tNorm.indexOf(aNorm) !== -1))) {
+        return 0;
+      }
+      return -1;
+    }
+    if (specificTarget === '__NONE__') return -1;
+
+    const favs = getFavoriteArtistsV93();
+    for (let i = 0; i < favs.length; i++) {
+      const fNorm = normKeyV93(favs[i]);
+      if (!fNorm) continue;
+      if (aNorm === fNorm || (fNorm.length >= 2 && (aNorm.indexOf(fNorm) !== -1 || fNorm.indexOf(aNorm) !== -1))) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  function addFavoriteArtistsV93(rawInput, showNotice) {
+    const st = getSt();
+    if (!st) return;
+    if (!Array.isArray(st.favoriteArtists)) st.favoriteArtists = [];
+    const parts = String(rawInput || '')
+      .split(/[,、／/\n]+/)
+      .map(function (s) { return s.trim(); })
+      .filter(function (s) { return s.length > 0 && !isGenericArtistV93(s); });
+
+    let added = 0;
+    parts.forEach(function (name) {
+      const nk = normKeyV93(name);
+      const exists = st.favoriteArtists.some(function (ex) { return normKeyV93(ex) === nk; });
+      if (!exists) {
+        st.favoriteArtists.push(name);
+        added++;
+      }
+    });
+
+    if (added > 0) {
+      if (typeof saveState === 'function') saveState();
+      renderAllPriorityArtistUIsV93();
+      if (showNotice && typeof showFloatingToast === 'function') {
+        showFloatingToast('👑 優先アーティストに ' + added + '組 追加しました！');
+      }
+    } else if (showNotice && parts.length > 0 && typeof showFloatingToast === 'function') {
+      showFloatingToast('ℹ️ そのアーティストは既に優先リストに登録されています');
+    }
+  }
+
+  function moveFavoriteArtistV93(idx, delta) {
+    const st = getSt();
+    if (!st || !Array.isArray(st.favoriteArtists)) return;
+    const next = idx + delta;
+    if (next < 0 || next >= st.favoriteArtists.length) return;
+    const tmp = st.favoriteArtists[idx];
+    st.favoriteArtists[idx] = st.favoriteArtists[next];
+    st.favoriteArtists[next] = tmp;
+    if (typeof saveState === 'function') saveState();
+    renderAllPriorityArtistUIsV93();
+  }
+
+  function removeFavoriteArtistV93(idx) {
+    const st = getSt();
+    if (!st || !Array.isArray(st.favoriteArtists)) return;
+    const removed = st.favoriteArtists.splice(idx, 1)[0];
+    if (st.importPriorityArtist === removed) {
+      st.importPriorityArtist = '__ALL_FAV__';
+    }
+    if (typeof saveState === 'function') saveState();
+    renderAllPriorityArtistUIsV93();
+  }
+
+  function extractFavoriteArtistsFromDbV93() {
+    const st = getSt();
+    if (!st || !st.masterCatalog) return;
+    const counts = {};
+    const displayMap = {};
+    Object.values(st.masterCatalog).forEach(function (m) {
+      const a = String((m && m.artist) || '').trim();
+      if (!a || isGenericArtistV93(a)) return;
+      const k = normKeyV93(a);
+      if (!k) return;
+      counts[k] = (counts[k] || 0) + 1;
+      if (!displayMap[k]) displayMap[k] = a;
+    });
+    const sortedKeys = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
+    if (!sortedKeys.length) {
+      if (typeof showFloatingToast === 'function') {
+        showFloatingToast('ℹ️ まだ曲DBにグループ名付きの曲がありません。直接グループ名を入力して追加してください');
+      }
+      return;
+    }
+    addFavoriteArtistsV93(sortedKeys.map(function (k) { return displayMap[k]; }).join(','), true);
+  }
+
+  window.v93AddFavFromStudioInput = function () {
+    const inp = document.getElementById('v93StudioFavArtistInput');
+    if (!inp || !inp.value.trim()) return;
+    addFavoriteArtistsV93(inp.value, true);
+    inp.value = '';
+  };
+
+  window.v93AddFavFromImportInput = function () {
+    const inp = document.getElementById('v93ImportFavQuickInput');
+    if (!inp || !inp.value.trim()) return;
+    const first = inp.value.split(/[,、／/]+/)[0].trim();
+    addFavoriteArtistsV93(inp.value, true);
+    inp.value = '';
+    const st = getSt();
+    if (st && first) {
+      st.importPriorityArtist = first;
+      if (typeof saveState === 'function') saveState();
+      renderAllPriorityArtistUIsV93();
+      if (document.getElementById('importRawText') && document.getElementById('importRawText').value.trim()) {
+        window.parseImportText();
+      }
+    }
+  };
+
+  window.v93SelectImportPriorityArtist = function (val) {
+    const st = getSt();
+    if (!st) return;
+    st.importPriorityArtist = val;
+    if (typeof saveState === 'function') saveState();
+    renderAllPriorityArtistUIsV93();
+    if (document.getElementById('importRawText') && document.getElementById('importRawText').value.trim()) {
+      window.parseImportText();
+    }
+  };
+
+  window.v93MoveFavArtist = moveFavoriteArtistV93;
+  window.v93RemoveFavArtist = removeFavoriteArtistV93;
+  window.v93ExtractFavFromDb = extractFavoriteArtistsFromDbV93;
+  window.v93SearchFavInStudio = function (idx) {
+    const favs = getFavoriteArtistsV93();
+    const name = favs[idx];
+    if (!name) return;
+    const qInp = document.getElementById('msSearchQueryInput');
+    if (qInp) {
+      qInp.value = name;
+      if (typeof window.runMyStudioSearch === 'function') window.runMyStudioSearch();
+    }
+  };
+
+  function injectPriorityArtistUIsV93() {
+    // A. マイスタジオモーダル内に「優先アーティスト事前登録」カードを挿入
+    const nickInp = document.getElementById('msNicknameInput');
+    const step1Card = nickInp ? nickInp.closest('.navy-card-alt') : null;
+    if (step1Card && !document.getElementById('v93StudioFavArtistsCard')) {
+      const card = document.createElement('div');
+      card.id = 'v93StudioFavArtistsCard';
+      card.className = 'navy-card-alt p-3 rounded-2xl space-y-2 border-2 border-amber-400/50 bg-slate-950/65';
+      card.innerHTML =
+        '<div class="flex items-center justify-between gap-1.5">' +
+          '<span class="font-extrabold text-amber-300 text-xs">👑 優先アーティスト・グループ事前登録（セトリ優先候補）</span>' +
+          '<button type="button" onclick="v93ExtractFavFromDb()" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/40 text-[10px] font-extrabold shrink-0">📚 曲DBから抽出</button>' +
+        '</div>' +
+        '<p class="text-[10.5px] text-slate-300 leading-snug">好きなグループ名を登録しておくと、<strong>曲名だけでセットリストを作った時にそのグループの原曲＆BPMを最優先で取得</strong>し、同名・別グループの混入を防ぎます。</p>' +
+        '<div class="flex items-center gap-1.5">' +
+          '<input type="text" id="v93StudioFavArtistInput" onkeydown="if(event.key===\'Enter\'){event.preventDefault();v93AddFavFromStudioInput();}" placeholder="例: B\'z, サザンオールスターズ（複数カンマ区切り可）" class="flex-1 min-w-0 bg-slate-950 text-white font-bold text-xs px-2.5 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-amber-400">' +
+          '<button type="button" onclick="v93AddFavFromStudioInput()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs shrink-0 shadow">＋追加</button>' +
+        '</div>' +
+        '<div id="v93StudioFavChipsBox" class="flex flex-wrap gap-1.5 pt-0.5"></div>' +
+        '<label class="flex items-center gap-1.5 text-[10px] text-slate-300 font-bold pt-0.5 cursor-pointer">' +
+          '<input type="checkbox" id="v93AutoAddFavArtistChk" checked class="accent-amber-400 w-3.5 h-3.5">' +
+          '<span>下で選んで一括登録した曲のアーティストも優先リストに自動追加する</span>' +
+        '</label>';
+      step1Card.insertAdjacentElement('afterend', card);
+    }
+
+    // B. コピペ一括取込モーダル（#importModal）内に「優先グループ選択＆自動BPM取得バー」を挿入
+    const rawTa = document.getElementById('importRawText');
+    const rawWrap = rawTa ? rawTa.parentElement : null;
+    if (rawWrap && !document.getElementById('v93ImportPriorityCard')) {
+      const pCard = document.createElement('div');
+      pCard.id = 'v93ImportPriorityCard';
+      pCard.className = 'bg-slate-900/95 border border-amber-400/50 rounded-2xl p-2.5 space-y-2';
+      pCard.innerHTML =
+        '<div class="flex items-center justify-between gap-1.5">' +
+          '<span class="text-[11px] font-black text-amber-300">👑 このセトリの最優先アーティスト（別グループ混入ガード）</span>' +
+          '<button type="button" onclick="v93ResolveImportBpmsByPriority(true)" class="px-2 py-1 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-105 text-slate-950 font-black text-[10px] shrink-0 shadow active:scale-95 transition">⚡ 優先グループでBPM取得</button>' +
+        '</div>' +
+        '<div id="v93ImportPriorityChips" class="flex flex-wrap gap-1"></div>' +
+        '<div class="flex items-center gap-1.5">' +
+          '<input type="text" id="v93ImportFavQuickInput" onkeydown="if(event.key===\'Enter\'){event.preventDefault();v93AddFavFromImportInput();}" placeholder="＋ 優先したいグループ名をその場で追加..." class="flex-1 min-w-0 bg-slate-950 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-slate-700 focus:outline-none focus:border-amber-400">' +
+          '<button type="button" onclick="v93AddFavFromImportInput()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-extrabold text-[10.5px] shrink-0">＋登録</button>' +
+        '</div>';
+      rawWrap.insertAdjacentElement('beforebegin', pCard);
+    }
+
+    // C. LIVE/編集のセットリストヘッダーに「🔢 No.ON」ワンタップ表示切替ピルを追加
+    const appleHdrBtn = document.getElementById('quickApplePlaylistHeaderBtn');
+    if (appleHdrBtn && !document.getElementById('v93QuickCodeTogglePill')) {
+      const codePill = document.createElement('button');
+      codePill.type = 'button';
+      codePill.id = 'v93QuickCodeTogglePill';
+      codePill.onclick = function () {
+        const st = getSt();
+        if (!st) return;
+        const next = !st.showCodeNo;
+        if (typeof window.toggleCodeNumberSwitch === 'function') {
+          window.toggleCodeNumberSwitch(next);
+        } else {
+          st.showCodeNo = next;
+          if (typeof saveState === 'function') saveState();
+          if (typeof renderSetlist === 'function') renderSetlist();
+        }
+        syncQuickCodePillUIV93();
+      };
+      appleHdrBtn.insertAdjacentElement('beforebegin', codePill);
+      syncQuickCodePillUIV93();
+    }
+  }
+
+  function syncQuickCodePillUIV93() {
+    const pill = document.getElementById('v93QuickCodeTogglePill');
+    const st = getSt();
+    if (!pill || !st) return;
+    const on = !!st.showCodeNo;
+    pill.className = on
+      ? 'px-2 py-1 rounded-full bg-amber-500/25 text-amber-200 border border-amber-400/60 text-[10.5px] font-black whitespace-nowrap shrink-0 active:scale-95 transition'
+      : 'px-2 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700 text-[10.5px] font-bold whitespace-nowrap shrink-0 active:scale-95 transition';
+    pill.textContent = on ? '🔢 No.ON' : '🔢 No.OFF';
+    pill.title = 'コードナンバー表示（長押しスライドで同名・同類曲の差し替え候補を表示）';
+  }
+
+  function renderAllPriorityArtistUIsV93() {
+    const esc = (typeof window.escapeHtmlSafe === 'function')
+      ? window.escapeHtmlSafe
+      : function (s) { return String(s || '').replace(/[&<>"']/g, ''); };
+    const favs = getFavoriteArtistsV93();
+    const st = getSt();
+
+    const studioBox = document.getElementById('v93StudioFavChipsBox');
+    if (studioBox) {
+      if (!favs.length) {
+        studioBox.innerHTML = '<span class="text-[10.5px] text-slate-400 py-0.5">まだ登録がありません（上の欄に好きなグループ名を入れて「＋追加」を押してください）</span>';
+      } else {
+        studioBox.innerHTML = favs.map(function (name, i) {
+          return '<div class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-amber-500/15 border border-amber-400/45 text-[11px] font-extrabold text-amber-200">' +
+            '<span class="text-[9.5px] font-mono text-amber-400">#' + (i + 1) + '</span>' +
+            '<button type="button" onclick="v93SearchFavInStudio(' + i + ')" class="hover:underline truncate max-w-[130px]" title="タップでこのグループの曲を検索">' + esc(name) + '</button>' +
+            (i > 0 ? '<button type="button" onclick="v93MoveFavArtist(' + i + ',-1)" class="text-[10px] text-cyan-300 hover:text-white px-0.5" title="優先順位を上げる">▲</button>' : '') +
+            '<button type="button" onclick="v93RemoveFavArtist(' + i + ')" class="text-[10px] text-slate-400 hover:text-rose-400 px-0.5" title="削除">✕</button>' +
+          '</div>';
+        }).join('');
+      }
+    }
+
+    const impBox = document.getElementById('v93ImportPriorityChips');
+    if (impBox && st) {
+      const curMode = st.importPriorityArtist || '__ALL_FAV__';
+      const chips = [];
+      chips.push(
+        '<button type="button" onclick="v93SelectImportPriorityArtist(\'__ALL_FAV__\')" class="px-2 py-1 rounded-lg text-[10.5px] font-extrabold border transition ' +
+        (curMode === '__ALL_FAV__' ? 'bg-amber-500 text-slate-950 border-amber-300 font-black shadow' : 'bg-slate-950 text-slate-300 border-slate-700') + '">' +
+        '👑 優先リスト順 (' + favs.length + '組)</button>'
+      );
+      favs.forEach(function (name) {
+        const active = (curMode === name);
+        const safeAttr = name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        chips.push(
+          '<button type="button" onclick="v93SelectImportPriorityArtist(\'' + safeAttr + '\')" class="px-2 py-1 rounded-lg text-[10.5px] font-extrabold border transition truncate max-w-[135px] ' +
+          (active ? 'bg-emerald-500 text-slate-950 border-emerald-300 font-black shadow' : 'bg-slate-950 text-amber-200 border-amber-500/35 hover:border-amber-400') + '">' +
+          '🎸 ' + esc(name) + '</button>'
+        );
+      });
+      chips.push(
+        '<button type="button" onclick="v93SelectImportPriorityArtist(\'__NONE__\')" class="px-2 py-1 rounded-lg text-[10.5px] font-bold border transition ' +
+        (curMode === '__NONE__' ? 'bg-cyan-600 text-white border-cyan-300' : 'bg-slate-950 text-slate-400 border-slate-800') + '">' +
+        '指定なし</button>'
+      );
+      impBox.innerHTML = chips.join('');
+    }
+  }
+
+  /* ==========================================================================
+     2. DB照合・マイスタジオ検索・セトリ貼付・Apple検索をすべて優先アーティスト連動へ拡張
+     ========================================================================== */
+  // A. 同名曲で別グループが明示されている場合は別コードNoとして共存させ、グループ未指定時は優先グループを最優先で返す
+  window.findMasterByFuzzyTitle = function (title, artist, priorityScope) {
+    const tKey = normKeyV93(title);
+    if (!tKey) return null;
+    const st = getSt();
+    const all = Object.values((st && st.masterCatalog) || {});
+    if (!all.length) return null;
+
+    const aKey = normKeyV93(artist);
+    const hasExplicitArtist = !!(aKey && !isGenericArtistV93(artist));
+
+    if (hasExplicitArtist) {
+      const exactBoth = all.find(function (m) {
+        return normKeyV93(m.title) === tKey && normKeyV93(m.artist) === aKey;
+      });
+      if (exactBoth) return exactBoth;
+
+      const partialBoth = all.find(function (m) {
+        if (normKeyV93(m.title) !== tKey) return false;
+        const ma = normKeyV93(m.artist);
+        if (!ma || isGenericArtistV93(m.artist)) return false;
+        return ma.indexOf(aKey) !== -1 || aKey.indexOf(ma) !== -1;
+      });
+      if (partialBoth) return partialBoth;
+
+      // グループ名無しの仮登録曲があればそれに紐付け、別グループの同名曲しかなければ null を返して別コードNoで新規採番させる！
+      const genericOnly = all.find(function (m) {
+        return normKeyV93(m.title) === tKey && isGenericArtistV93(m.artist);
+      });
+      return genericOnly || null;
+    }
+
+    const coreKey = normKeyV93(stripSongSuffixV93(title));
+    const exactTitleHits = all.filter(function (m) {
+      const mk = normKeyV93(m.title);
+      const mCore = normKeyV93(stripSongSuffixV93(m.title));
+      return mk === tKey || (coreKey && mCore === coreKey);
+    });
+    if (!exactTitleHits.length) return null;
+
+    exactTitleHits.sort(function (a, b) {
+      const rA = getPriorityArtistRankV93(a.artist, priorityScope);
+      const rB = getPriorityArtistRankV93(b.artist, priorityScope);
+      if (rA !== -1 && rB !== -1) return rA - rB;
+      if (rA !== -1) return -1;
+      if (rB !== -1) return 1;
+      return String(a.code || '').localeCompare(String(b.code || ''), undefined, { numeric: true });
+    });
+    return exactTitleHits[0];
+  };
+
+  window.findBestFuzzyMasterMatch = function (rawTitle, priorityScope) {
+    const exact = window.findMasterByFuzzyTitle(rawTitle, '', priorityScope);
+    if (exact) return exact;
+
+    const qKey = normKeyV93(rawTitle);
+    if (!qKey || qKey.length < 2) return null;
+    const st = getSt();
+    const all = Object.values((st && st.masterCatalog) || {});
+    let best = null;
+    let bestScore = 0;
+
+    all.forEach(function (m) {
+      const mk = normKeyV93(m.title);
+      if (!mk) return;
+      let sim = 0;
+      if (qKey.length >= 4 && mk.length >= 4 && (mk.indexOf(qKey) !== -1 || qKey.indexOf(mk) !== -1)) {
+        sim = 0.86;
+      } else if (typeof window.editDistanceNorm === 'function') {
+        const maxLen = Math.max(qKey.length, mk.length);
+        if (maxLen >= 4) sim = 1 - window.editDistanceNorm(qKey, mk) / maxLen;
+      }
+      if (sim >= 0.76) {
+        const pRank = getPriorityArtistRankV93(m.artist, priorityScope);
+        const bonus = (pRank !== -1) ? (0.12 - Math.min(0.08, pRank * 0.01)) : 0;
+        if (sim + bonus > bestScore) {
+          bestScore = sim + bonus;
+          best = m;
+        }
+      }
+    });
+    return best;
+  };
+
+  // 同名でもコードNoが異なる曲（別グループ）なら同じセトリに追加できるよう改善
+  window.addMasterSongToActiveSetlist = function (code) {
+    const st = getSt();
+    if (!st || !st.masterCatalog) return;
+    const norm = (typeof normalizeCodeNo === 'function') ? normalizeCodeNo(code) : String(code || '').trim();
+    const m = st.masterCatalog[norm];
+    if (!m) return;
+    const list = st.setlists[st.activeSetlistId].songs;
+    const dupIdx = list.findIndex(function (s) { return s.code === m.code; });
+    if (dupIdx >= 0) {
+      if (typeof setStatus === 'function') {
+        setStatus('⚠️ [' + m.code + '] ' + m.title + ' は既にこのセットリストの #' + String(dupIdx + 1).padStart(2, '0') + ' に入っています', 'text-amber-300');
+      }
+      if (typeof showFloatingToast === 'function') {
+        showFloatingToast('⚠️ [' + m.code + '] ' + m.title + ' は既に #' + String(dupIdx + 1).padStart(2, '0') + ' に入っています');
+      }
+      return;
+    }
+    list.push(Object.assign({}, m, { id: 's_' + Date.now() }));
+    syncAllSetlistsWithMaster();
+    saveState();
+    renderSetlist();
+    updateBannerSong();
+    if (typeof showFloatingToast === 'function') {
+      showFloatingToast('✅ [' + m.code + '] ' + m.title + ' (' + m.bpm + ' BPM) をセットリストに追加しました！');
+    }
+  };
+
+  // B. Apple Music (iTunes) 優先アーティスト組み合わせ検索
+  async function searchItunesWithPriorityV93(songTitle, explicitArtist, priorityScope) {
+    const cleanTitle = String(songTitle || '').trim();
+    if (!cleanTitle) return [];
+    const tNorm = normKeyV93(stripSongSuffixV93(cleanTitle));
+
+    const targetFavs = [];
+    if (explicitArtist && !isGenericArtistV93(explicitArtist)) {
+      targetFavs.push(explicitArtist);
+    } else if (priorityScope && priorityScope !== '__ALL_FAV__' && priorityScope !== '__NONE__') {
+      targetFavs.push(priorityScope);
+    } else if (priorityScope !== '__NONE__') {
+      getFavoriteArtistsV93().slice(0, 5).forEach(function (f) { targetFavs.push(f); });
+    }
+
+    const seenTrackIds = new Set();
+    const collected = [];
+
+    async function runQuery(term, limit) {
+      try {
+        const res = await fetch('https://itunes.apple.com/search?term=' + encodeURIComponent(term) + '&country=JP&entity=song&limit=' + limit);
+        if (!res.ok) return [];
+        const data = await res.json();
+        return Array.isArray(data && data.results) ? data.results : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    for (let i = 0; i < targetFavs.length; i++) {
+      const favName = targetFavs[i];
+      // もし検索ワード自体がグループ名そのものだった場合は二重付与しない
+      const queryStr = (normKeyV93(cleanTitle) === normKeyV93(favName)) ? cleanTitle : (cleanTitle + ' ' + favName);
+      const rows = await runQuery(queryStr, 6);
+      rows.forEach(function (tr) {
+        if (!tr || !tr.trackName || seenTrackIds.has(tr.trackId)) return;
+        const trCore = normKeyV93(stripSongSuffixV93(tr.trackName));
+        const isArtistSearch = (normKeyV93(cleanTitle) === normKeyV93(favName));
+        const titleMatched = isArtistSearch || (trCore === tNorm) || (tNorm.length >= 2 && (trCore.indexOf(tNorm) !== -1 || tNorm.indexOf(trCore) !== -1));
+        const rank = getPriorityArtistRankV93(tr.artistName, favName);
+        if (titleMatched && rank !== -1) {
+          seenTrackIds.add(tr.trackId);
+          collected.push({ track: tr, priorityRank: i, exactTitle: trCore === tNorm });
+        }
+      });
+      if (collected.length > 0 && priorityScope && priorityScope !== '__ALL_FAV__') break;
+    }
+
+    const generalRows = await runQuery(cleanTitle, 12);
+    generalRows.forEach(function (tr) {
+      if (!tr || !tr.trackName || seenTrackIds.has(tr.trackId)) return;
+      seenTrackIds.add(tr.trackId);
+      const trCore = normKeyV93(stripSongSuffixV93(tr.trackName));
+      const pRank = getPriorityArtistRankV93(tr.artistName, priorityScope);
+      collected.push({
+        track: tr,
+        priorityRank: pRank !== -1 ? pRank : 999,
+        exactTitle: trCore === tNorm
+      });
+    });
+
+    collected.sort(function (a, b) {
+      if (a.priorityRank !== b.priorityRank) return a.priorityRank - b.priorityRank;
+      if (a.exactTitle !== b.exactTitle) return a.exactTitle ? -1 : 1;
+      return 0;
+    });
+
+    return collected.map(function (c) { return c.track; });
+  }
+
+  // C. マイスタジオ内の曲検索（runMyStudioSearch）＆一括登録も優先アーティスト連動！
+  if (typeof window.runMyStudioSearch === 'function') {
+    const origRunStudioSearch = window.runMyStudioSearch;
+    window.runMyStudioSearch = async function () {
+      const typedFav = document.getElementById('v93StudioFavArtistInput');
+      if (typedFav && typedFav.value.trim()) {
+        addFavoriteArtistsV93(typedFav.value, false);
+        typedFav.value = '';
+      }
+      if (typeof msSearchMode !== 'undefined' && msSearchMode === 'song' && getFavoriteArtistsV93().length > 0) {
+        const inp = document.getElementById('msSearchQueryInput');
+        const box = document.getElementById('msSearchResultsBox');
+        const q = (inp ? inp.value : '').trim();
+        if (!q || !box) return origRunStudioSearch.apply(this, arguments);
+        box.innerHTML = '<div class="py-4 text-center text-amber-300 font-bold animate-pulse text-xs">👑 優先グループを最優先で曲を検索しています...</div>';
+        try {
+          const tracks = await searchItunesWithPriorityV93(q, '', '__ALL_FAV__');
+          msSongResultsCache = tracks.slice(0, 18);
+          if (!msSongResultsCache.length) {
+            box.innerHTML = '<div class="py-3 text-center text-slate-400 text-xs">該当する曲が見つかりませんでした。別のキーワードか「✍️ 手入力・自曲」をお試しください。</div>';
+            return;
+          }
+          window.renderMyStudioSongResults();
+          return;
+        } catch (_) {}
+      }
+      return origRunStudioSearch.apply(this, arguments);
+    };
+  }
+
+  if (typeof window.renderMyStudioSongResults === 'function') {
+    const origRenderStudioSongs = window.renderMyStudioSongResults;
+    window.renderMyStudioSongResults = function () {
+      origRenderStudioSongs.apply(this, arguments);
+      const box = document.getElementById('msSearchResultsBox');
+      if (!box || typeof msSongResultsCache === 'undefined' || !Array.isArray(msSongResultsCache)) return;
+      const btns = box.querySelectorAll('button[onclick^="toggleMyStudioSongPick"]');
+      btns.forEach(function (btn, idx) {
+        const tr = msSongResultsCache[idx];
+        if (!tr) return;
+        const isFav = getPriorityArtistRankV93(tr.artistName, '__ALL_FAV__') !== -1;
+        if (isFav) {
+          btn.classList.add('border-amber-400/65');
+          const titleDiv = btn.querySelector('.font-extrabold.text-white');
+          if (titleDiv && titleDiv.textContent.indexOf('👑') === -1) {
+            titleDiv.innerHTML = '<span class="text-amber-300 mr-1">👑優先</span>' + titleDiv.innerHTML;
+          }
+        }
+      });
+    };
+  }
+
+  if (typeof window.completeMyStudioOnboarding === 'function') {
+    const origCompleteStudio = window.completeMyStudioOnboarding;
+    window.completeMyStudioOnboarding = async function () {
+      const st = getSt();
+      const beforeCodes = new Set(Object.keys((st && st.masterCatalog) || {}));
+      const typedFav = document.getElementById('v93StudioFavArtistInput');
+      if (typedFav && typedFav.value.trim()) {
+        addFavoriteArtistsV93(typedFav.value, false);
+        typedFav.value = '';
+      }
+      const res = await origCompleteStudio.apply(this, arguments);
+      const autoChk = document.getElementById('v93AutoAddFavArtistChk');
+      if (st && st.masterCatalog && (!autoChk || autoChk.checked)) {
+        const newArtists = [];
+        Object.keys(st.masterCatalog).forEach(function (c) {
+          if (!beforeCodes.has(c)) {
+            const a = st.masterCatalog[c] && st.masterCatalog[c].artist;
+            if (a && !isGenericArtistV93(a)) newArtists.push(a);
+          }
+        });
+        if (newArtists.length) addFavoriteArtistsV93(newArtists.join(','), false);
+      }
+      renderAllPriorityArtistUIsV93();
+      return res;
+    };
+  }
+
+  if (typeof window.openMyStudioSetupModal === 'function') {
+    const origOpenStudio = window.openMyStudioSetupModal;
+    window.openMyStudioSetupModal = function () {
+      const r = origOpenStudio.apply(this, arguments);
+      injectPriorityArtistUIsV93();
+      renderAllPriorityArtistUIsV93();
+      return r;
+    };
+  }
+
+  // D. コピペ一括取込（#importModal）を優先アーティスト完全連動にアップグレード
+  let v93ImportRows = [];
+  let v93AutoResolveTimer = null;
+  let v93ResolveToken = 0;
+
+  if (typeof window.openPasteSetlistModal === 'function') {
+    const origOpenImport = window.openPasteSetlistModal;
+    window.openPasteSetlistModal = function () {
+      const r = origOpenImport.apply(this, arguments);
+      injectPriorityArtistUIsV93();
+      renderAllPriorityArtistUIsV93();
+      return r;
+    };
+  }
+
+  window.clearImportAll = function () {
+    const ta = document.getElementById('importRawText');
+    if (ta) ta.value = '';
+    v93ImportRows = [];
+    if (typeof parsedImportSongsCache !== 'undefined') parsedImportSongsCache = [];
+    v93ResolveToken++;
+    window.renderImportPreviewCards();
+  };
+
+  window.parseImportText = function () {
+    const raw = (document.getElementById('importRawText') ? document.getElementById('importRawText').value : '').trim();
+    if (!raw) {
+      v93ImportRows = [];
+      if (typeof parsedImportSongsCache !== 'undefined') parsedImportSongsCache = [];
+      window.renderImportPreviewCards();
+      return [];
+    }
+
+    const st = getSt();
+    const scope = (st && st.importPriorityArtist) || '__ALL_FAV__';
+    const hasFavGuard = (scope !== '__NONE__') && (scope !== '__ALL_FAV__' || getFavoriteArtistsV93().length > 0);
+    const lines = raw.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+    const result = [];
+
+    lines.forEach(function (rawLn) {
+      const line = rawLn.replace(/^```.*$/, '').replace(/\*\*/g, '').trim();
+      if (!line) return;
+      if (/^(total\s+\d+|set\s*list|セットリスト|曲順|アンコール|encore|stick\s*count\s*pro|page\s*\d+)[:：]?$/i.test(line)) return;
+
+      let explicitCode = '';
+      const codeBracket = line.match(/\[\s*(\d{3})\s*\]/);
+      if (codeBracket) explicitCode = codeBracket[1];
+
+      let work = line
+        .replace(/^\s*(?:[\-\*•・▶▷]+\s*)?(?:#?\d{1,2}[\.\)\s:：\-、]+|M-?\d{1,2}[\.\)\s:：\-]+|[①-⑳]\s*|\(\d{1,2}\)\s*)?/i, '')
+        .replace(/\[\s*\d{3}\s*\]/g, '')
+        .trim();
+      if (!work) return;
+      if ((work.match(/[A-Za-z0-9ぁ-んァ-ヶ一-龠]/g) || []).length < 2) return;
+
+      let beat = '4拍';
+      if (/シャッフル|shuffle/i.test(work)) beat = 'シャッフル';
+      else if (/6\s*\/\s*8/.test(work)) beat = '6/8拍子';
+      else if (/7拍|7\s*\/\s*4/.test(work)) beat = '7拍';
+      else if (/5拍|5\s*\/\s*4/.test(work)) beat = '5拍';
+      else if (/3拍|ワルツ|waltz|3\s*\/\s*4/i.test(work)) beat = '3拍';
+      else if (/2拍|2\s*\/\s*4/i.test(work)) beat = '2拍';
+
+      let explicitBpm = null;
+      const m = work.match(/(?:BPM\s*[:=：]?\s*(\d{2,3})|(\d{2,3})\s*BPM|\[\s*(\d{2,3})\s*\]|\(\s*(\d{2,3})\s*\)|\s(\d{2,3})$)/i);
+      if (m) {
+        const cand = parseInt(m[1] || m[2] || m[3] || m[4] || m[5], 10);
+        if (cand >= 40 && cand <= 240) explicitBpm = cand;
+      }
+
+      const parts = work.split(/\s*(?:\/|｜|\||📝)\s*/);
+      let titlePart = parts[0]
+        .replace(/\[\s*\d{2,3}\s*(?:BPM)?\s*\]/gi, '')
+        .replace(/\(\s*\d{2,3}\s*(?:BPM)?\s*\)/gi, '')
+        .replace(/\(?\s*(?:BPM\s*[:=：]?\s*\d{2,3}|\d{2,3}\s*BPM)\s*\)?/gi, '')
+        .replace(/[\s\-ー:：]+\d{2,3}$/, '')
+        .replace(/\(\s*(?:4拍|3拍|2拍|5拍|7拍|6\/8拍子|シャッフル)\s*\)/g, '')
+        .trim() || work;
+
+      let explicitArtist = '';
+      const artistSplit = titlePart.match(/^(.+?)\s+(?:-\s+|\s*／\s*)(.+)$/);
+      if (artistSplit && artistSplit[1] && artistSplit[2] && !/^\d+$/.test(artistSplit[2])) {
+        titlePart = artistSplit[1].trim();
+        explicitArtist = artistSplit[2].trim();
+      }
+
+      const masterHit = (explicitCode && st && st.masterCatalog && st.masterCatalog[explicitCode])
+        ? st.masterCatalog[explicitCode]
+        : (explicitArtist
+            ? window.findMasterByFuzzyTitle(titlePart, explicitArtist, scope)
+            : window.findBestFuzzyMasterMatch(titlePart, scope));
+
+      let isPriorityHit = false;
+      let isForeignArtistDb = false;
+      if (masterHit) {
+        const pRank = getPriorityArtistRankV93(masterHit.artist, scope);
+        isPriorityHit = (pRank !== -1);
+        if (hasFavGuard && !explicitCode && !explicitArtist && !isPriorityHit && !isGenericArtistV93(masterHit.artist)) {
+          isForeignArtistDb = true;
+        }
+      }
+
+      const useMaster = masterHit && !isForeignArtistDb;
+
+      result.push({
+        id: 'imp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        rawQueryTitle: titlePart,
+        code: useMaster ? masterHit.code : '',
+        isDbMatched: !!useMaster,
+        isPriorityMatched: !!(useMaster && isPriorityHit),
+        foreignDbWarnArtist: isForeignArtistDb ? masterHit.artist : '',
+        foreignDbCode: isForeignArtistDb ? masterHit.code : '',
+        explicitBpm: explicitBpm,
+        title: useMaster ? masterHit.title : titlePart,
+        bpm: explicitBpm ? explicitBpm : (useMaster ? masterHit.bpm : 120),
+        beat: beat !== '4拍' ? beat : (useMaster ? (masterHit.beat || '4拍') : '4拍'),
+        artist: explicitArtist || (useMaster ? (masterHit.artist || '') : ''),
+        album: useMaster ? (masterHit.album || '') : '',
+        refUrl: useMaster ? (masterHit.refUrl || '') : '',
+        memo: parts.slice(1).join(' / ') || (useMaster ? (masterHit.memo || '') : ''),
+        appleStatus: ''
+      });
+    });
+
+    v93ImportRows = result;
+    if (typeof parsedImportSongsCache !== 'undefined') parsedImportSongsCache = result;
+    window.renderImportPreviewCards();
+
+    if (v93AutoResolveTimer) clearTimeout(v93AutoResolveTimer);
+    if (hasFavGuard && result.some(function (r) { return !r.isDbMatched && !r.explicitBpm; })) {
+      v93AutoResolveTimer = setTimeout(function () {
+        window.v93ResolveImportBpmsByPriority(false);
+      }, 520);
+    }
+
+    return result;
+  };
+
+  window.v93ResolveImportBpmsByPriority = async function (manualTrigger) {
+    if (!v93ImportRows.length) {
+      window.parseImportText();
+    }
+    if (!v93ImportRows.length) {
+      if (manualTrigger && typeof showFloatingToast === 'function') {
+        showFloatingToast('ℹ️ 先に①の欄へ曲リストを貼り付けるか入力してください');
+      }
+      return;
+    }
+
+    const st = getSt();
+    const scope = (st && st.importPriorityArtist) || '__ALL_FAV__';
+    const myTok = ++v93ResolveToken;
+    let resolvedFavCnt = 0;
+
+    for (let i = 0; i < v93ImportRows.length; i++) {
+      if (myTok !== v93ResolveToken) return;
+      const row = v93ImportRows[i];
+      if (row.isPriorityMatched || (row.isDbMatched && !manualTrigger)) continue;
+      if (row.appleStatus === 'fav_hit' && !manualTrigger) continue;
+
+      row.appleStatus = 'searching';
+      window.renderImportPreviewCards();
+
+      const tracks = await searchItunesWithPriorityV93(row.rawQueryTitle || row.title, row.artist, scope);
+      if (myTok !== v93ResolveToken) return;
+
+      if (tracks.length > 0) {
+        const top = tracks[0];
+        const pRank = getPriorityArtistRankV93(top.artistName, scope);
+        if (pRank !== -1 || scope === '__NONE__') {
+          let waveBpm = row.explicitBpm;
+          if (!waveBpm && top.previewUrl && typeof window.detectBpmFromAudioUrl === 'function') {
+            waveBpm = await window.detectBpmFromAudioUrl(top.previewUrl);
+          }
+          if (myTok !== v93ResolveToken) return;
+          row.title = top.trackName || row.title;
+          row.artist = top.artistName || row.artist;
+          row.album = top.collectionName || '';
+          row.refUrl = top.trackViewUrl || '';
+          if (waveBpm) row.bpm = waveBpm;
+          row.appleStatus = (pRank !== -1) ? 'fav_hit' : 'other_warn';
+          row.altTracks = tracks.slice(0, 6);
+          if (pRank !== -1) resolvedFavCnt++;
+        } else {
+          row.appleStatus = 'other_warn';
+          row.suggestedOtherArtist = top.artistName || '';
+          row.altTracks = tracks.slice(0, 6);
+        }
+      } else {
+        row.appleStatus = '';
+      }
+      window.renderImportPreviewCards();
+    }
+
+    if (manualTrigger && typeof showFloatingToast === 'function') {
+      showFloatingToast(
+        resolvedFavCnt > 0
+          ? ('👑 優先アーティストから ' + resolvedFavCnt + '曲 の原曲＆BPMを自動取得しました！')
+          : '🔍 照合完了（優先グループ外の同名曲は自動混入をブロックしました）'
+      );
+    }
+  };
+
+  window.renderImportPreviewCards = function () {
+    const sec = document.getElementById('importPreviewSection');
+    const listEl = document.getElementById('importPreviewCardsList');
+    const cntEl = document.getElementById('parsedCountDisplay');
+    const esc = (typeof window.escapeHtmlSafe === 'function')
+      ? window.escapeHtmlSafe
+      : function (s) { return String(s || ''); };
+
+    if (cntEl) cntEl.textContent = String(v93ImportRows.length);
+    if (!sec || !listEl) return;
+
+    if (!v93ImportRows.length) {
+      sec.classList.add('hidden');
+      listEl.innerHTML = '';
+      return;
+    }
+    sec.classList.remove('hidden');
+
+    listEl.innerHTML = v93ImportRows.map(function (s, idx) {
+      let badgeCls = 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+      let badgeTxt = '新規▾';
+      if (s.appleStatus === 'searching') {
+        badgeCls = 'bg-sky-500/20 text-sky-300 border-sky-400/50 animate-pulse';
+        badgeTxt = '⏳BPM解析';
+      } else if (s.isDbMatched) {
+        badgeCls = s.isPriorityMatched
+          ? 'bg-emerald-500/25 text-emerald-200 border-emerald-400/60'
+          : 'bg-cyan-500/20 text-cyan-200 border-cyan-500/40';
+        badgeTxt = (s.isPriorityMatched ? '👑' : '') + '[' + (s.code || 'DB') + '▾]';
+      } else if (s.appleStatus === 'fav_hit') {
+        badgeCls = 'bg-emerald-500/25 text-emerald-200 border-emerald-400/60';
+        badgeTxt = '👑原曲BPM▾';
+      } else if (s.foreignDbWarnArtist || s.appleStatus === 'other_warn') {
+        badgeCls = 'bg-rose-500/25 text-rose-200 border-rose-400/60';
+        badgeTxt = '⚠️他候補▾';
+      }
+
+      const subInfo = s.artist
+        ? ('👑 ' + esc(s.artist) + (s.album ? ' / ' + esc(s.album) : ''))
+        : (s.foreignDbWarnArtist
+            ? ('⚠️ 別グループDB「' + esc(s.foreignDbWarnArtist) + '」混入ガード済（左バッジ長押しで候補選択）')
+            : (s.suggestedOtherArtist ? ('⚠️ 優先外「' + esc(s.suggestedOtherArtist) + '」は未適用（左バッジで選択可）') : ''));
+
+      return '<div class="bg-slate-900 px-2 py-1.5 rounded-xl border ' + (s.isPriorityMatched || s.appleStatus === 'fav_hit' ? 'border-emerald-500/45' : 'border-cyan-500/35') + ' space-y-1">' +
+        '<div class="flex items-center gap-1.5">' +
+          '<span class="text-[10px] font-mono font-black text-slate-400 w-5 shrink-0">#' + String(idx + 1).padStart(2, '0') + '</span>' +
+          '<button type="button" data-v93-import-idx="' + idx + '" class="v93-code-badge px-1.5 py-0.5 rounded text-[9.5px] font-mono font-black border shrink-0 ' + badgeCls + '" title="長押しスライドまたはタップで同名・同類曲候補を選択">' + badgeTxt + '</button>' +
+          '<input type="text" value="' + esc(s.title) + '" oninput="updateImportPreviewRow(' + idx + ', \'title\', this.value)" class="flex-1 min-w-0 bg-slate-950 text-white font-bold text-xs px-2 py-1 rounded-lg border border-slate-700 focus:outline-none focus:border-cyan-400">' +
+          '<input type="number" min="40" max="240" value="' + (s.bpm || 120) + '" oninput="updateImportPreviewRow(' + idx + ', \'bpm\', this.value)" class="w-14 bg-slate-950 text-cyan-300 font-mono font-black text-xs text-center py-1 rounded-lg border border-slate-700 focus:outline-none focus:border-cyan-400 shrink-0">' +
+          '<button type="button" onclick="removeImportPreviewRow(' + idx + ')" class="text-slate-400 hover:text-rose-400 px-1 font-bold text-xs shrink-0">✕</button>' +
+        '</div>' +
+        (subInfo ? '<div class="text-[9.5px] text-slate-300 pl-6 truncate">' + subInfo + '</div>' : '') +
+      '</div>';
+    }).join('');
+
+    bindCodeBadgesInContainerV93(listEl);
+  };
+
+  window.updateImportPreviewRow = function (idx, field, val) {
+    const item = v93ImportRows[idx];
+    if (!item) return;
+    const st = getSt();
+    const scope = (st && st.importPriorityArtist) || '__ALL_FAV__';
+    if (field === 'title') {
+      item.title = String(val || '');
+      item.rawQueryTitle = item.title;
+      const hit = window.findMasterByFuzzyTitle(item.title, '', scope);
+      if (hit && (getPriorityArtistRankV93(hit.artist, scope) !== -1 || getFavoriteArtistsV93().length === 0)) {
+        item.code = hit.code;
+        item.isDbMatched = true;
+        item.isPriorityMatched = getPriorityArtistRankV93(hit.artist, scope) !== -1;
+        item.bpm = hit.bpm;
+        item.artist = hit.artist || '';
+      } else {
+        item.code = '';
+        item.isDbMatched = false;
+        item.isPriorityMatched = false;
+      }
+    } else if (field === 'bpm') {
+      item.bpm = Math.max(40, Math.min(240, Math.round(Number(val) || 120)));
+      item.explicitBpm = item.bpm;
+    }
+  };
+
+  window.removeImportPreviewRow = function (idx) {
+    v93ImportRows.splice(idx, 1);
+    if (typeof parsedImportSongsCache !== 'undefined') parsedImportSongsCache = v93ImportRows;
+    window.renderImportPreviewCards();
+  };
+
+  window.addBlankRowToImportPreview = function () {
+    v93ImportRows.push({
+      id: 'imp_' + Date.now(),
+      rawQueryTitle: '',
+      code: '',
+      isDbMatched: false,
+      isPriorityMatched: false,
+      title: '',
+      bpm: 120,
+      beat: '4拍',
+      artist: '',
+      album: '',
+      refUrl: '',
+      memo: ''
+    });
+    if (typeof parsedImportSongsCache !== 'undefined') parsedImportSongsCache = v93ImportRows;
+    window.renderImportPreviewCards();
+  };
+
+  window.executeImport = function (mode) {
+    const st = getSt();
+    if (!st) return;
+    let songs = v93ImportRows.length ? v93ImportRows : window.parseImportText();
+    songs = songs
+      .map(function (s) { return Object.assign({}, s, { title: String(s.title || '').trim() }); })
+      .filter(function (s) { return s.title.length > 0; });
+
+    if (!songs.length) {
+      if (typeof showFloatingToast === 'function') showFloatingToast('⚠️ 取り込む曲がありません。曲リストを貼り付けるか入力してください');
+      return;
+    }
+
+    const scope = st.importPriorityArtist || '__ALL_FAV__';
+    const defaultBandName = (scope && scope !== '__ALL_FAV__' && scope !== '__NONE__') ? scope : 'Original / Band';
+    let newlyRegisteredCount = 0;
+    let matchedDbCount = 0;
+
+    const finalizedSongs = songs.map(function (s, idx) {
+      const safeBpm = Math.max(40, Math.min(240, Math.round(Number(s.bpm) || 120)));
+      let master = (s.code && st.masterCatalog && st.masterCatalog[s.code])
+        ? st.masterCatalog[s.code]
+        : (s.artist ? window.findMasterByFuzzyTitle(s.title, s.artist, scope) : null);
+
+      if (master) {
+        matchedDbCount++;
+        if (s.explicitBpm && safeBpm !== master.bpm) master.bpm = safeBpm;
+        if (s.memo && !master.memo) master.memo = s.memo;
+      } else {
+        const newCode = getNextAvailableCode();
+        const normLinks = normalizeRefLinksArray([], s.refUrl || '');
+        master = {
+          code: newCode,
+          title: s.title,
+          artist: s.artist || defaultBandName,
+          album: s.album || '',
+          bpm: safeBpm,
+          beat: s.beat || '4拍',
+          memo: s.memo || '',
+          analysis: '',
+          refUrl: s.refUrl || '',
+          refLinks: normLinks
+        };
+        st.masterCatalog[newCode] = master;
+        newlyRegisteredCount++;
+      }
+
+      return {
+        id: 'imp_' + Date.now() + '_' + idx,
+        code: master.code,
+        title: master.title,
+        bpm: master.bpm,
+        beat: master.beat || '4拍',
+        artist: master.artist || '',
+        album: master.album || '',
+        memo: s.memo || master.memo || '',
+        analysis: master.analysis || '',
+        refUrl: master.refUrl || '',
+        refLinks: master.refLinks || []
+      };
+    });
+
+    const prevId = st.activeSetlistId;
+    let targetLabel = '';
+    if (mode === 'new') {
+      const newId = 'sl_' + Date.now();
+      const customName = (document.getElementById('importNewSetlistNameInput') ? document.getElementById('importNewSetlistNameInput').value : '').trim();
+      targetLabel = customName || ('読込LIVEセット (' + new Date().toLocaleDateString('ja-JP') + ')');
+      st.setlists[newId] = { name: targetLabel, songs: finalizedSongs };
+      st.activeSetlistId = newId;
+      st.currentLiveSongIdx = 0;
+    } else if (mode === 'replace') {
+      st.setlists[st.activeSetlistId].songs = finalizedSongs;
+      st.currentLiveSongIdx = 0;
+      targetLabel = st.setlists[st.activeSetlistId].name;
+    } else {
+      st.setlists[st.activeSetlistId].songs.push.apply(st.setlists[st.activeSetlistId].songs, finalizedSongs);
+      targetLabel = st.setlists[st.activeSetlistId].name;
+    }
+
+    syncAllSetlistsWithMaster();
+    syncSetlistSelector();
+    saveState();
+    renderSetlist();
+    if (typeof renderQuickSetlistChips === 'function') renderQuickSetlistChips();
+    if (typeof renderQuickAddDbList === 'function') renderQuickAddDbList();
+    updateBannerSong();
+    closeModal('importModal');
+
+    if (mode === 'new' && st.activeSetlistId !== prevId && st.activeTab !== 4 && st.activeTab !== 5) {
+      switchTab(5);
+    }
+    showFloatingToast('🎉「' + targetLabel + '」に' + finalizedSongs.length + '曲登録しました！（新規DB:' + newlyRegisteredCount + ' / 既存DB:' + matchedDbCount + '）');
+  };
+
+  // E. 曲追加画面の Apple 検索 & セトリ順 Apple Music 検索も優先アーティスト順に対応
+  let v93AppleQuickCache = [];
+  window.searchAppleMusicWithAutoBpm = async function () {
+    const inp = document.getElementById('appleQuickLookupInput');
+    const box = document.getElementById('appleQuickLookupResults');
+    const q = (inp ? inp.value : '').trim();
+    const esc = (typeof window.escapeHtmlSafe === 'function') ? window.escapeHtmlSafe : function (s) { return String(s || ''); };
+    if (!q || !box) {
+      if (typeof showFloatingToast === 'function') showFloatingToast('🔍 検索する曲名やアーティスト名を入力してください');
+      if (inp) inp.focus();
+      return;
+    }
+    box.classList.remove('hidden');
+    box.innerHTML = '<div class="text-center py-3 text-sky-300 font-bold animate-pulse text-xs">🍎 優先アーティスト＆Apple Music照会中...</div>';
+
+    const tracks = await searchItunesWithPriorityV93(q, '', '__ALL_FAV__');
+    v93AppleQuickCache = tracks.slice(0, 8);
+    if (!v93AppleQuickCache.length) {
+      box.innerHTML = '<div class="text-center py-2.5 text-slate-400 text-xs">一致する曲が見つかりませんでした</div>';
+      return;
+    }
+    box.innerHTML = v93AppleQuickCache.map(function (tr, idx) {
+      const dbHit = window.findMasterByFuzzyTitle(tr.trackName, tr.artistName);
+      const isFav = getPriorityArtistRankV93(tr.artistName, '__ALL_FAV__') !== -1;
+      const badgeHtml = dbHit
+        ? '<span class="text-[10px] font-mono font-black text-emerald-300 bg-emerald-950 px-1.5 py-0.5 rounded border border-emerald-700">' + dbHit.bpm + ' BPM</span>'
+        : '<span id="qaWaveBadge-' + idx + '" class="text-[10px] font-mono font-bold text-sky-300 bg-slate-950 px-1.5 py-0.5 rounded border border-sky-700">自動BPM計測</span>';
+      return '<div class="bg-slate-900/95 border ' + (isFav ? 'border-amber-400/60' : 'border-slate-800') + ' rounded-xl p-2 flex items-center justify-between gap-2 text-xs">' +
+        '<div class="flex items-center gap-2 min-w-0 flex-1">' +
+          '<img src="' + esc(tr.artworkUrl60 || '') + '" alt="" class="w-9 h-9 rounded-lg object-cover shrink-0 bg-slate-800">' +
+          '<div class="min-w-0 flex-1">' +
+            '<div class="font-extrabold text-white truncate">' + (isFav ? '<span class="text-amber-300 mr-1">👑</span>' : '') + esc(tr.trackName) + '</div>' +
+            '<div class="text-[10px] text-slate-400 truncate">' + esc(tr.artistName) + ' • ' + esc(tr.collectionName || '') + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="flex items-center gap-1.5 shrink-0">' +
+          badgeHtml +
+          '<button type="button" onclick="selectAppleQuickResult(' + idx + ')" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-black text-[11px] shadow">同時セット</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  };
+
+  window.selectAppleQuickResult = async function (idx) {
+    if (typeof initAudioOnInteraction === 'function') initAudioOnInteraction();
+    const tr = v93AppleQuickCache[idx];
+    if (!tr) return;
+    const badge = document.getElementById('qaWaveBadge-' + idx);
+    if (badge) badge.textContent = '⏳BPM計測中...';
+    const dbHit = window.findMasterByFuzzyTitle(tr.trackName, tr.artistName);
+    let finalBpm = dbHit ? dbHit.bpm : null;
+    if (!finalBpm && tr.previewUrl && typeof window.detectBpmFromAudioUrl === 'function') {
+      finalBpm = await window.detectBpmFromAudioUrl(tr.previewUrl);
+    }
+    if (!finalBpm) finalBpm = 120;
+    if (badge) badge.textContent = finalBpm + ' BPM';
+    if (typeof window.fillQuickAddWithSongAndBpm === 'function') {
+      window.fillQuickAddWithSongAndBpm(tr.trackName, tr.artistName, finalBpm, tr.collectionName || '', tr.trackViewUrl || '');
+    }
+  };
+
+  if (typeof window.queryItunesCandidatesForSong === 'function') {
+    const origQueryAmpl = window.queryItunesCandidatesForSong;
+    window.queryItunesCandidatesForSong = async function (song) {
+      if (song && isGenericArtistV93(song.artist) && getFavoriteArtistsV93().length > 0) {
+        const tracks = await searchItunesWithPriorityV93(song.title, '', '__ALL_FAV__');
+        if (tracks.length > 0) {
+          return tracks.slice(0, 5).map(function (tr) {
+            const toUrl = (typeof window.toDirectAppleMusicAppUrl === 'function')
+              ? window.toDirectAppleMusicAppUrl(tr.trackViewUrl, tr.trackName, tr.artistName)
+              : (tr.trackViewUrl || '');
+            return {
+              trackId: tr.trackId || 0,
+              trackName: tr.trackName || song.title,
+              artistName: tr.artistName || '',
+              collectionName: tr.collectionName || '',
+              artworkUrl: tr.artworkUrl100 || tr.artworkUrl60 || '',
+              previewUrl: tr.previewUrl || '',
+              appleUrl: toUrl
+            };
+          });
+        }
+      }
+      return origQueryAmpl.apply(this, arguments);
+    };
+  }
+
+  /* ==========================================================================
+     3. コードナンバー長押しスライド＆リリース（＋タップ）による候補差し替え機能
+     ========================================================================== */
+  let v93PickerContext = null;
+  let v93DragActive = false;
+  let v93HoveredChoiceKey = null;
+  let v93ChoicesList = [];
+
+  function ensureCandidateOverlayV93() {
+    let ov = document.getElementById('v93CodeCandidateOverlay');
+    if (ov) return ov;
+    ov = document.createElement('div');
+    ov.id = 'v93CodeCandidateOverlay';
+    ov.onclick = function (ev) {
+      if (ev.target === ov) closeCandidateOverlayV93();
+    };
+    ov.innerHTML =
+      '<div id="v93CodeCandidateCard">' +
+        '<div class="px-3.5 py-2.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">' +
+          '<div class="min-w-0">' +
+            '<div id="v93CandHeaderTitle" class="text-xs font-black text-amber-300 truncate">🔢 同名・同類曲の候補選択</div>' +
+            '<div id="v93CandHeaderSub" class="text-[10px] text-cyan-300 font-bold truncate mt-0.5">候補へ指をスライドして離す（またはタップ）で確定！</div>' +
+          '</div>' +
+          '<button type="button" onclick="v93CloseCodeCandidateOverlay()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-extrabold shrink-0">✕</button>' +
+        '</div>' +
+        '<div id="v93CandItemsBox" class="p-2.5 space-y-1.5 overflow-y-auto flex-1"></div>' +
+        '<div class="p-2.5 bg-slate-950 border-t border-slate-800 shrink-0">' +
+          '<button type="button" id="v93CandAppleFetchBtn" onclick="v93FetchMoreAppleCandidatesForPicker()" class="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-rose-600/80 to-indigo-600/80 hover:brightness-110 text-white font-extrabold text-[11px] shadow flex items-center justify-center gap-1.5">' +
+            '<span>🍎</span><span>Apple Musicから同名の別グループ候補も探す</span>' +
+          '</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(ov);
+    return ov;
+  }
+
+  function closeCandidateOverlayV93() {
+    v93DragActive = false;
+    v93HoveredChoiceKey = null;
+    v93PickerContext = null;
+    const ov = document.getElementById('v93CodeCandidateOverlay');
+    if (ov) ov.classList.remove('is-open');
+    document.querySelectorAll('.v93-code-badge.is-holding').forEach(function (b) {
+      b.classList.remove('is-holding');
+    });
+  }
+  window.v93CloseCodeCandidateOverlay = closeCandidateOverlayV93;
+
+  function getSimilarCandidatesV93(song) {
+    const st = getSt();
+    const all = Object.values((st && st.masterCatalog) || {});
+    if (!song || !all.length) return [];
+
+    const rawTitle = song.rawQueryTitle || song.title || '';
+    const tKey = normKeyV93(rawTitle);
+    const coreKey = normKeyV93(stripSongSuffixV93(rawTitle));
+    const scored = [];
+
+    all.forEach(function (m) {
+      if (!m || !m.title) return;
+      const mk = normKeyV93(m.title);
+      const mCore = normKeyV93(stripSongSuffixV93(m.title));
+      let matchKind = '';
+      let sim = 0;
+
+      if (tKey && (mk === tKey || (coreKey && mCore === coreKey))) {
+        matchKind = 'exact';
+        sim = 1.0;
+      } else if (coreKey.length >= 2 && mCore.length >= 2 && (mCore.indexOf(coreKey) !== -1 || coreKey.indexOf(mCore) !== -1)) {
+        matchKind = 'similar';
+        sim = 0.85;
+      } else if (typeof window.editDistanceNorm === 'function' && Math.max(tKey.length, mk.length) >= 3) {
+        const maxL = Math.max(tKey.length, mk.length);
+        const s = 1 - window.editDistanceNorm(tKey, mk) / maxL;
+        if (s >= 0.58) {
+          matchKind = 'similar';
+          sim = s;
+        }
+      }
+
+      if (matchKind) {
+        scored.push({
+          master: m,
+          matchKind: matchKind,
+          sim: sim,
+          pRank: getPriorityArtistRankV93(m.artist, '__ALL_FAV__')
+        });
+      }
+    });
+
+    if (scored.length <= 1) {
+      const favs = getFavoriteArtistsV93();
+      all.forEach(function (m) {
+        if (!m || scored.some(function (x) { return x.master.code === m.code; })) return;
+        const pRank = getPriorityArtistRankV93(m.artist, '__ALL_FAV__');
+        if (pRank !== -1 || (favs.length === 0 && !isGenericArtistV93(m.artist))) {
+          scored.push({ master: m, matchKind: 'band_other', sim: 0.3, pRank: pRank });
+        }
+      });
+    }
+
+    scored.sort(function (a, b) {
+      const kindOrder = { exact: 0, similar: 1, band_other: 2 };
+      if (kindOrder[a.matchKind] !== kindOrder[b.matchKind]) {
+        return kindOrder[a.matchKind] - kindOrder[b.matchKind];
+      }
+      if (a.pRank !== -1 && b.pRank !== -1 && a.pRank !== b.pRank) return a.pRank - b.pRank;
+      if (a.pRank !== -1 && b.pRank === -1) return -1;
+      if (a.pRank === -1 && b.pRank !== -1) return 1;
+      if (b.sim !== a.sim) return b.sim - a.sim;
+      return String(a.master.code || '').localeCompare(String(b.master.code || ''), undefined, { numeric: true });
+    });
+
+    return scored.slice(0, 20);
+  }
+
+  function countTitleVariantsInDbV93(song) {
+    const st = getSt();
+    const all = Object.values((st && st.masterCatalog) || {});
+    if (!song || !song.title) return 0;
+    const coreKey = normKeyV93(stripSongSuffixV93(song.title));
+    if (!coreKey) return 0;
+    let cnt = 0;
+    all.forEach(function (m) {
+      const mCore = normKeyV93(stripSongSuffixV93(m.title));
+      if (mCore === coreKey || (coreKey.length >= 2 && mCore.length >= 2 && (mCore.indexOf(coreKey) !== -1 || coreKey.indexOf(mCore) !== -1))) {
+        cnt++;
+      }
+    });
+    return cnt;
+  }
+
+  function openCandidatePickerV93(ctx, isDragMode) {
+    const ov = ensureCandidateOverlayV93();
+    v93PickerContext = ctx;
+    v93DragActive = !!isDragMode;
+    v93HoveredChoiceKey = null;
+
+    const esc = (typeof window.escapeHtmlSafe === 'function') ? window.escapeHtmlSafe : function (s) { return String(s || ''); };
+    const hdrTitle = document.getElementById('v93CandHeaderTitle');
+    const hdrSub = document.getElementById('v93CandHeaderSub');
+    const box = document.getElementById('v93CandItemsBox');
+    if (!box) return;
+
+    const song = ctx.song || {};
+    if (hdrTitle) {
+      hdrTitle.textContent = ctx.mode === 'setlist'
+        ? ('🔢 #' + String(ctx.idx + 1).padStart(2, '0') + '「' + (song.title || '') + '」の候補切替')
+        : ('🔢「' + (song.title || '') + '」の候補選択');
+    }
+    if (hdrSub) {
+      hdrSub.textContent = isDragMode
+        ? '👆 そのまま指を候補へスライドして離すと即差し替え！（離すとタップ選択可）'
+        : '👆 差し替えたいコードNo・グループ候補をタップしてください';
+    }
+
+    const dbCands = getSimilarCandidatesV93(song);
+    v93ChoicesList = [];
+
+    const htmlParts = [];
+    let addedBandDivider = false;
+
+    dbCands.forEach(function (entry) {
+      const m = entry.master;
+      if (entry.matchKind === 'band_other' && !addedBandDivider) {
+        addedBandDivider = true;
+        htmlParts.push('<div class="text-[10px] font-extrabold text-slate-400 pt-1.5 pb-0.5 px-1">── 優先グループ・登録済みの他曲から選ぶ ──</div>');
+      }
+      const cKey = 'db_' + m.code;
+      v93ChoicesList.push({ key: cKey, type: 'db', master: m });
+      const isCur = (song.code && m.code === song.code);
+      const isFav = (entry.pRank !== -1);
+      const tagBadge = entry.matchKind === 'exact'
+        ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9.5px] font-extrabold">同名候補</span>'
+        : (entry.matchKind === 'similar' ? '<span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 text-[9.5px] font-bold">類似曲</span>' : '');
+
+      htmlParts.push(
+        '<div data-v93-choice="' + cKey + '" onclick="v93CommitCandidateChoice(\'' + cKey + '\')" class="v93-cand-item ' + (isCur ? 'is-current' : '') + ' flex items-center justify-between gap-2">' +
+          '<div class="min-w-0 flex-1">' +
+            '<div class="flex items-center gap-1.5 flex-wrap">' +
+              '<span class="px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-300 border border-amber-400/55 font-mono font-black text-[11px]">[' + esc(m.code) + ']</span>' +
+              '<span class="font-extrabold text-white text-xs truncate">' + esc(m.title) + '</span>' +
+              tagBadge +
+              (isCur ? '<span class="text-[9.5px] font-black text-cyan-300">✓現在</span>' : '') +
+            '</div>' +
+            '<div class="text-[10.5px] text-slate-300 truncate mt-0.5">' +
+              (isFav ? '👑 <strong class="text-amber-200">' + esc(m.artist) + '</strong>' : ('💿 ' + esc(m.artist || 'Original / Band'))) +
+              (m.memo ? ' ｜ 📝' + esc(m.memo) : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="text-right shrink-0">' +
+            '<div class="font-mono font-black text-sm text-cyan-300 leading-none">' + m.bpm + '</div>' +
+            '<div class="text-[9px] font-bold text-slate-400 mt-0.5">BPM</div>' +
+          '</div>' +
+        '</div>'
+      );
+    });
+
+    if (Array.isArray(song.altTracks) && song.altTracks.length > 0) {
+      htmlParts.push('<div class="text-[10px] font-extrabold text-rose-300 pt-1.5 pb-0.5 px-1">── 🍎 Apple Music 検索候補（選択で自動BPM計測） ──</div>');
+      song.altTracks.forEach(function (tr, tIdx) {
+        const cKey = 'apple_' + tIdx;
+        v93ChoicesList.push({ key: cKey, type: 'apple', track: tr });
+        const isFav = getPriorityArtistRankV93(tr.artistName, '__ALL_FAV__') !== -1;
+        htmlParts.push(
+          '<div data-v93-choice="' + cKey + '" onclick="v93CommitCandidateChoice(\'' + cKey + '\')" class="v93-cand-item flex items-center justify-between gap-2">' +
+            '<div class="min-w-0 flex-1">' +
+              '<div class="flex items-center gap-1.5">' +
+                '<span class="px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-200 border border-rose-400/50 font-mono font-black text-[10px]">🍎新録</span>' +
+                '<span class="font-extrabold text-white text-xs truncate">' + esc(tr.trackName) + '</span>' +
+              '</div>' +
+              '<div class="text-[10.5px] text-slate-300 truncate mt-0.5">' +
+                (isFav ? '👑 <strong class="text-amber-200">' + esc(tr.artistName) + '</strong>' : ('💿 ' + esc(tr.artistName))) +
+                (tr.collectionName ? ' • ' + esc(tr.collectionName) : '') +
+              '</div>' +
+            '</div>' +
+            '<span class="text-[10px] font-extrabold text-emerald-300 shrink-0">BPM取得➔適用</span>' +
+          '</div>'
+        );
+      });
+    }
+
+    if (!htmlParts.length) {
+      htmlParts.push('<div class="text-xs text-slate-400 text-center py-4">曲DB内にまだ候補がありません。下のボタンでApple Musicから同名曲候補を検索できます。</div>');
+    }
+
+    box.innerHTML = htmlParts.join('');
+    ov.classList.add('is-open');
+  }
+
+  window.v93FetchMoreAppleCandidatesForPicker = async function () {
+    if (!v93PickerContext || !v93PickerContext.song) return;
+    const btn = document.getElementById('v93CandAppleFetchBtn');
+    if (btn) btn.textContent = '⏳ Apple Musicから同名曲候補を検索中...';
+    const qTitle = v93PickerContext.song.rawQueryTitle || v93PickerContext.song.title || '';
+    const tracks = await searchItunesWithPriorityV93(qTitle, '', '__ALL_FAV__');
+    v93PickerContext.song.altTracks = tracks.slice(0, 8);
+    if (btn) btn.innerHTML = '<span>🍎</span><span>Apple Musicから同名の別グループ候補も探す</span>';
+    openCandidatePickerV93(v93PickerContext, false);
+  };
+
+  window.v93CommitCandidateChoice = async function (choiceKey) {
+    const ctx = v93PickerContext;
+    const picked = v93ChoicesList.find(function (c) { return c.key === choiceKey; });
+    if (!ctx || !picked) {
+      closeCandidateOverlayV93();
+      return;
+    }
+
+    const st = getSt();
+    if (!st) return;
+
+    let targetMaster = picked.master || null;
+
+    if (picked.type === 'apple' && picked.track) {
+      const tr = picked.track;
+      const hdrSub = document.getElementById('v93CandHeaderSub');
+      if (hdrSub) hdrSub.textContent = '⏳「' + tr.trackName + ' / ' + tr.artistName + '」の原曲BPMを解析中...';
+      const existing = window.findMasterByFuzzyTitle(tr.trackName, tr.artistName, '__NONE__');
+      if (existing && !isGenericArtistV93(existing.artist)) {
+        targetMaster = existing;
+      } else {
+        let waveBpm = null;
+        if (tr.previewUrl && typeof window.detectBpmFromAudioUrl === 'function') {
+          waveBpm = await window.detectBpmFromAudioUrl(tr.previewUrl);
+        }
+        const finalBpm = waveBpm || 120;
+        const newCode = getNextAvailableCode();
+        const links = normalizeRefLinksArray([], tr.trackViewUrl || '');
+        targetMaster = {
+          code: newCode,
+          title: tr.trackName,
+          artist: tr.artistName || 'Original / Band',
+          album: tr.collectionName || '',
+          bpm: finalBpm,
+          beat: '4拍',
+          memo: '',
+          analysis: '',
+          refUrl: tr.trackViewUrl || '',
+          refLinks: links
+        };
+        st.masterCatalog[newCode] = targetMaster;
+      }
+    }
+
+    if (!targetMaster) {
+      closeCandidateOverlayV93();
+      return;
+    }
+
+    if (ctx.mode === 'setlist') {
+      const list = st.setlists[st.activeSetlistId] && st.setlists[st.activeSetlistId].songs;
+      if (list && list[ctx.idx]) {
+        list[ctx.idx] = Object.assign({}, list[ctx.idx], {
+          code: targetMaster.code,
+          title: targetMaster.title,
+          bpm: targetMaster.bpm,
+          beat: targetMaster.beat || '4拍',
+          artist: targetMaster.artist || '',
+          album: targetMaster.album || '',
+          memo: targetMaster.memo || '',
+          analysis: targetMaster.analysis || '',
+          refUrl: targetMaster.refUrl || '',
+          refLinks: targetMaster.refLinks || []
+        });
+        if (st.currentLiveSongIdx === ctx.idx && typeof setTargetBPM === 'function') {
+          setTargetBPM(targetMaster.bpm);
+        }
+        syncAllSetlistsWithMaster();
+        saveState();
+        renderSetlist();
+        updateBannerSong();
+        showFloatingToast('🔄 #' + String(ctx.idx + 1).padStart(2, '0') + ' を [' + targetMaster.code + '] ' + targetMaster.title + ' (' + (targetMaster.artist || '') + ' / ' + targetMaster.bpm + ' BPM) に差し替えました！');
+      }
+    } else if (ctx.mode === 'import') {
+      const row = v93ImportRows[ctx.idx];
+      if (row) {
+        row.code = targetMaster.code;
+        row.isDbMatched = true;
+        row.isPriorityMatched = getPriorityArtistRankV93(targetMaster.artist, st.importPriorityArtist) !== -1;
+        row.foreignDbWarnArtist = '';
+        row.appleStatus = '';
+        row.title = targetMaster.title;
+        row.bpm = targetMaster.bpm;
+        row.beat = targetMaster.beat || '4拍';
+        row.artist = targetMaster.artist || '';
+        row.album = targetMaster.album || '';
+        row.refUrl = targetMaster.refUrl || '';
+        if (!row.memo && targetMaster.memo) row.memo = targetMaster.memo;
+        window.renderImportPreviewCards();
+        showFloatingToast('✅ #' + String(ctx.idx + 1).padStart(2, '0') + ' に [' + targetMaster.code + '] ' + targetMaster.title + ' (' + targetMaster.bpm + ' BPM) をセットしました');
+      }
+    } else if (ctx.mode === 'db') {
+      window.addMasterSongToActiveSetlist(targetMaster.code);
+      if (typeof renderQuickAddDbList === 'function') renderQuickAddDbList();
+      if (typeof renderMasterVaultList === 'function') renderMasterVaultList();
+    }
+
+    closeCandidateOverlayV93();
+  };
+
+  let _holdTimerId = null;
+  let _holdStartPt = null;
+  let _holdBadgeEl = null;
+  let _holdCtx = null;
+  let _holdTriggered = false;
+
+  function updateHoveredCandidateAtPointV93(clientX, clientY) {
+    const box = document.getElementById('v93CandItemsBox');
+    if (box) {
+      const rect = box.getBoundingClientRect();
+      if (clientY >= rect.top && clientY <= rect.top + 32 && box.scrollTop > 0) {
+        box.scrollTop -= 8;
+      } else if (clientY <= rect.bottom && clientY >= rect.bottom - 32 && box.scrollTop + box.clientHeight < box.scrollHeight) {
+        box.scrollTop += 8;
+      }
+    }
+
+    const el = document.elementFromPoint(clientX, clientY);
+    const candEl = el && el.closest ? el.closest('[data-v93-choice]') : null;
+    const nextKey = candEl ? candEl.getAttribute('data-v93-choice') : null;
+    if (nextKey === v93HoveredChoiceKey) return;
+    v93HoveredChoiceKey = nextKey;
+
+    document.querySelectorAll('#v93CandItemsBox .v93-cand-item').forEach(function (item) {
+      item.classList.toggle('is-hovered', item.getAttribute('data-v93-choice') === nextKey);
+    });
+
+    const hdrSub = document.getElementById('v93CandHeaderSub');
+    if (hdrSub && nextKey) {
+      const picked = v93ChoicesList.find(function (c) { return c.key === nextKey; });
+      if (picked && picked.master) {
+        hdrSub.textContent = '🟢 指を離すと確定 ➔ [' + picked.master.code + '] ' + picked.master.title + ' (' + (picked.master.artist || '') + ' / ' + picked.master.bpm + ' BPM)';
+      } else if (picked && picked.track) {
+        hdrSub.textContent = '🟢 指を離すとBPM取得＆確定 ➔ ' + picked.track.trackName + ' / ' + picked.track.artistName;
+      }
+    }
+  }
+
+  window.addEventListener('pointermove', function (ev) {
+    if (_holdTimerId && _holdStartPt) {
+      if (Math.hypot(ev.clientX - _holdStartPt.x, ev.clientY - _holdStartPt.y) > 14) {
+        clearTimeout(_holdTimerId);
+        _holdTimerId = null;
+        if (_holdBadgeEl) _holdBadgeEl.classList.remove('is-holding');
+      }
+    }
+    if (v93DragActive) {
+      if (ev.cancelable) ev.preventDefault();
+      updateHoveredCandidateAtPointV93(ev.clientX, ev.clientY);
+    }
+  }, { passive: false });
+
+  window.addEventListener('touchmove', function (ev) {
+    if (v93DragActive && ev.touches && ev.touches[0]) {
+      if (ev.cancelable) ev.preventDefault();
+      updateHoveredCandidateAtPointV93(ev.touches[0].clientX, ev.touches[0].clientY);
+    }
+  }, { passive: false });
+
+  function finishCodeBadgeGestureV93(ev) {
+    const hadTimer = !!_holdTimerId;
+    if (_holdTimerId) {
+      clearTimeout(_holdTimerId);
+      _holdTimerId = null;
+    }
+    if (_holdBadgeEl) {
+      _holdBadgeEl.classList.remove('is-holding');
+      _holdBadgeEl = null;
+    }
+
+    if (v93DragActive) {
+      v93DragActive = false;
+      if (v93HoveredChoiceKey) {
+        const chosen = v93HoveredChoiceKey;
+        v93HoveredChoiceKey = null;
+        window.v93CommitCandidateChoice(chosen);
+      } else {
+        const hdrSub = document.getElementById('v93CandHeaderSub');
+        if (hdrSub) hdrSub.textContent = '👆 差し替えたい候補をタップして選択してください';
+      }
+      _holdCtx = null;
+      _holdTriggered = false;
+      return;
+    }
+
+    if (hadTimer && !_holdTriggered && _holdCtx) {
+      const st = getSt();
+      const isLiveLocked = (st && st.activeTab === 5 && (st.stageLocked || (typeof isMetronomeRunning !== 'undefined' && isMetronomeRunning)));
+      if (!isLiveLocked) {
+        if (ev && ev.cancelable) ev.preventDefault();
+        openCandidatePickerV93(_holdCtx, false);
+      }
+    }
+    _holdCtx = null;
+    _holdTriggered = false;
+  }
+
+  window.addEventListener('pointerup', finishCodeBadgeGestureV93);
+  window.addEventListener('pointercancel', finishCodeBadgeGestureV93);
+  window.addEventListener('touchend', function (ev) {
+    if (v93DragActive || _holdTimerId) finishCodeBadgeGestureV93(ev);
+  }, { passive: false });
+
+  function attachGestureToBadgeElV93(badgeEl, ctxResolver) {
+    if (!badgeEl || badgeEl._v93Bound) return;
+    badgeEl._v93Bound = true;
+
+    badgeEl.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      ev.preventDefault();
+    });
+    badgeEl.addEventListener('contextmenu', function (ev) {
+      ev.preventDefault();
+    });
+    badgeEl.addEventListener('pointerdown', function (ev) {
+      if (ev.button !== undefined && ev.button !== 0) return;
+      const st = getSt();
+      if (st && st.activeTab === 5 && st.stageLocked) return;
+      ev.stopPropagation();
+
+      const ctx = ctxResolver();
+      if (!ctx) return;
+
+      _holdCtx = ctx;
+      _holdBadgeEl = badgeEl;
+      _holdTriggered = false;
+      _holdStartPt = { x: ev.clientX, y: ev.clientY };
+      badgeEl.classList.add('is-holding');
+
+      if (_holdTimerId) clearTimeout(_holdTimerId);
+      _holdTimerId = setTimeout(function () {
+        _holdTimerId = null;
+        _holdTriggered = true;
+        if (navigator.vibrate) {
+          try { navigator.vibrate(18); } catch (_) {}
+        }
+        openCandidatePickerV93(ctx, true);
+      }, 240);
+    });
+  }
+
+  function bindCodeBadgesInContainerV93(rootEl) {
+    if (!rootEl) return;
+    rootEl.querySelectorAll('[data-v93-import-idx]').forEach(function (btn) {
+      const idx = parseInt(btn.getAttribute('data-v93-import-idx'), 10);
+      attachGestureToBadgeElV93(btn, function () {
+        const row = v93ImportRows[idx];
+        return row ? { mode: 'import', idx: idx, code: row.code || '', song: row } : null;
+      });
+    });
+  }
+
+  function enhanceSetlistCodeBadgesV93() {
+    const st = getSt();
+    const container = document.getElementById('setlistSongsContainer');
+    if (!st || !container) return;
+    syncQuickCodePillUIV93();
+
+    const list = (st.setlists && st.setlists[st.activeSetlistId] && st.setlists[st.activeSetlistId].songs) || [];
+    const shouldShow = (st.activeTab === 4) || !!st.showCodeNo;
+    if (!shouldShow) return;
+
+    list.forEach(function (song, idx) {
+      const card = document.getElementById('liveSongCard-' + idx);
+      if (!card || !song) return;
+
+      const variantsCnt = countTitleVariantsInDbV93(song);
+      const codeStr = song.code || '---';
+      const labelText = '[' + codeStr + (variantsCnt > 1 ? ('▾' + variantsCnt) : '▾') + ']';
+
+      let existingCodeSpan = null;
+      const spans = card.querySelectorAll('span');
+      for (let i = 0; i < spans.length; i++) {
+        const t = (spans[i].textContent || '').trim();
+        if (/^\[[0-9A-Za-z]+\]$/.test(t)) {
+          existingCodeSpan = spans[i];
+          break;
+        }
+      }
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'v93-code-badge text-[11px] font-mono font-black px-1.5 py-0.5 rounded shrink-0 ' +
+        (variantsCnt > 1
+          ? 'bg-amber-500/30 text-amber-200 border border-amber-300/75 shadow-sm'
+          : 'bg-amber-500/20 text-amber-300 border border-amber-400/50');
+      btn.textContent = labelText;
+      btn.title = '長押しスライド（またはタップ）で同名・類似曲の候補へ差し替え';
+
+      if (existingCodeSpan && existingCodeSpan.parentNode) {
+        existingCodeSpan.parentNode.replaceChild(btn, existingCodeSpan);
+      } else {
+        const numSpan = spans[0];
+        if (numSpan && numSpan.parentNode) {
+          numSpan.insertAdjacentElement('afterend', btn);
+        }
+      }
+
+      attachGestureToBadgeElV93(btn, function () {
+        const curSongs = (st.setlists && st.setlists[st.activeSetlistId] && st.setlists[st.activeSetlistId].songs) || [];
+        return curSongs[idx] ? { mode: 'setlist', idx: idx, code: curSongs[idx].code || '', song: curSongs[idx] } : null;
+      });
+    });
+  }
+
+  function enhanceDbListCodeBadgesV93(containerId) {
+    const st = getSt();
+    const box = document.getElementById(containerId);
+    if (!st || !box || !st.masterCatalog) return;
+    box.querySelectorAll('span').forEach(function (sp) {
+      const m = (sp.textContent || '').trim().match(/^\[([0-9A-Za-z]+)\]$/);
+      if (!m) return;
+      const code = m[1];
+      const master = st.masterCatalog[code];
+      if (!master) return;
+      const vCnt = countTitleVariantsInDbV93(master);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'v93-code-badge px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-200 border border-amber-400/55 font-mono font-black text-[10.5px] shrink-0';
+      btn.textContent = '[' + code + (vCnt > 1 ? ('▾' + vCnt) : '▾') + ']';
+      btn.title = '長押し・タップで同名候補を選んでセットリストに追加';
+      sp.parentNode.replaceChild(btn, sp);
+      attachGestureToBadgeElV93(btn, function () {
+        return { mode: 'db', idx: -1, code: code, song: master };
+      });
+    });
+  }
+
+  if (typeof window.renderSetlist === 'function') {
+    const origRenderSetlist = window.renderSetlist;
+    window.renderSetlist = function () {
+      const r = origRenderSetlist.apply(this, arguments);
+      enhanceSetlistCodeBadgesV93();
+      return r;
+    };
+  }
+
+  if (typeof window.renderQuickAddDbList === 'function') {
+    const origRenderQaDb = window.renderQuickAddDbList;
+    window.renderQuickAddDbList = function () {
+      const r = origRenderQaDb.apply(this, arguments);
+      enhanceDbListCodeBadgesV93('quickAddDbListContainer');
+      return r;
+    };
+  }
+
+  if (typeof window.renderMasterVaultList === 'function') {
+    const origRenderVault = window.renderMasterVaultList;
+    window.renderMasterVaultList = function () {
+      const r = origRenderVault.apply(this, arguments);
+      enhanceDbListCodeBadgesV93('masterVaultListContainer');
+      return r;
+    };
+  }
+
+  /* ==========================================================================
+     4. 全画面共通：上部メニューバーの上スライド完全収納 ＆ 下スライド再表示エンジン
+     ========================================================================== */
+  let v93TopBarHidden = false;
+  let v93MeasuredBarH = 118;
+  let _syncingTopBarState = false;
+
+  function ensureTopBarSpacerV93() {
+    const topBar = document.getElementById('topFixedBar');
+    if (!topBar || !topBar.parentNode) return null;
+    let sp = document.getElementById('v93TopBarSpacer');
+    if (!sp) {
+      sp = document.createElement('div');
+      sp.id = 'v93TopBarSpacer';
+      sp.setAttribute('aria-hidden', 'true');
+      topBar.parentNode.insertBefore(sp, topBar);
+    }
+    return sp;
+  }
+
+  function getSafeTopMinPxV93() {
+    const isStandalone = document.documentElement.classList.contains('ios-standalone') ||
+      (window.navigator && window.navigator.standalone === true);
+    return isStandalone ? 52 : 12;
+  }
+
+  function measureAndSyncTopBarGeometryV93() {
+    const topBar = document.getElementById('topFixedBar');
+    ensureTopBarSpacerV93();
+    if (!topBar) return;
+
+    const isLand = (typeof window.isLandscapeCockpitActive === 'function') && window.isLandscapeCockpitActive();
+    if (!isLand) {
+      const h = topBar.offsetHeight;
+      if (h > 30) v93MeasuredBarH = h;
+      document.documentElement.style.setProperty('--v93-topbar-live-h', v93MeasuredBarH + 'px');
+
+      if (!v93TopBarHidden) {
+        document.documentElement.style.setProperty('--v93-spacer-h', v93MeasuredBarH + 'px');
+      } else if (window.scrollY <= 36) {
+        document.documentElement.style.setProperty('--v93-spacer-h', getSafeTopMinPxV93() + 'px');
+      }
+    }
+  }
+
+  function isAnyOverlayBlockingSwipeV93() {
+    if (v93DragActive || _holdTimerId) return true;
+    const candOv = document.getElementById('v93CodeCandidateOverlay');
+    if (candOv && candOv.classList.contains('is-open')) return true;
+    const modals = document.querySelectorAll('.fixed.inset-0:not(.hidden)');
+    for (let i = 0; i < modals.length; i++) {
+      const id = modals[i].id || '';
+      if (id && id !== 'v91JudgeScreenFlash') return true;
+    }
+    return false;
+  }
+
+  const _origSetLandscapeTopBarHiddenRef = (typeof window.setLandscapeTopBarHidden === 'function')
+    ? window.setLandscapeTopBarHidden
+    : null;
+
+  if (_origSetLandscapeTopBarHiddenRef) {
+    window.setLandscapeTopBarHidden = function (hide, showHintToast) {
+      const r = _origSetLandscapeTopBarHiddenRef.call(this, hide, showHintToast);
+      if (!_syncingTopBarState) {
+        _syncingTopBarState = true;
+        try { setUnifiedTopBarHiddenV93(hide); } finally { _syncingTopBarState = false; }
+      }
+      return r;
+    };
+  }
+
+  function setUnifiedTopBarHiddenV93(hide) {
+    const nextHide = !!hide;
+    const isLand = (typeof window.isLandscapeCockpitActive === 'function') && window.isLandscapeCockpitActive();
+
+    if (nextHide && typeof window.setPortraitMainMenuOpen === 'function') {
+      const panel = document.getElementById('mainControlPanel');
+      if (panel && !panel.classList.contains('portrait-menu-closed')) {
+        window.setPortraitMainMenuOpen(false);
+      }
+    }
+
+    v93TopBarHidden = nextHide;
+    document.documentElement.classList.toggle('v93-topbar-hidden', nextHide);
+
+    if (!_syncingTopBarState && _origSetLandscapeTopBarHiddenRef) {
+      _syncingTopBarState = true;
+      try {
+        _origSetLandscapeTopBarHiddenRef(nextHide, false);
+      } finally {
+        _syncingTopBarState = false;
+      }
+    } else {
+      document.documentElement.classList.toggle('landscape-topbar-hidden', nextHide);
+    }
+
+    if (!isLand) {
+      const nearTop = (window.scrollY <= 36);
+      document.documentElement.classList.toggle('v93-spacer-anim', nearTop || !nextHide);
+      if (!nextHide) {
+        const topBar = document.getElementById('topFixedBar');
+        if (topBar && topBar.offsetHeight > 30) v93MeasuredBarH = topBar.offsetHeight;
+        document.documentElement.style.setProperty('--v93-topbar-live-h', v93MeasuredBarH + 'px');
+        document.documentElement.style.setProperty('--v93-spacer-h', v93MeasuredBarH + 'px');
+      } else if (nearTop) {
+        document.documentElement.style.setProperty('--v93-spacer-h', getSafeTopMinPxV93() + 'px');
+      }
+    }
+  }
+  window.setUnifiedTopBarHiddenV93 = setUnifiedTopBarHiddenV93;
+
+  if (typeof window.scrollStageTop === 'function') {
+    const origScrollTop = window.scrollStageTop;
+    window.scrollStageTop = function () {
+      setUnifiedTopBarHiddenV93(false);
+      return origScrollTop.apply(this, arguments);
+    };
+  }
+  if (typeof window.scrollProMetroTop === 'function') {
+    const origPmTop = window.scrollProMetroTop;
+    window.scrollProMetroTop = function () {
+      setUnifiedTopBarHiddenV93(false);
+      return origPmTop.apply(this, arguments);
+    };
+  }
+  if (typeof window.switchTab === 'function') {
+    const origSwitch = window.switchTab;
+    window.switchTab = function () {
+      setUnifiedTopBarHiddenV93(false);
+      const r = origSwitch.apply(this, arguments);
+      requestAnimationFrame(measureAndSyncTopBarGeometryV93);
+      return r;
+    };
+  }
+
+  function initGlobalTopBarSlideGestureV93() {
+    let tracking = false;
+    let startedOnTopBar = false;
+    let startX = 0;
+    let anchorY = 0;
+    let suppressTopBarClickUntil = 0;
+
+    const topBarEl = document.getElementById('topFixedBar');
+    if (topBarEl) {
+      topBarEl.addEventListener('click', function (ev) {
+        if (performance.now() < suppressTopBarClickUntil) {
+          ev.preventDefault();
+          ev.stopPropagation();
+        }
+      }, true);
+
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(function () {
+          measureAndSyncTopBarGeometryV93();
+        });
+        ro.observe(topBarEl);
+      }
+    }
+
+    document.addEventListener('touchstart', function (ev) {
+      if (!ev.touches || ev.touches.length !== 1 || isAnyOverlayBlockingSwipeV93()) {
+        tracking = false;
+        return;
+      }
+      const tgt = ev.target;
+      if (tgt && tgt.closest) {
+        if (tgt.closest('#proMetroDialWrap, #tapPad, input[type="range"], textarea, select, .v93-code-badge')) {
+          tracking = false;
+          return;
+        }
+      }
+      startedOnTopBar = !!(tgt && tgt.closest && tgt.closest('#topFixedBar'));
+      startX = ev.touches[0].clientX;
+      anchorY = ev.touches[0].clientY;
+      tracking = true;
+    }, { passive: true });
+
+    document.addEventListener('touchmove', function (ev) {
+      if (!tracking || !ev.touches || ev.touches.length !== 1 || isAnyOverlayBlockingSwipeV93()) return;
+      const curX = ev.touches[0].clientX;
+      const curY = ev.touches[0].clientY;
+      const dx = curX - startX;
+      const dy = curY - anchorY;
+
+      if (Math.abs(dy) < 16) return;
+      if (Math.abs(dx) > Math.abs(dy) * 0.85) {
+        anchorY = curY;
+        startX = curX;
+        return;
+      }
+
+      if (dy < -16) {
+        if (!v93TopBarHidden) {
+          if (startedOnTopBar) suppressTopBarClickUntil = performance.now() + 360;
+          setUnifiedTopBarHiddenV93(true);
+        }
+        anchorY = curY;
+      } else if (dy > 16) {
+        if (v93TopBarHidden) {
+          setUnifiedTopBarHiddenV93(false);
+        }
+        anchorY = curY;
+      }
+    }, { passive: true });
+
+    document.addEventListener('touchend', function () {
+      tracking = false;
+      startedOnTopBar = false;
+    }, { passive: true });
+
+    window.addEventListener('wheel', function (ev) {
+      if (isAnyOverlayBlockingSwipeV93()) return;
+      if (ev.target && ev.target.closest && ev.target.closest('#proMetroDialWrap, input[type="range"], textarea')) return;
+      if (ev.deltaY > 18 && !v93TopBarHidden) {
+        setUnifiedTopBarHiddenV93(true);
+      } else if (ev.deltaY < -18 && v93TopBarHidden) {
+        setUnifiedTopBarHiddenV93(false);
+      }
+    }, { passive: true });
+
+    window.addEventListener('scroll', function () {
+      if (window.scrollY <= 4 && v93TopBarHidden) {
+        document.documentElement.style.setProperty('--v93-spacer-h', getSafeTopMinPxV93() + 'px');
+      }
+    }, { passive: true });
+
+    window.addEventListener('resize', measureAndSyncTopBarGeometryV93);
+  }
+
+  /* ==========================================================================
+     5. 起動時の初期化
+     ========================================================================== */
+  function bootV93() {
+    upgradeVersionLabelsToV93();
+    ensureTopBarSpacerV93();
+    injectPriorityArtistUIsV93();
+    renderAllPriorityArtistUIsV93();
+    if (typeof window.renderSetlist === 'function') {
+      window.renderSetlist();
+    } else {
+      enhanceSetlistCodeBadgesV93();
+    }
+    enhanceDbListCodeBadgesV93('quickAddDbListContainer');
+    initGlobalTopBarSlideGestureV93();
+    requestAnimationFrame(measureAndSyncTopBarGeometryV93);
+  }
+
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', function () { setTimeout(bootV93, 25); });
+  } else {
+    setTimeout(bootV93, 25);
+  }
+})();
 </script>
 </body>
 </html>
