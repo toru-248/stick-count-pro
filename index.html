@@ -4000,23 +4000,22 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 7: MIC DIAGNOSTIC FALLBACK (Safari Iframe Help) ================= -->
-  <div id="micDiagModal" class="safe-modal-pad hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+  <!-- ================= MODAL 7: MIC PERMISSION GUIDE (Clean Native/Web Ready) ================= -->
+  <div id="micDiagModal" onclick="if(event.target===this)closeModal('micDiagModal')" class="safe-modal-pad hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="navy-card w-full max-w-sm rounded-3xl p-5 space-y-4 text-center border-2 border-amber-500/50">
       <div class="w-12 h-12 rounded-full bg-amber-500/20 text-amber-400 text-2xl flex items-center justify-center mx-auto border border-amber-500/30">
         🎤
       </div>
-      <h3 class="text-base font-extrabold text-white">マイクアクセスのご案内</h3>
-      <p class="text-xs text-slate-300 leading-relaxed text-left">
-        ブラウザセキュリティ保護のため、プレビュー画面内ではマイク入力が制限される場合があります。<br><br>
-        1タップで単体HTMLファイルを保存し、<strong>Safariで直接開く</strong>ことでスティック打音マイク検知がフル機能で動作します。
+      <h3 class="text-base font-extrabold text-white">マイク権限の確認</h3>
+      <p id="micDiagReasonText" class="text-xs text-slate-300 leading-relaxed text-left">
+        スティックや手拍子の打音を検知するには、端末またはブラウザの設定で<strong>マイクへのアクセスを「許可」</strong>に設定してください。
       </p>
 
       <div class="space-y-2 pt-1">
-        <button onclick="downloadSelfHtml()" class="w-full py-3 bg-gradient-to-r from-cyan-600 to-blue-600 text-white font-extrabold rounded-2xl shadow-lg active:scale-95 transition text-xs">
-          🌐 Safariマイク検証用にアプリ(.html)を保存
+        <button type="button" onclick="closeModal('micDiagModal'); startMicDetection();" class="w-full py-3 bg-gradient-to-r from-emerald-600 to-cyan-600 text-white font-extrabold rounded-2xl shadow-lg active:scale-95 transition text-xs">
+          🎤 もう一度マイクをONにする
         </button>
-        <button onclick="closeModal('micDiagModal')" class="w-full py-2 text-xs font-bold text-slate-400 hover:text-white">
+        <button type="button" onclick="closeModal('micDiagModal')" class="w-full py-2 text-xs font-bold text-slate-400 hover:text-white">
           閉じる
         </button>
       </div>
@@ -10460,7 +10459,6 @@
     }
 
     async function toggleLiveSongRecognition() {
-      initAudioOnInteraction();
       if (liveListenActive) {
         stopLiveListenVisuals();
         document.getElementById('liveListenStatusBox')?.classList.add('hidden');
@@ -10472,6 +10470,7 @@
 
       // Priority 1: If running inside Native iOS ShazamKit App Wrapper, invoke Apple ShazamKit directly!
       if (hasNativeShazamKitBridge()) {
+        initAudioOnInteraction();
         liveListenActive = true;
         const btn = document.getElementById('liveSongListenBtn');
         btn?.classList.add('listening-pulse');
@@ -10483,14 +10482,27 @@
       }
 
       // Priority 2: Web In-App Microphone Capture (6.0 seconds) -> Simultaneous Mic Beat BPM + AudD Song Recognition!
+      window._v92MicRequestPending = true;
+      if (typeof syncIosAudioSessionTypeV86 === 'function') syncIosAudioSessionTypeV86(true);
       try {
-        liveListenStream = await navigator.mediaDevices.getUserMedia({
-          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true }
-        });
+        try {
+          liveListenStream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true }
+          });
+        } catch (innerE) {
+          liveListenStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        }
       } catch (err) {
+        window._v92MicRequestPending = false;
+        if (typeof syncIosAudioSessionTypeV86 === 'function') syncIosAudioSessionTypeV86(false);
+        const reasonEl = document.getElementById('micDiagReasonText');
+        if (reasonEl) {
+          reasonEl.innerHTML = 'マイクを起動できませんでした。Safariまたは端末の設定で<strong>マイクへのアクセスを「許可」</strong>にしてから再度お試しください。';
+        }
         openModal('micDiagModal');
         return;
       }
+      window._v92MicRequestPending = false;
 
       liveListenActive = true;
       const btn = document.getElementById('liveSongListenBtn');
@@ -16078,11 +16090,19 @@
 
     // Upgrade startMicDetection & stopMicDetection to use 2-stage dual-band filter (HP -> Body/Wood Peak1 -> String/Slap Peak2 -> Analyser) on single audioCtx
     startMicDetection = async function() {
+      window._v92MicRequestPending = true;
       try {
         if (isMicActive || micPollTimerId || micStream) {
           stopMicDetection();
         }
-        initAudioOnInteraction();
+        window._v92MicRequestPending = true;
+        if (typeof syncIosAudioSessionTypeV86 === 'function') {
+          syncIosAudioSessionTypeV86(true);
+        }
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error('この環境ではマイクAPI (getUserMedia) が利用できません');
+        }
 
         let stream = null;
         try {
@@ -16094,20 +16114,40 @@
         }
         micStream = stream;
 
-        if (!audioCtx) {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx || audioCtx.state === 'closed') {
           if (Ctx) audioCtx = new Ctx();
+          _pcmClickCache = {};
+          _pcmCacheSampleRate = 0;
         }
+
+        // Safely attach MediaStreamSource; if iOS hardware sampleRate changed (e.g. 44.1kHz -> 48kHz), rebuild AudioContext seamlessly
+        let source = null;
+        try {
+          const trackSr = micStream.getAudioTracks()[0]?.getSettings?.()?.sampleRate;
+          if (trackSr && audioCtx && audioCtx.sampleRate && audioCtx.sampleRate !== trackSr) {
+            try { audioCtx.close().catch(() => {}); } catch (_) {}
+            audioCtx = new Ctx();
+            _pcmClickCache = {};
+            _pcmCacheSampleRate = 0;
+          }
+          source = audioCtx.createMediaStreamSource(micStream);
+        } catch (srcErr) {
+          try { if (audioCtx && audioCtx.state !== 'closed') audioCtx.close().catch(() => {}); } catch (_) {}
+          audioCtx = new Ctx();
+          _pcmClickCache = {};
+          _pcmCacheSampleRate = 0;
+          source = audioCtx.createMediaStreamSource(micStream);
+        }
+
         if (audioCtx && audioCtx.state !== 'running') {
           audioCtx.resume().catch(() => {});
         }
         if (typeof warmActiveClickBuffers === 'function') {
-          warmActiveClickBuffers();
+          try { warmActiveClickBuffers(); } catch (_) {}
         }
 
         const prof = MIC_INSTRUMENT_PROFILES_V80[appState.micInstrument] || MIC_INSTRUMENT_PROFILES_V80.stick;
-
-        const source = audioCtx.createMediaStreamSource(micStream);
         const hp = audioCtx.createBiquadFilter();
         hp.type = 'highpass';
         hp.frequency.value = prof.hpFreq;
@@ -16302,9 +16342,22 @@
             handleTap(null, true, exactHitPerf);
           }
         }, 12);
+        if (typeof showFloatingToast === 'function') {
+          const isEn = (appState.language === 'en');
+          showFloatingToast(isEn ? '🎤 Mic ON! Strike 1-2-3-4 to count' : '🎤 マイクON！スティックで 1・2・3・4 とカウントしてください');
+        }
       } catch (err) {
         console.warn('Mic access blocked or failed:', err);
+        const reasonEl = document.getElementById('micDiagReasonText');
+        const isDenied = err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError');
+        if (reasonEl) {
+          reasonEl.innerHTML = isDenied
+            ? 'マイクへのアクセスが拒否されています。Safari左下のメニューまたはiPhoneの<strong>「設定 ＞ Safari ＞ マイク」を「許可」</strong>にして再試行してください。'
+            : ('マイクの初期化中にエラーが発生しました（' + String((err && (err.name || err.message)) || err) + '）。もう一度ボタンを押して再試行してください。');
+        }
         openModal('micDiagModal');
+      } finally {
+        window._v92MicRequestPending = false;
       }
     };
 
@@ -18228,7 +18281,8 @@
     function syncIosAudioSessionTypeV86(forMicActive = false) {
       try {
         if (navigator.audioSession) {
-          const desired = forMicActive ? 'play-and-record' : 'playback';
+          const needRecord = !!(forMicActive || isMicActive || window._v92MicRequestPending || (typeof liveListenActive !== 'undefined' && liveListenActive));
+          const desired = needRecord ? 'play-and-record' : 'playback';
           if (navigator.audioSession.type !== desired) {
             navigator.audioSession.type = desired;
           }
@@ -18388,6 +18442,10 @@
     }
 
     function ensureHealthyAudioOnGestureV86() {
+      if (window._v92MicRequestPending) {
+        syncIosAudioSessionTypeV86(true);
+        return;
+      }
       primeIosSilentSwitchSyncV86();
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
