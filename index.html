@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Stick Count Pro v9.3</title>
+  <title>Stick Count Pro v9.4</title>
   <meta id="appThemeColorMeta" name="theme-color" content="#060b16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1671,7 +1671,7 @@
           <div id="headerTitleBlock" class="min-w-0 flex-1 flex flex-col items-start gap-1">
             <h1 class="text-[15px] sm:text-base font-extrabold tracking-tight text-white flex items-center gap-1.5 leading-none whitespace-nowrap">
               <span class="header-app-name-text">Stick Count Pro</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v9.3</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v9.4</span>
             </h1>
             <button type="button" id="headerStudioNameBadge" onclick="openMyStudioSetupModal(true)" class="text-[10px] px-2.5 py-0.5 rounded-full bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/45 font-extrabold transition active:scale-95 max-w-[165px] truncate" title="マイスタジオ登録・好きな曲やアルバムの一括追加">✨ マイスタジオ登録</button>
             <p id="headerSubTagline" class="header-app-sub-text text-[10px] text-slate-400 font-medium leading-tight truncate max-w-full">Precision Drum Tempo &amp; Live System</p>
@@ -3561,7 +3561,7 @@
         <div class="navy-card-alt p-3 rounded-2xl space-y-2.5 border border-indigo-500/35">
           <div class="flex items-center justify-between">
             <span class="font-extrabold text-indigo-300">🧪 モニター検証・診断＆データ初期化</span>
-            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v9.3 製品版</span>
+            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v9.4 製品版</span>
           </div>
           <p class="text-[10px] text-slate-300 leading-relaxed">
             モニターの方からの動作確認レポート作成や、テスト・出荷用の初期データ切替が行えます。
@@ -22631,6 +22631,1302 @@
     window.addEventListener('DOMContentLoaded', function () { setTimeout(bootV93, 25); });
   } else {
     setTimeout(bootV93, 25);
+  }
+})();
+</script>
+
+<!-- ================= v9.4 ADDON: SETLIST-SYNCED PRACTICE PLAYLIST & SEQUENTIAL REHEARSAL ENGINE ================= -->
+<style id="v94AddonCss">
+  #v94PracticePlaylistDeck {
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.96) 0%, rgb(var(--c-navy-900)) 100%);
+    border: 1.5px solid rgb(var(--c-pri-400) / 0.45);
+    border-radius: 16px;
+    padding: 10px 11px;
+    box-shadow: 0 8px 22px -4px rgba(0, 0, 0, 0.55);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  #v94PracticePlaylistDeck.is-auto-seq-on {
+    border-color: rgba(52, 211, 153, 0.78);
+    box-shadow: 0 8px 24px -4px rgba(16, 185, 129, 0.22), inset 0 0 14px rgba(16, 185, 129, 0.07);
+  }
+  .v94-pl-row {
+    border: 1px solid rgba(51, 65, 85, 0.85);
+    background: rgba(8, 13, 26, 0.82);
+    border-radius: 12px;
+    padding: 7px 9px;
+    transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+    cursor: pointer;
+  }
+  .v94-pl-row:active {
+    transform: scale(0.99);
+  }
+  .v94-pl-row.is-active-song {
+    background: linear-gradient(90deg, rgb(var(--c-pri-950) / 0.9), rgba(16, 185, 129, 0.18));
+    border: 1.5px solid rgb(var(--c-pri-400));
+    box-shadow: 0 0 12px rgb(var(--c-pri-500) / 0.22);
+  }
+  .v94-pl-row.is-cleared-song:not(.is-active-song) {
+    border-color: rgba(16, 185, 129, 0.42);
+    background: rgba(6, 36, 29, 0.36);
+  }
+  @keyframes v94PulseAudio {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
+    60% { box-shadow: 0 0 0 7px rgba(244, 63, 94, 0); }
+  }
+  .v94-audio-playing {
+    animation: v94PulseAudio 1.25s infinite;
+  }
+</style>
+
+<script id="v94AddonJs">
+(function () {
+  if (window.__v94AddonApplied) return;
+  window.__v94AddonApplied = true;
+
+  function getSt() {
+    return (typeof appState !== 'undefined' && appState) ? appState : window.appState;
+  }
+
+  function escHtml(s) {
+    if (typeof window.escapeHtmlSafe === 'function') return window.escapeHtmlSafe(s);
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function shortBeatLabel(beat) {
+    if (typeof window.getBeatShortDisplayLabel === 'function') return window.getBeatShortDisplayLabel(beat || '4拍');
+    return beat || '4拍';
+  }
+
+  /* ==========================================================================
+     0. バージョン表記を v9.4 へ統一 ＆ 初期ステート準備
+     ========================================================================== */
+  function upgradeVersionLabelsToV94() {
+    document.title = 'Stick Count Pro v9.4';
+    document.querySelectorAll('span, p, h1, h3').forEach(function (el) {
+      if (el.children.length === 0 && el.textContent && /v9\.[23]/.test(el.textContent)) {
+        el.textContent = el.textContent.replace(/v9\.[23]/g, 'v9.4');
+      }
+    });
+    if (typeof window.downloadSelfHtml === 'function') {
+      const prevDl = window.downloadSelfHtml;
+      window.downloadSelfHtml = function (customFilename) {
+        return prevDl.call(this, customFilename || 'StickCountPro_v9.4.html');
+      };
+    }
+
+    const st = getSt();
+    if (st) {
+      if (typeof st.v94AutoAdvanceSetlist !== 'boolean') st.v94AutoAdvanceSetlist = false;
+      if (typeof st.v94MetroAutoPlayNext !== 'boolean') st.v94MetroAutoPlayNext = false;
+      if (typeof st.v94PlaylistDrawerOpen !== 'boolean') st.v94PlaylistDrawerOpen = false;
+      if (!st.v94ClearedMap || typeof st.v94ClearedMap !== 'object') st.v94ClearedMap = {};
+      if (typeof st.v94AmplClickOverlay !== 'boolean') st.v94AmplClickOverlay = false;
+      if (typeof st.v94AmplDigest15s !== 'boolean') st.v94AmplDigest15s = false;
+    }
+  }
+
+  /* ==========================================================================
+     1. 共通ヘルパー：アクティブセットリスト取得・クリア管理・曲順移動（タブ維持）
+     ========================================================================== */
+  let v94AutoAdvanceTimerId = null;
+  let v94DeckPreviewAudio = null;
+  let v94DeckPreviewIdx = -1;
+  let v94DeckPreviewLoadingIdx = -1;
+  let v94LastTab1FourthPassed = false;
+
+  function cancelPendingAutoAdvanceV94() {
+    if (v94AutoAdvanceTimerId) {
+      clearTimeout(v94AutoAdvanceTimerId);
+      v94AutoAdvanceTimerId = null;
+    }
+  }
+
+  function stopDeckPreviewAudioV94() {
+    if (v94DeckPreviewAudio) {
+      try {
+        v94DeckPreviewAudio.pause();
+        v94DeckPreviewAudio.currentTime = 0;
+      } catch (_) {}
+    }
+    const wasPlaying = (v94DeckPreviewIdx !== -1 || v94DeckPreviewLoadingIdx !== -1);
+    v94DeckPreviewIdx = -1;
+    v94DeckPreviewLoadingIdx = -1;
+    if (wasPlaying) renderPracticePlaylistDeckV94();
+  }
+
+  function getActiveSetlistObjV94() {
+    const st = getSt();
+    if (!st || !st.setlists) return { id: 'default', name: 'Setlist', songs: [] };
+    const id = st.activeSetlistId;
+    const sl = st.setlists[id] || Object.values(st.setlists)[0];
+    return {
+      id: id,
+      name: (sl && sl.name) || 'セットリスト',
+      songs: Array.isArray(sl && sl.songs) ? sl.songs : []
+    };
+  }
+
+  function makeSongClearKeyV94(setlistId, idx, song) {
+    return String(setlistId || 'default') + '__' + idx + '__' + String((song && (song.code || song.id || song.title)) || idx);
+  }
+
+  function isSongClearedV94(setlistId, idx, song) {
+    const st = getSt();
+    if (!st || !st.v94ClearedMap) return false;
+    return !!st.v94ClearedMap[makeSongClearKeyV94(setlistId, idx, song)];
+  }
+
+  function setSongClearedV94(setlistId, idx, song, cleared) {
+    const st = getSt();
+    if (!st) return;
+    if (!st.v94ClearedMap || typeof st.v94ClearedMap !== 'object') st.v94ClearedMap = {};
+    const k = makeSongClearKeyV94(setlistId, idx, song);
+    if (cleared) st.v94ClearedMap[k] = 1;
+    else delete st.v94ClearedMap[k];
+  }
+
+  function unlockBpmIfNeededForPlaylistV94() {
+    const st = getSt();
+    if (st && st.targetBpmLocked) {
+      st.targetBpmLocked = false;
+      const lockBtn = document.getElementById('v91BpmLockBtn');
+      if (lockBtn) {
+        lockBtn.classList.remove('is-locked');
+        lockBtn.setAttribute('aria-pressed', 'false');
+        lockBtn.textContent = st.language === 'en' ? '🔓 Synced' : '🔓 連動中';
+      }
+    }
+  }
+
+  // 現在のタブ（メトロ・ピタリ・通常・コンボ・LIVE）を維持したまま指定曲へ移動＆BPM・拍子を完全同期
+  function activatePlaylistSongInCurrentModeV94(targetIdx, options) {
+    const opts = options || {};
+    cancelPendingAutoAdvanceV94();
+    if (!opts.keepPreview) stopDeckPreviewAudioV94();
+
+    const st = getSt();
+    if (!st) return;
+    const slInfo = getActiveSetlistObjV94();
+    const list = slInfo.songs;
+    if (!list.length) return;
+
+    let idx = Number(targetIdx);
+    if (isNaN(idx) || idx < 0) idx = 0;
+    if (idx >= list.length) idx = 0;
+
+    if (opts.unlockBpm !== false) {
+      unlockBpmIfNeededForPlaylistV94();
+    }
+
+    const wasMetroRunning = (typeof isMetronomeRunning !== 'undefined') && isMetronomeRunning;
+    if (wasMetroRunning && !opts.keepMetronomeRunning && typeof window.stopMetronome === 'function') {
+      window.stopMetronome();
+    }
+
+    st.currentLiveSongIdx = idx;
+    const song = list[idx];
+    if (song) {
+      if (typeof window.setTargetBPM === 'function') window.setTargetBPM(song.bpm || 120);
+      if (song.beat && typeof window.setBeatType === 'function') window.setBeatType(song.beat);
+    }
+
+    if (st.activeTab === 2 && opts.resetComboStreak) {
+      st.currentStreak = 0;
+    }
+
+    if ([1, 2, 7].includes(st.activeTab) && !opts.keepMetronomeRunning) {
+      if (typeof tapTimes !== 'undefined') tapTimes = [];
+      if (typeof window.resetDots === 'function') window.resetDots();
+      document.getElementById('padActiveView')?.classList.add('hidden');
+      document.getElementById('padResultView')?.classList.add('hidden');
+      document.getElementById('padInitialView')?.classList.remove('hidden');
+    }
+    if (st.activeTab === 9 && typeof pmCountInTimes !== 'undefined') {
+      pmCountInTimes = [];
+    }
+
+    if (typeof window.updateBannerSong === 'function') window.updateBannerSong();
+    if (typeof window.refreshTokkunUI === 'function') window.refreshTokkunUI();
+    if (typeof window.updateTokkunPadHint === 'function' && st.activeTab === 7) window.updateTokkunPadHint();
+    if (typeof window.updateFocusUI === 'function') window.updateFocusUI();
+    if (typeof window.syncProMetroDialUI === 'function') window.syncProMetroDialUI();
+    if (typeof window.syncProMetroActiveSongPreview === 'function') window.syncProMetroActiveSongPreview();
+    if (typeof window.syncProMetroCountInAndRepUI === 'function') window.syncProMetroCountInAndRepUI();
+    if (typeof window.updateProMetroBarProgressUI === 'function' && st.activeTab === 9 && !wasMetroRunning) {
+      window.updateProMetroBarProgressUI(0, 0, false);
+    }
+    if (typeof window.renderSetlist === 'function' && (st.activeTab === 4 || st.activeTab === 5)) {
+      window.renderSetlist();
+    }
+    if (typeof window.saveState === 'function') window.saveState();
+
+    renderPracticePlaylistDeckV94();
+
+    if (song && opts.announceToast) {
+      const num = String(idx + 1).padStart(2, '0');
+      if (typeof window.showFloatingToast === 'function') {
+        window.showFloatingToast('🎵 #' + num + '「' + song.title + '」(' + song.bpm + ' BPM / ' + shortBeatLabel(song.beat) + ') をセット！');
+      }
+      if (typeof window.setStatus === 'function' && [1, 2, 7].includes(st.activeTab)) {
+        window.setStatus('🎵 #' + num + ' ' + song.title + ' (' + song.bpm + ' BPM) — 4打カウントしてください', 'text-cyan-300');
+      }
+    }
+
+    // メトロノーム画面で「次曲も自動再生」が有効だった場合
+    if (opts.autoStartMetro && st.activeTab === 9 && typeof window.startStandaloneMetronome === 'function') {
+      setTimeout(function () {
+        if (getSt().activeTab === 9 && getSt().currentLiveSongIdx === idx) {
+          window.startStandaloneMetronome();
+        }
+      }, 950);
+    } else if (wasMetroRunning && opts.keepMetronomeRunning && typeof window.startStandaloneMetronome === 'function') {
+      window.startStandaloneMetronome();
+    }
+  }
+
+  // 従来の stepLiveSong が Tab 2 (コンボ) 等から Tab 1 へ強制移動してしまう挙動を修正
+  if (typeof window.stepLiveSong === 'function') {
+    window.stepLiveSong = function (delta) {
+      const st = getSt();
+      const slInfo = getActiveSetlistObjV94();
+      const list = slInfo.songs;
+      if (!list.length) return;
+      let nextIdx = (Number(st.currentLiveSongIdx) || 0) + delta;
+      if (nextIdx < 0) nextIdx = list.length - 1;
+      if (nextIdx >= list.length) nextIdx = 0;
+      activatePlaylistSongInCurrentModeV94(nextIdx, { announceToast: true, unlockBpm: !st.targetBpmLocked });
+    };
+  }
+
+  /* ==========================================================================
+     2. プレイリストデッキUIの構築・タブ間マウント・描画
+     ========================================================================== */
+  function ensurePracticePlaylistDeckDomV94() {
+    let deck = document.getElementById('v94PracticePlaylistDeck');
+    if (!deck) {
+      deck = document.createElement('div');
+      deck.id = 'v94PracticePlaylistDeck';
+    }
+
+    const st = getSt();
+    const tab = st ? st.activeTab : 7;
+
+    // 対象タブ: 9 (⏱️メトロ), 7 (🎯ピタリ), 1 (🥁通常), 2 (🔥コンボ)
+    if (![1, 2, 7, 9].includes(tab)) {
+      deck.classList.add('hidden');
+      const oldBanner = document.getElementById('activeSongBanner');
+      if (oldBanner) oldBanner.classList.remove('hidden');
+      return deck;
+    }
+
+    deck.classList.remove('hidden');
+
+    // Tab 1 の旧簡易バナーはプレイリストデッキに統合されるため二重表示を防ぐ
+    const oldBanner = document.getElementById('activeSongBanner');
+    if (oldBanner) {
+      oldBanner.classList.toggle('hidden', tab === 1);
+    }
+
+    let host = null;
+    if (tab === 9) {
+      host = document.getElementById('metroRightPane');
+      deck.style.marginBottom = '0px';
+    } else if (tab === 7) {
+      host = document.getElementById('tab7Content');
+      deck.style.marginBottom = '8px';
+    } else if (tab === 1) {
+      host = document.getElementById('tab1Content');
+      deck.style.marginBottom = '8px';
+    } else if (tab === 2) {
+      host = document.getElementById('tab2Content');
+      deck.style.marginBottom = '8px';
+    }
+
+    if (host && host.firstElementChild !== deck) {
+      host.insertBefore(deck, host.firstElementChild);
+    }
+
+    return deck;
+  }
+
+  function renderPracticePlaylistDeckV94() {
+    const deck = ensurePracticePlaylistDeckDomV94();
+    const st = getSt();
+    if (!deck || !st || deck.classList.contains('hidden')) return;
+
+    const isEn = (st.language === 'en');
+    const slInfo = getActiveSetlistObjV94();
+    const songs = slInfo.songs;
+    const total = songs.length;
+    const curIdx = total > 0 ? Math.max(0, Math.min(total - 1, Number(st.currentLiveSongIdx) || 0)) : 0;
+    const curSong = songs[curIdx] || null;
+    const nextIdx = total > 1 ? ((curIdx + 1) % total) : -1;
+    const nextSong = nextIdx >= 0 ? songs[nextIdx] : null;
+
+    const autoOn = !!st.v94AutoAdvanceSetlist;
+    const drawerOpen = !!st.v94PlaylistDrawerOpen;
+    deck.classList.toggle('is-auto-seq-on', autoOn);
+
+    let clearedCount = 0;
+    songs.forEach(function (s, i) {
+      if (isSongClearedV94(slInfo.id, i, s)) clearedCount++;
+    });
+
+    // セットリスト選択オプション
+    const slOptionsHtml = Object.entries(st.setlists || {}).map(function (pair) {
+      const id = pair[0];
+      const obj = pair[1];
+      const cnt = Array.isArray(obj && obj.songs) ? obj.songs.length : 0;
+      const selAttr = (id === st.activeSetlistId) ? ' selected' : '';
+      return '<option value="' + escHtml(id) + '"' + selAttr + '>📋 ' + escHtml((obj && obj.name) || 'Setlist') + ' (' + cnt + (isEn ? '' : '曲') + ')</option>';
+    }).join('');
+
+    // 次曲とのテンポ差表示
+    let nextPreviewHtml = '';
+    if (nextSong && curSong) {
+      const nextNum = String(nextIdx + 1).padStart(2, '0');
+      const deltaBpm = (Number(nextSong.bpm) || 120) - (Number(curSong.bpm) || 120);
+      const deltaStr = deltaBpm === 0
+        ? (isEn ? '=Same BPM' : '±0 同BPM')
+        : ((deltaBpm > 0 ? '+' : '') + deltaBpm + ' BPM');
+      const deltaCls = deltaBpm > 0 ? 'text-amber-300' : (deltaBpm < 0 ? 'text-sky-300' : 'text-emerald-300');
+      nextPreviewHtml =
+        '<div class="flex items-center justify-between gap-2 text-[10.5px] bg-slate-950/75 border border-slate-800/90 rounded-xl px-2.5 py-1.5">' +
+          '<div class="min-w-0 flex-1 truncate text-slate-300">' +
+            '<span class="font-extrabold text-cyan-400 mr-1">' + (nextIdx === 0 ? '🔁 TOP' : 'NEXT ➔') + '</span>' +
+            '<span class="font-mono font-bold text-slate-200 mr-1">#' + nextNum + '</span>' +
+            '<strong class="text-white">' + escHtml(nextSong.title) + '</strong>' +
+          '</div>' +
+          '<div class="shrink-0 font-mono font-bold text-[10px]">' +
+            '<span class="text-white">' + (nextSong.bpm || 120) + '</span> ' +
+            '<span class="' + deltaCls + '">(' + deltaStr + ')</span>' +
+          '</div>' +
+        '</div>';
+    }
+
+    // メトロノームタブ専用の「次曲も自動再生 / 待機」サブトグル（4打カウント起動OFF時のみ表示）
+    let metroSubRuleHtml = '';
+    if (st.activeTab === 9 && autoOn) {
+      const stopBars = Number(st.metroAutoStopBars) || 4;
+      if (st.metroCountInMode) {
+        metroSubRuleHtml =
+          '<div class="text-[10px] font-bold text-emerald-300 bg-emerald-950/40 border border-emerald-500/35 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2">' +
+            '<span>🥢 ハンズフリー曲順通し：<strong>' + stopBars + '小節</strong>完走で次曲BPMへ進み4打待機！</span>' +
+            '<button type="button" onclick="v94StartFromTrackOne()" class="px-2 py-0.5 rounded-lg bg-emerald-500 text-slate-950 font-black shrink-0">#01から</button>' +
+          '</div>';
+      } else {
+        metroSubRuleHtml =
+          '<div class="text-[10px] font-bold text-slate-200 bg-slate-950/80 border border-emerald-500/35 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2">' +
+            '<span class="truncate">⏱ <strong>' + stopBars + '小節</strong>完走で次曲へ：</span>' +
+            '<button type="button" onclick="v94ToggleMetroAutoPlayNext()" class="px-2 py-0.5 rounded-lg font-extrabold shrink-0 border transition ' +
+              (st.v94MetroAutoPlayNext ? 'bg-emerald-500 text-slate-950 border-emerald-300' : 'bg-slate-800 text-cyan-300 border-cyan-500/40') + '">' +
+              (st.v94MetroAutoPlayNext ? '▶️ 次曲も自動で鳴らす' : '⏸ 次曲BPMセットして待機') +
+            '</button>' +
+          '</div>';
+      }
+    } else if ([1, 2, 7].includes(st.activeTab) && autoOn) {
+      const ruleTxt = st.activeTab === 2
+        ? ('🔥 ' + (st.focusTarget || 5) + '連続PASS達成で自動的に次の曲＆BPMへ進みます')
+        : (st.activeTab === 1 && st.autoMetroMode !== 'off'
+            ? ('🥁 4打カウント ➔ ' + (Number(st.metroAutoStopBars) || 4) + '小節クリック完走で自動的に次の曲へ進みます')
+            : '🎯 4打カウント「⭕適正（合格）」で自動的に次の曲＆BPMへ進みます');
+      metroSubRuleHtml =
+        '<div class="text-[10px] font-bold text-emerald-300 bg-emerald-950/40 border border-emerald-500/35 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2">' +
+          '<span class="truncate">' + ruleTxt + '</span>' +
+          '<button type="button" onclick="v94StartFromTrackOne()" class="px-2 py-0.5 rounded-lg bg-emerald-500 text-slate-950 font-black shrink-0">#01から開始</button>' +
+        '</div>';
+    }
+
+    const isPreviewPlaying = (v94DeckPreviewIdx === curIdx);
+    const isPreviewLoading = (v94DeckPreviewLoadingIdx === curIdx);
+
+    // 展開式プレイリスト一覧（曲順 #01..#N）
+    let drawerHtml = '';
+    if (drawerOpen) {
+      const rowsHtml = total === 0
+        ? '<div class="text-center text-slate-400 py-3 text-[11px]">セットリストに曲がありません</div>'
+        : songs.map(function (s, idx) {
+            const num = String(idx + 1).padStart(2, '0');
+            const isCur = (idx === curIdx);
+            const cleared = isSongClearedV94(slInfo.id, idx, s);
+            const rowPreviewOn = (v94DeckPreviewIdx === idx);
+            let diffTag = '';
+            if (idx > 0) {
+              const d = (Number(s.bpm) || 120) - (Number(songs[idx - 1].bpm) || 120);
+              if (d !== 0) {
+                diffTag = '<span class="text-[9px] font-mono ' + (d > 0 ? 'text-amber-300' : 'text-sky-300') + ' ml-1">(' + (d > 0 ? '+' : '') + d + ')</span>';
+              }
+            }
+            return '<div onclick="v94JumpToPlaylistSong(' + idx + ')" class="v94-pl-row ' + (isCur ? 'is-active-song ' : '') + (cleared ? 'is-cleared-song ' : '') + 'flex items-center justify-between gap-2">' +
+              '<div class="flex items-center gap-1.5 min-w-0 flex-1">' +
+                '<button type="button" onclick="event.stopPropagation(); v94ToggleSongCleared(' + idx + ')" class="w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-black shrink-0 border ' +
+                  (cleared ? 'bg-emerald-500 text-slate-950 border-emerald-300' : 'bg-slate-900 text-slate-500 border-slate-700') + '" title="練習クリア済チェック">' +
+                  (cleared ? '✓' : (idx + 1)) +
+                '</button>' +
+                '<div class="min-w-0 flex-1">' +
+                  '<div class="flex items-center gap-1">' +
+                    '<span class="text-[10px] font-mono font-black ' + (isCur ? 'text-cyan-300' : 'text-slate-400') + '">#' + num + '</span>' +
+                    '<span class="text-xs font-extrabold text-white truncate">' + escHtml(s.title) + '</span>' +
+                  '</div>' +
+                  ((s.memo || (s.artist && s.artist !== 'Tempo Anchor' && s.artist !== 'Original / Band'))
+                    ? '<div class="text-[9.5px] text-slate-400 truncate">' +
+                        (s.artist && s.artist !== 'Tempo Anchor' && s.artist !== 'Original / Band' ? '💿' + escHtml(s.artist) + ' ' : '') +
+                        (s.memo ? '📝' + escHtml(s.memo) : '') +
+                      '</div>'
+                    : '') +
+                '</div>' +
+              '</div>' +
+              '<div class="flex items-center gap-1.5 shrink-0">' +
+                '<div class="text-right leading-none">' +
+                  '<span class="font-mono font-black text-xs text-cyan-300">' + (s.bpm || 120) + '</span>' +
+                  '<span class="text-[8.5px] text-slate-400 ml-0.5">BPM</span>' +
+                  diffTag +
+                  '<div class="text-[8.5px] text-slate-400 mt-0.5">' + escHtml(shortBeatLabel(s.beat)) + '</div>' +
+                '</div>' +
+                '<button type="button" onclick="event.stopPropagation(); v94ToggleDeckPreviewAt(' + idx + ')" class="w-7 h-7 rounded-lg flex items-center justify-center text-[11px] border transition ' +
+                  (rowPreviewOn ? 'bg-rose-500 text-white border-rose-300 v94-audio-playing' : 'bg-slate-800 hover:bg-slate-700 text-rose-200 border-slate-700') + '" title="原曲プレビュー試聴">' +
+                  (rowPreviewOn ? '⏹' : '🎧') +
+                '</button>' +
+              '</div>' +
+            '</div>';
+          }).join('');
+
+      drawerHtml =
+        '<div class="pt-2 mt-1 border-t border-slate-800 space-y-1.5">' +
+          '<div class="flex items-center justify-between text-[10px] px-0.5">' +
+            '<span class="font-extrabold text-cyan-300">📋 曲順プレイリスト（タップで曲＆BPM即セット）</span>' +
+            '<div class="flex items-center gap-1.5">' +
+              '<span class="font-mono text-emerald-300 font-bold">✓ ' + clearedCount + '/' + total + '</span>' +
+              (clearedCount > 0 ? '<button type="button" onclick="v94ResetClearedProgress()" class="text-slate-400 hover:text-white underline">進捗リセット</button>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="space-y-1 max-h-52 overflow-y-auto pr-0.5">' + rowsHtml + '</div>' +
+          '<div class="grid grid-cols-2 gap-1.5 pt-1">' +
+            '<button type="button" onclick="v94StartFromTrackOne()" class="py-1.5 px-2 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-400/50 font-extrabold text-[10.5px]">▶️ #01から曲順通し開始</button>' +
+            '<button type="button" onclick="openAppleSetlistPlaylistModal()" class="py-1.5 px-2 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 text-rose-200 border border-rose-400/50 font-extrabold text-[10.5px]">🍎 Appleプレイリスト・通し試聴</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    const curNum = String(curIdx + 1).padStart(2, '0');
+    const curCleared = curSong ? isSongClearedV94(slInfo.id, curIdx, curSong) : false;
+
+    deck.innerHTML =
+      '<div class="space-y-2">' +
+        '<!-- Top Row: Setlist Selector + Auto-Advance Sequential Practice Switch -->' +
+        '<div class="flex items-center justify-between gap-1.5">' +
+          '<select id="v94DeckSetlistSelect" onchange="v94OnDeckSetlistChange(this.value)" class="flex-1 min-w-0 bg-slate-950 text-white font-extrabold text-[11px] px-2.5 py-1.5 rounded-xl border border-cyan-500/40 focus:outline-none focus:border-cyan-400 truncate">' +
+            slOptionsHtml +
+          '</select>' +
+          '<button type="button" onclick="v94ToggleAutoAdvanceSetlist()" class="px-2.5 py-1.5 rounded-xl text-[10.5px] font-black whitespace-nowrap shrink-0 border transition active:scale-95 ' +
+            (autoOn
+              ? 'bg-emerald-500 text-slate-950 border-emerald-200 shadow-md shadow-emerald-500/20'
+              : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-600') + '" title="クリアまたは指定小節完走で自動的にセットリストの次の曲＆BPMへ進みます">' +
+            (autoOn ? '🔁 曲順通し: ON' : '🔁 曲順通し: OFF') +
+          '</button>' +
+        '</div>' +
+
+        '<!-- Active Song + Synced BPM Card -->' +
+        (curSong
+          ? '<div class="bg-slate-950/85 border border-cyan-500/30 rounded-xl px-2.5 py-2 flex items-center justify-between gap-2">' +
+              '<div class="min-w-0 flex-1">' +
+                '<div class="flex items-center gap-1.5">' +
+                  '<span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-mono font-black text-[10.5px] shrink-0">#' + curNum + '/' + String(total).padStart(2, '0') + '</span>' +
+                  (curCleared ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-300 border border-emerald-400/50 text-[9.5px] font-black shrink-0">✓済</span>' : '') +
+                  '<span class="text-xs sm:text-sm font-black text-white truncate">' + escHtml(curSong.title) + '</span>' +
+                '</div>' +
+                '<div class="text-[10px] text-slate-400 truncate mt-0.5">' +
+                  (curSong.memo ? '📝 ' + escHtml(curSong.memo) : (curSong.artist && curSong.artist !== 'Tempo Anchor' ? '💿 ' + escHtml(curSong.artist) : '📋 セットリストBPM連動中')) +
+                '</div>' +
+              '</div>' +
+              '<button type="button" onclick="v94SyncCurrentSongBpmNow()" class="px-2.5 py-1 rounded-xl bg-cyan-950/90 hover:bg-cyan-900 border border-cyan-400/50 text-right shrink-0 active:scale-95 transition" title="タップでこの曲の登録BPM・拍子を再セット">' +
+                '<div class="font-mono font-black text-base text-cyan-300 leading-none">' + (curSong.bpm || 120) + '<span class="text-[9px] text-slate-300 ml-0.5">BPM</span></div>' +
+                '<div class="text-[9px] font-bold text-slate-300 mt-0.5">' + escHtml(shortBeatLabel(curSong.beat)) + ' • 同期</div>' +
+              '</button>' +
+            '</div>'
+          : '<div class="text-center text-slate-400 text-xs py-2">セットリストに曲が登録されていません</div>') +
+
+        nextPreviewHtml +
+        metroSubRuleHtml +
+
+        '<!-- Transport & Playlist Drawer Controls -->' +
+        '<div class="grid grid-cols-12 gap-1.5 text-[11px] font-extrabold">' +
+          '<button type="button" onclick="v94StepPlaylistSong(-1)" class="col-span-3 py-2 rounded-xl soft-orange-nav-sm flex items-center justify-center gap-1 active:scale-95 transition">' +
+            '<span>◀</span><span>' + (isEn ? 'Prev' : '前曲') + '</span>' +
+          '</button>' +
+          '<button type="button" onclick="v94ToggleDeckPreviewAt(' + curIdx + ')" class="col-span-3 py-2 rounded-xl border flex items-center justify-center gap-1 active:scale-95 transition ' +
+            (isPreviewPlaying
+              ? 'bg-rose-600 text-white border-rose-300 v94-audio-playing font-black'
+              : 'bg-slate-800 hover:bg-slate-700 text-rose-200 border-rose-500/40') + '" title="今の曲をApple Musicプレビューでちょい聴きしてイメージ確認">' +
+            '<span>' + (isPreviewLoading ? '⏳' : (isPreviewPlaying ? '⏹' : '🎧')) + '</span><span>' + (isPreviewPlaying ? '停止' : '原曲聴く') + '</span>' +
+          '</button>' +
+          '<button type="button" onclick="v94TogglePlaylistDrawer()" class="col-span-3 py-2 rounded-xl border flex items-center justify-center gap-0.5 active:scale-95 transition ' +
+            (drawerOpen
+              ? 'bg-cyan-600 text-white border-cyan-300'
+              : 'bg-slate-800 hover:bg-slate-700 text-cyan-200 border-cyan-500/40') + '">' +
+            '<span>📋</span><span>全' + total + '曲' + (drawerOpen ? '▲' : '▼') + '</span>' +
+          '</button>' +
+          '<button type="button" onclick="v94StepPlaylistSong(1)" class="col-span-3 py-2 rounded-xl soft-orange-nav-sm flex items-center justify-center gap-1 active:scale-95 transition">' +
+            '<span>' + (isEn ? 'Next' : '次曲') + '</span><span>▶</span>' +
+          '</button>' +
+        '</div>' +
+
+        drawerHtml +
+      '</div>';
+  }
+
+  /* ==========================================================================
+     3. プレイリストデッキの各種ユーザーアクション
+     ========================================================================== */
+  window.v94OnDeckSetlistChange = function (setlistId) {
+    const st = getSt();
+    if (!st || !st.setlists || !st.setlists[setlistId]) return;
+    stopDeckPreviewAudioV94();
+    if (typeof window.changeSetlist === 'function') {
+      window.changeSetlist(setlistId);
+    } else {
+      st.activeSetlistId = setlistId;
+      st.currentLiveSongIdx = 0;
+    }
+    activatePlaylistSongInCurrentModeV94(0, { announceToast: true, unlockBpm: true, resetComboStreak: true });
+  };
+
+  window.v94StepPlaylistSong = function (delta) {
+    const st = getSt();
+    const slInfo = getActiveSetlistObjV94();
+    if (!slInfo.songs.length) return;
+    let next = (Number(st.currentLiveSongIdx) || 0) + delta;
+    if (next < 0) next = slInfo.songs.length - 1;
+    if (next >= slInfo.songs.length) next = 0;
+    const keepMetro = (st.activeTab === 9 && typeof isMetronomeRunning !== 'undefined' && isMetronomeRunning);
+    activatePlaylistSongInCurrentModeV94(next, {
+      announceToast: true,
+      unlockBpm: true,
+      resetComboStreak: true,
+      keepMetronomeRunning: keepMetro
+    });
+  };
+
+  window.v94JumpToPlaylistSong = function (idx) {
+    const st = getSt();
+    const keepMetro = (st && st.activeTab === 9 && typeof isMetronomeRunning !== 'undefined' && isMetronomeRunning);
+    activatePlaylistSongInCurrentModeV94(idx, {
+      announceToast: true,
+      unlockBpm: true,
+      resetComboStreak: true,
+      keepMetronomeRunning: keepMetro
+    });
+  };
+
+  window.v94SyncCurrentSongBpmNow = function () {
+    const st = getSt();
+    if (!st) return;
+    activatePlaylistSongInCurrentModeV94(st.currentLiveSongIdx || 0, {
+      announceToast: true,
+      unlockBpm: true
+    });
+  };
+
+  window.v94TogglePlaylistDrawer = function () {
+    const st = getSt();
+    if (!st) return;
+    st.v94PlaylistDrawerOpen = !st.v94PlaylistDrawerOpen;
+    if (typeof window.saveState === 'function') window.saveState();
+    renderPracticePlaylistDeckV94();
+  };
+
+  window.v94ToggleSongCleared = function (idx) {
+    const slInfo = getActiveSetlistObjV94();
+    const s = slInfo.songs[idx];
+    if (!s) return;
+    const cur = isSongClearedV94(slInfo.id, idx, s);
+    setSongClearedV94(slInfo.id, idx, s, !cur);
+    if (typeof window.saveState === 'function') window.saveState();
+    renderPracticePlaylistDeckV94();
+  };
+
+  window.v94ResetClearedProgress = function () {
+    const st = getSt();
+    const slInfo = getActiveSetlistObjV94();
+    if (!st || !st.v94ClearedMap) return;
+    slInfo.songs.forEach(function (s, idx) {
+      delete st.v94ClearedMap[makeSongClearKeyV94(slInfo.id, idx, s)];
+    });
+    if (typeof window.saveState === 'function') window.saveState();
+    renderPracticePlaylistDeckV94();
+    if (typeof window.showFloatingToast === 'function') {
+      window.showFloatingToast('🔄 このセットリストの練習クリア印をリセットしました');
+    }
+  };
+
+  window.v94ToggleAutoAdvanceSetlist = function () {
+    const st = getSt();
+    if (!st) return;
+    cancelPendingAutoAdvanceV94();
+    st.v94AutoAdvanceSetlist = !st.v94AutoAdvanceSetlist;
+
+    if (st.v94AutoAdvanceSetlist) {
+      unlockBpmIfNeededForPlaylistV94();
+      // メトロ画面や5打目移行ONでオートストップが ∞連続(0) の場合は、曲順送りが作動するよう自動で4小節を初期セット
+      if ((st.activeTab === 9 || (st.activeTab === 1 && st.autoMetroMode !== 'off')) && (!st.metroAutoStopBars || Number(st.metroAutoStopBars) <= 0)) {
+        if (typeof window.setMetroAutoStopBars === 'function') {
+          window.setMetroAutoStopBars(4);
+        } else {
+          st.metroAutoStopBars = 4;
+        }
+      }
+      activatePlaylistSongInCurrentModeV94(st.currentLiveSongIdx || 0, { announceToast: false, unlockBpm: true });
+      if (typeof window.showFloatingToast === 'function') {
+        window.showFloatingToast('🔁「曲順通し練習」ON！クリア（または指定小節完走）で自動的に次の曲＆BPMへ進みます');
+      }
+    } else {
+      if (typeof window.showFloatingToast === 'function') {
+        window.showFloatingToast('⏸「曲順通し練習」をOFF（1曲集中モード）にしました');
+      }
+    }
+
+    if (typeof window.saveState === 'function') window.saveState();
+    renderPracticePlaylistDeckV94();
+  };
+
+  window.v94ToggleMetroAutoPlayNext = function () {
+    const st = getSt();
+    if (!st) return;
+    st.v94MetroAutoPlayNext = !st.v94MetroAutoPlayNext;
+    if (typeof window.saveState === 'function') window.saveState();
+    renderPracticePlaylistDeckV94();
+  };
+
+  window.v94StartFromTrackOne = function () {
+    const st = getSt();
+    if (!st) return;
+    st.v94AutoAdvanceSetlist = true;
+    if ((st.activeTab === 9 || (st.activeTab === 1 && st.autoMetroMode !== 'off')) && (!st.metroAutoStopBars || Number(st.metroAutoStopBars) <= 0)) {
+      if (typeof window.setMetroAutoStopBars === 'function') window.setMetroAutoStopBars(4);
+    }
+    activatePlaylistSongInCurrentModeV94(0, { announceToast: false, unlockBpm: true, resetComboStreak: true });
+    if (typeof window.showFloatingToast === 'function') {
+      window.showFloatingToast('🚀 #01（1曲目）からセットリスト順の通し練習をスタートしました！');
+    }
+  };
+
+  // デッキ上でのワンタップ原曲プレビュー試聴（キャッシュ＋v9.3優先アーティスト検索対応）
+  window.v94ToggleDeckPreviewAt = async function (idx) {
+    if (typeof window.initAudioOnInteraction === 'function') window.initAudioOnInteraction();
+    if (v94DeckPreviewIdx === idx) {
+      stopDeckPreviewAudioV94();
+      return;
+    }
+    stopDeckPreviewAudioV94();
+    if (typeof isMetronomeRunning !== 'undefined' && isMetronomeRunning && typeof window.stopMetronome === 'function') {
+      window.stopMetronome();
+    }
+
+    const slInfo = getActiveSetlistObjV94();
+    const song = slInfo.songs[idx];
+    if (!song) return;
+
+    v94DeckPreviewLoadingIdx = idx;
+    renderPracticePlaylistDeckV94();
+
+    let previewUrl = '';
+    try {
+      const st = getSt();
+      const cKey = (typeof window.makeAmplCacheKey === 'function') ? window.makeAmplCacheKey(song.title, song.artist) : '';
+      if (cKey && st && st.appleTrackCache && Array.isArray(st.appleTrackCache[cKey]) && st.appleTrackCache[cKey][0]?.previewUrl) {
+        previewUrl = st.appleTrackCache[cKey][0].previewUrl;
+      } else if (typeof window.queryItunesCandidatesForSong === 'function') {
+        const cands = await window.queryItunesCandidatesForSong(song);
+        if (cands && cands.length > 0) {
+          if (cKey && st) {
+            if (!st.appleTrackCache) st.appleTrackCache = {};
+            st.appleTrackCache[cKey] = cands;
+            if (typeof window.saveState === 'function') window.saveState();
+          }
+          previewUrl = cands[0].previewUrl || '';
+        }
+      }
+    } catch (_) {}
+
+    if (v94DeckPreviewLoadingIdx !== idx) return;
+    v94DeckPreviewLoadingIdx = -1;
+
+    if (!previewUrl) {
+      renderPracticePlaylistDeckV94();
+      if (typeof window.showFloatingToast === 'function') {
+        window.showFloatingToast('⚠️「' + song.title + '」の試聴音源が見つかりませんでした');
+      }
+      return;
+    }
+
+    if (!v94DeckPreviewAudio) {
+      v94DeckPreviewAudio = new Audio();
+      v94DeckPreviewAudio.setAttribute('playsinline', '');
+      v94DeckPreviewAudio.addEventListener('ended', function () {
+        v94DeckPreviewIdx = -1;
+        renderPracticePlaylistDeckV94();
+      });
+      v94DeckPreviewAudio.addEventListener('error', function () {
+        v94DeckPreviewIdx = -1;
+        renderPracticePlaylistDeckV94();
+      });
+    }
+
+    // 他の曲を聴いた時はその曲にもフォーカス・BPM同期してすぐ練習に入れるようにする
+    if (getSt() && getSt().currentLiveSongIdx !== idx) {
+      activatePlaylistSongInCurrentModeV94(idx, { announceToast: false, unlockBpm: true, keepPreview: true });
+    }
+
+    v94DeckPreviewIdx = idx;
+    v94DeckPreviewAudio.src = previewUrl;
+    v94DeckPreviewAudio.play().catch(function () {
+      v94DeckPreviewIdx = -1;
+      renderPracticePlaylistDeckV94();
+    });
+    renderPracticePlaylistDeckV94();
+  };
+
+  /* ==========================================================================
+     4. 自動次曲進行エンジン（ピタリ合格 / コンボ達成 / メトロ指定小節完走）
+     ========================================================================== */
+  function advanceToNextSongAfterClearV94(delayMs, autoPlayMetroAfter) {
+    cancelPendingAutoAdvanceV94();
+    const st = getSt();
+    const slInfo = getActiveSetlistObjV94();
+    const songs = slInfo.songs;
+    if (!st || !songs.length) return;
+
+    const curIdx = Math.max(0, Math.min(songs.length - 1, Number(st.currentLiveSongIdx) || 0));
+    const curSong = songs[curIdx];
+    setSongClearedV94(slInfo.id, curIdx, curSong, true);
+    renderPracticePlaylistDeckV94();
+
+    const isLastSong = (curIdx >= songs.length - 1);
+    if (isLastSong) {
+      if (typeof window.saveState === 'function') window.saveState();
+      if (typeof window.showFloatingToast === 'function') {
+        window.showFloatingToast('🏆 セットリスト全' + songs.length + '曲の曲順通し練習を完走しました！素晴らしい！');
+      }
+      if (typeof window.setStatus === 'function') {
+        window.setStatus('🏆 全' + songs.length + '曲の曲順通しクリア完走！(#01へ戻って2周目も可能)', 'text-amber-300');
+      }
+      v94AutoAdvanceTimerId = setTimeout(function () {
+        v94AutoAdvanceTimerId = null;
+        activatePlaylistSongInCurrentModeV94(0, {
+          announceToast: false,
+          unlockBpm: true,
+          resetComboStreak: true,
+          autoStartMetro: false
+        });
+      }, Math.max(900, delayMs + 400));
+      return;
+    }
+
+    const nextIdx = curIdx + 1;
+    const nextSong = songs[nextIdx];
+    const nextNum = String(nextIdx + 1).padStart(2, '0');
+
+    if (nextSong && typeof window.showFloatingToast === 'function') {
+      window.showFloatingToast('⭕ クリア！ ➔ 次曲 #' + nextNum + '「' + nextSong.title + '」(' + nextSong.bpm + ' BPM) へ進みます');
+    }
+
+    v94AutoAdvanceTimerId = setTimeout(function () {
+      v94AutoAdvanceTimerId = null;
+      activatePlaylistSongInCurrentModeV94(nextIdx, {
+        announceToast: false,
+        unlockBpm: true,
+        resetComboStreak: true,
+        autoStartMetro: !!autoPlayMetroAfter
+      });
+      if (nextSong && typeof window.setStatus === 'function' && [1, 2, 7].includes(getSt().activeTab)) {
+        window.setStatus('🎵 次曲 #' + nextNum + '「' + nextSong.title + '」(' + nextSong.bpm + ' BPM) — 4打カウント！', 'text-emerald-300');
+      }
+    }, Math.max(300, delayMs));
+  }
+
+  // A. カウント開始・メトロ再生開始時に試聴音源を自動ストップし、保留中の次曲タイマーがあれば即座に確定
+  if (typeof window.handleTap === 'function') {
+    const prevHandleTap = window.handleTap;
+    window.handleTap = function () {
+      if (v94DeckPreviewIdx !== -1) stopDeckPreviewAudioV94();
+      return prevHandleTap.apply(this, arguments);
+    };
+  }
+  if (typeof window.handleProMetroCountInHit === 'function') {
+    const prevPmHit = window.handleProMetroCountInHit;
+    window.handleProMetroCountInHit = function () {
+      if (v94DeckPreviewIdx !== -1) stopDeckPreviewAudioV94();
+      return prevPmHit.apply(this, arguments);
+    };
+  }
+  if (typeof window.startStandaloneMetronome === 'function') {
+    const prevStartMetro = window.startStandaloneMetronome;
+    window.startStandaloneMetronome = function () {
+      if (v94DeckPreviewIdx !== -1) stopDeckPreviewAudioV94();
+      return prevStartMetro.apply(this, arguments);
+    };
+  }
+
+  // B. Tab 7（🎯 ピタリ）で4打適正合格時に曲順通しONなら自動で次曲へ！
+  if (typeof window.handleTokkunFourthTap === 'function') {
+    const prevTokkun4 = window.handleTokkunFourthTap;
+    window.handleTokkunFourthTap = function (measuredBPM, diff, isPassed, signStr) {
+      const res = prevTokkun4.apply(this, arguments);
+      const st = getSt();
+      if (st && st.activeTab === 7 && isPassed) {
+        const slInfo = getActiveSetlistObjV94();
+        const curIdx = Math.max(0, Math.min(slInfo.songs.length - 1, Number(st.currentLiveSongIdx) || 0));
+        if (slInfo.songs[curIdx]) {
+          setSongClearedV94(slInfo.id, curIdx, slInfo.songs[curIdx], true);
+          renderPracticePlaylistDeckV94();
+        }
+        if (st.v94AutoAdvanceSetlist && slInfo.songs.length > 1) {
+          advanceToNextSongAfterClearV94(1350, false);
+        }
+      }
+      return res;
+    };
+  }
+
+  // C. Tab 1（🥁 通常）および Tab 2（🔥 コンボ）での4打完了フック
+  if (typeof window.processFourthTap === 'function') {
+    const prevProc4 = window.processFourthTap;
+    window.processFourthTap = function (nowPerf, fromMic) {
+      const st = getSt();
+      const prevTab = st ? st.activeTab : 0;
+      const res = prevProc4.apply(this, arguments);
+      if (!st) return res;
+
+      // 直前の判定が合格だったかを padResultBadge / currentStreak から正確に取得
+      const badgeTxt = (document.getElementById('padResultBadge')?.textContent || '');
+      const justPassed = /PASS|合格|適正/.test(badgeTxt);
+
+      if (prevTab === 1) {
+        v94LastTab1FourthPassed = justPassed;
+        const willRunMetro = (st.autoMetroMode === 'always' || (st.autoMetroMode === 'passOnly' && justPassed));
+        if (justPassed && !willRunMetro && st.v94AutoAdvanceSetlist) {
+          advanceToNextSongAfterClearV94(1350, false);
+        }
+      } else if (prevTab === 2) {
+        if (justPassed && st.currentStreak >= (st.focusTarget || 5) && st.v94AutoAdvanceSetlist) {
+          advanceToNextSongAfterClearV94(1450, false);
+        }
+      }
+      return res;
+    };
+  }
+
+  // D. Tab 9（⏱️ メトロ）および Tab 1（5打目クリック完走）のオートストップ完走フック
+  if (typeof window.triggerNaturalAutoStopAfterBeat === 'function') {
+    const prevAutoStop = window.triggerNaturalAutoStopAfterBeat;
+    window.triggerNaturalAutoStopAfterBeat = function (delayMs, sessionTok, autoStopBars) {
+      const res = prevAutoStop.apply(this, arguments);
+      const waitMs = Math.max(40, Number(delayMs) || 60) + 90;
+      setTimeout(function () {
+        const st = getSt();
+        if (!st || !st.v94AutoAdvanceSetlist) return;
+        if (typeof metroSessionToken !== 'undefined' && sessionTok !== metroSessionToken && isMetronomeRunning) return;
+
+        if (st.activeTab === 9) {
+          const autoPlayNext = !st.metroCountInMode && !!st.v94MetroAutoPlayNext;
+          advanceToNextSongAfterClearV94(350, autoPlayNext);
+        } else if (st.activeTab === 1) {
+          if (v94LastTab1FourthPassed || st.autoMetroMode === 'always') {
+            advanceToNextSongAfterClearV94(450, false);
+          }
+        }
+      }, waitMs);
+      return res;
+    };
+  }
+
+  /* ==========================================================================
+     5. 「🍎 セトリ順プレイリスト」モーダル（#appleSetlistPlaylistModal）の練習連動強化
+        - 再生曲とアプリ目標BPMのリアルタイム連動
+        - 登録BPMガイドクリック重ね聴き ＆ 15秒ダイジェスト順送り
+        - 各曲から1タップで「🎯カウント練習」「⏱️メトロ練習」「⚡波形BPM同期」
+        - 未計測曲の一括波形BPM自動同期 ＆ 全画面からのアクセス導線統合
+     ========================================================================== */
+  let v94AmplClickTimerId = null;
+
+  function stopAmplOverlayClickV94() {
+    if (v94AmplClickTimerId) {
+      clearInterval(v94AmplClickTimerId);
+      v94AmplClickTimerId = null;
+    }
+  }
+
+  function startAmplOverlayClickForBpmV94(bpmVal) {
+    stopAmplOverlayClickV94();
+    const st = getSt();
+    if (!st || !st.v94AmplClickOverlay) return;
+    if (typeof amplIsContinuousPlaying === 'undefined' || !amplIsContinuousPlaying) return;
+
+    const safeBpm = Math.max(40, Math.min(240, Number(bpmVal) || 120));
+    const intervalMs = Math.round(60000 / safeBpm);
+    let beatCnt = 0;
+
+    v94AmplClickTimerId = setInterval(function () {
+      const curSt = getSt();
+      const audio = document.getElementById('amplAudioEl');
+      if (!curSt || !curSt.v94AmplClickOverlay || !audio || audio.paused) return;
+      beatCnt++;
+      const isAcc = ((beatCnt - 1) % 4) === 0;
+      if (typeof window.playClickSound === 'function') {
+        window.playClickSound(isAcc, false);
+      }
+    }, intervalMs);
+  }
+
+  function injectAmplRehearsalToolbarV94() {
+    const modal = document.getElementById('appleSetlistPlaylistModal');
+    if (!modal) return;
+    const progressFill = document.getElementById('amplPlayProgressFill');
+    const playerCard = progressFill ? progressFill.closest('.navy-card-alt') : null;
+    if (playerCard && !document.getElementById('v94AmplRehearsalBar')) {
+      const bar = document.createElement('div');
+      bar.id = 'v94AmplRehearsalBar';
+      bar.className = 'pt-2 border-t border-rose-500/25 space-y-1.5';
+      bar.innerHTML =
+        '<div class="grid grid-cols-3 gap-1.5 text-[10px] font-extrabold">' +
+          '<button type="button" id="v94AmplClickOverlayBtn" onclick="v94ToggleAmplClickOverlay()" class="py-1.5 px-1.5 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 truncate transition">🥁 BPMクリック重ね: OFF</button>' +
+          '<button type="button" id="v94AmplDigestBtn" onclick="v94ToggleAmplDigest15s()" class="py-1.5 px-1.5 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 truncate transition">⏱ 15秒順送り: OFF</button>' +
+          '<button type="button" id="v94AmplBatchBpmBtn" onclick="v94BatchSyncWaveBpmForSetlist()" class="py-1.5 px-1.5 rounded-xl bg-cyan-950/80 hover:bg-cyan-900 text-cyan-200 border border-cyan-500/45 truncate transition" title="原曲プレビュー波形からセットリスト曲のBPMを一括解析・同期">⚡ 原曲BPM一括同期</button>' +
+        '</div>' +
+        '<div class="grid grid-cols-2 gap-1.5 text-[10.5px] font-black">' +
+          '<button type="button" onclick="v94LaunchPracticeFromAmpl(\'game\')" class="py-2 px-2 rounded-xl bg-emerald-600/30 hover:bg-emerald-600/45 text-emerald-200 border border-emerald-400/55 flex items-center justify-center gap-1 active:scale-95 transition">🎯 このセトリ順でカウント通し練習</button>' +
+          '<button type="button" onclick="v94LaunchPracticeFromAmpl(\'metro\')" class="py-2 px-2 rounded-xl bg-cyan-600/30 hover:bg-cyan-600/45 text-cyan-200 border border-cyan-400/55 flex items-center justify-center gap-1 active:scale-95 transition">⏱️ このセトリ順でメトロ通し練習</button>' +
+        '</div>';
+      playerCard.appendChild(bar);
+    }
+    syncAmplRehearsalToolbarUIV94();
+  }
+
+  function syncAmplRehearsalToolbarUIV94() {
+    const st = getSt();
+    if (!st) return;
+    const cBtn = document.getElementById('v94AmplClickOverlayBtn');
+    const dBtn = document.getElementById('v94AmplDigestBtn');
+    if (cBtn) {
+      cBtn.textContent = st.v94AmplClickOverlay ? '🥁 BPMクリック重ね: ON' : '🥁 BPMクリック重ね: OFF';
+      cBtn.className = st.v94AmplClickOverlay
+        ? 'py-1.5 px-1.5 rounded-xl bg-amber-500 text-slate-950 border border-amber-200 font-black truncate transition shadow'
+        : 'py-1.5 px-1.5 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 font-extrabold truncate transition';
+    }
+    if (dBtn) {
+      dBtn.textContent = st.v94AmplDigest15s ? '⏱ 15秒順送り: ON' : '⏱ 15秒順送り: OFF';
+      dBtn.className = st.v94AmplDigest15s
+        ? 'py-1.5 px-1.5 rounded-xl bg-rose-500 text-white border border-rose-200 font-black truncate transition shadow'
+        : 'py-1.5 px-1.5 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 font-extrabold truncate transition';
+    }
+  }
+
+  window.v94ToggleAmplClickOverlay = function () {
+    if (typeof window.initAudioOnInteraction === 'function') window.initAudioOnInteraction();
+    const st = getSt();
+    if (!st) return;
+    st.v94AmplClickOverlay = !st.v94AmplClickOverlay;
+    if (typeof window.saveState === 'function') window.saveState();
+    syncAmplRehearsalToolbarUIV94();
+    if (st.v94AmplClickOverlay && typeof amplPlayingIdx !== 'undefined' && amplPlayingIdx >= 0 && typeof amplCurrentRows !== 'undefined' && amplCurrentRows[amplPlayingIdx]) {
+      startAmplOverlayClickForBpmV94(amplCurrentRows[amplPlayingIdx].song?.bpm || 120);
+    } else {
+      stopAmplOverlayClickV94();
+    }
+  };
+
+  window.v94ToggleAmplDigest15s = function () {
+    const st = getSt();
+    if (!st) return;
+    st.v94AmplDigest15s = !st.v94AmplDigest15s;
+    if (typeof window.saveState === 'function') window.saveState();
+    syncAmplRehearsalToolbarUIV94();
+    if (typeof window.showFloatingToast === 'function') {
+      window.showFloatingToast(st.v94AmplDigest15s ? '⏱ 15秒ダイジェスト順送りON：各曲15秒で次曲へ自動スキップします' : '⏱ 通常試聴（フル30秒）に戻しました');
+    }
+  };
+
+  window.v94LaunchPracticeFromAmpl = function (mode, specificRowIdx) {
+    const st = getSt();
+    if (!st) return;
+    const sel = document.getElementById('amplSetlistSelect');
+    if (sel && sel.value && st.setlists && st.setlists[sel.value]) {
+      st.activeSetlistId = sel.value;
+    }
+    const targetIdx = (typeof specificRowIdx === 'number' && specificRowIdx >= 0)
+      ? specificRowIdx
+      : ((typeof amplPlayingIdx !== 'undefined' && amplPlayingIdx >= 0) ? amplPlayingIdx : 0);
+
+    if (typeof window.closeAppleSetlistPlaylistModal === 'function') {
+      window.closeAppleSetlistPlaylistModal();
+    }
+    stopAmplOverlayClickV94();
+
+    st.v94AutoAdvanceSetlist = true;
+    const destTab = (mode === 'metro') ? 9 : 7;
+    if (typeof window.switchTab === 'function') window.switchTab(destTab);
+    if (destTab === 9 && (!st.metroAutoStopBars || Number(st.metroAutoStopBars) <= 0) && typeof window.setMetroAutoStopBars === 'function') {
+      window.setMetroAutoStopBars(4);
+    }
+    activatePlaylistSongInCurrentModeV94(targetIdx, { announceToast: true, unlockBpm: true, resetComboStreak: true });
+  };
+
+  // 単曲の波形BPMをApple Musicプレビューから計測してセットリスト＆マスターDBに即同期
+  window.v94SyncSingleRowWaveBpm = async function (rowIdx) {
+    if (typeof amplCurrentRows === 'undefined' || !amplCurrentRows[rowIdx]) return;
+    const row = amplCurrentRows[rowIdx];
+    const cand = (typeof window.getPickedCandidateForRow === 'function') ? window.getPickedCandidateForRow(row) : (row.candidates && row.candidates[0]);
+    if (!cand || !cand.previewUrl || typeof window.detectBpmFromAudioUrl !== 'function') {
+      if (typeof window.showFloatingToast === 'function') window.showFloatingToast('⚠️ 解析できる原曲プレビュー音源がありません');
+      return;
+    }
+
+    const btn = document.getElementById('v94WaveSyncBtn-' + rowIdx);
+    if (btn) btn.textContent = '⏳計測中...';
+
+    const detected = await window.detectBpmFromAudioUrl(cand.previewUrl);
+    if (!detected) {
+      if (btn) btn.textContent = '⚡原曲BPM同期';
+      if (typeof window.showFloatingToast === 'function') window.showFloatingToast('⚠️ 波形からBPMを特定できませんでした');
+      return;
+    }
+
+    applyDetectedBpmToSetlistSongV94(row.song, detected, cand);
+    if (typeof window.renderAmplTracksList === 'function') window.renderAmplTracksList();
+    renderPracticePlaylistDeckV94();
+    if (typeof window.showFloatingToast === 'function') {
+      window.showFloatingToast('🥁「' + row.song.title + '」を原曲波形 ' + detected + ' BPM に同期しました！');
+    }
+  };
+
+  function applyDetectedBpmToSetlistSongV94(songObj, newBpm, cand) {
+    const st = getSt();
+    if (!st || !songObj) return;
+    const safe = Math.max(40, Math.min(240, Math.round(Number(newBpm) || 120)));
+    songObj.bpm = safe;
+    if (cand && cand.artistName && (!songObj.artist || songObj.artist === 'Original / Band' || songObj.artist === 'Tempo Anchor')) {
+      songObj.artist = cand.artistName;
+    }
+    if (songObj.code && st.masterCatalog && st.masterCatalog[songObj.code]) {
+      st.masterCatalog[songObj.code].bpm = safe;
+      if (cand && cand.artistName && (!st.masterCatalog[songObj.code].artist || st.masterCatalog[songObj.code].artist === 'Original / Band')) {
+        st.masterCatalog[songObj.code].artist = cand.artistName;
+      }
+    }
+    if (typeof window.syncAllSetlistsWithMaster === 'function') window.syncAllSetlistsWithMaster();
+    if (typeof window.saveState === 'function') window.saveState();
+    if (typeof window.renderSetlist === 'function') window.renderSetlist();
+  }
+
+  window.v94BatchSyncWaveBpmForSetlist = async function () {
+    if (typeof amplCurrentRows === 'undefined' || !amplCurrentRows.length || typeof window.detectBpmFromAudioUrl !== 'function') return;
+    const btn = document.getElementById('v94AmplBatchBpmBtn');
+    let updated = 0;
+    for (let i = 0; i < amplCurrentRows.length; i++) {
+      const row = amplCurrentRows[i];
+      const cand = (typeof window.getPickedCandidateForRow === 'function') ? window.getPickedCandidateForRow(row) : (row.candidates && row.candidates[0]);
+      if (!cand || !cand.previewUrl) continue;
+      if (btn) btn.textContent = '⏳解析 ' + (i + 1) + '/' + amplCurrentRows.length;
+      const wave = await window.detectBpmFromAudioUrl(cand.previewUrl);
+      if (wave) {
+        applyDetectedBpmToSetlistSongV94(row.song, wave, cand);
+        updated++;
+        if (typeof window.renderAmplTracksList === 'function') window.renderAmplTracksList();
+      }
+    }
+    if (btn) btn.textContent = '⚡ 原曲BPM一括同期';
+    renderPracticePlaylistDeckV94();
+    if (typeof window.showFloatingToast === 'function') {
+      window.showFloatingToast(updated > 0 ? ('🎉 セットリスト内の ' + updated + '曲 を原曲波形BPMに一括同期しました！') : 'ℹ️ 同期可能なプレビュー曲が見つかりませんでした');
+    }
+  };
+
+  // セトリ順プレイリストモーダルの関数群をフックして練習直結ボタン・BPM同期・15秒順送りを付与
+  if (typeof window.openAppleSetlistPlaylistModal === 'function') {
+    const prevOpenAmpl = window.openAppleSetlistPlaylistModal;
+    window.openAppleSetlistPlaylistModal = function () {
+      stopDeckPreviewAudioV94();
+      const r = prevOpenAmpl.apply(this, arguments);
+      injectAmplRehearsalToolbarV94();
+      bindAmplDigestTimeupdateOnceV94();
+      return r;
+    };
+  }
+
+  if (typeof window.closeAppleSetlistPlaylistModal === 'function') {
+    const prevCloseAmpl = window.closeAppleSetlistPlaylistModal;
+    window.closeAppleSetlistPlaylistModal = function () {
+      stopAmplOverlayClickV94();
+      return prevCloseAmpl.apply(this, arguments);
+    };
+  }
+
+  if (typeof window.stopAmplContinuousPlay === 'function') {
+    const prevStopAmpl = window.stopAmplContinuousPlay;
+    window.stopAmplContinuousPlay = function () {
+      stopAmplOverlayClickV94();
+      return prevStopAmpl.apply(this, arguments);
+    };
+  }
+
+  if (typeof window.playAmplTrackAt === 'function') {
+    const prevPlayAmplAt = window.playAmplTrackAt;
+    window.playAmplTrackAt = function (rowIdx, forcePlay) {
+      const r = prevPlayAmplAt.apply(this, arguments);
+      const st = getSt();
+      if (st && typeof amplCurrentRows !== 'undefined' && amplCurrentRows[rowIdx]) {
+        const sel = document.getElementById('amplSetlistSelect');
+        if (sel && sel.value === st.activeSetlistId) {
+          st.currentLiveSongIdx = rowIdx;
+          const s = amplCurrentRows[rowIdx].song;
+          if (s) {
+            if (typeof window.setTargetBPM === 'function') window.setTargetBPM(s.bpm || 120);
+            if (s.beat && typeof window.setBeatType === 'function') window.setBeatType(s.beat);
+          }
+          renderPracticePlaylistDeckV94();
+        }
+        if (typeof amplIsContinuousPlaying !== 'undefined' && amplIsContinuousPlaying && st.v94AmplClickOverlay) {
+          startAmplOverlayClickForBpmV94(amplCurrentRows[rowIdx].song?.bpm || 120);
+        } else {
+          stopAmplOverlayClickV94();
+        }
+      }
+      return r;
+    };
+  }
+
+  if (typeof window.renderAmplTracksList === 'function') {
+    const prevRenderAmpl = window.renderAmplTracksList;
+    window.renderAmplTracksList = function () {
+      const r = prevRenderAmpl.apply(this, arguments);
+      const box = document.getElementById('amplTracksContainer');
+      if (!box || typeof amplCurrentRows === 'undefined') return r;
+      const cards = box.children;
+      for (let i = 0; i < cards.length && i < amplCurrentRows.length; i++) {
+        const card = cards[i];
+        if (!card || card.querySelector('.v94-ampl-row-tools')) continue;
+        const row = amplCurrentRows[i];
+        const cand = (typeof window.getPickedCandidateForRow === 'function') ? window.getPickedCandidateForRow(row) : null;
+        const tools = document.createElement('div');
+        tools.className = 'v94-ampl-row-tools mt-2 pt-1.5 border-t border-slate-800/80 flex items-center justify-between gap-1.5 text-[10px] font-extrabold';
+        tools.innerHTML =
+          '<div class="flex items-center gap-1">' +
+            '<button type="button" onclick="v94LaunchPracticeFromAmpl(\'game\', ' + i + ')" class="px-2 py-1 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/45 text-emerald-200 border border-emerald-500/40 active:scale-95 transition">🎯 カウント練習</button>' +
+            '<button type="button" onclick="v94LaunchPracticeFromAmpl(\'metro\', ' + i + ')" class="px-2 py-1 rounded-lg bg-cyan-600/25 hover:bg-cyan-600/45 text-cyan-200 border border-cyan-500/40 active:scale-95 transition">⏱️ メトロ練習</button>' +
+          '</div>' +
+          (cand && cand.previewUrl
+            ? '<button type="button" id="v94WaveSyncBtn-' + i + '" onclick="v94SyncSingleRowWaveBpm(' + i + ')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-500/35 active:scale-95 transition">⚡ 原曲BPM同期</button>'
+            : '');
+        card.appendChild(tools);
+      }
+      return r;
+    };
+  }
+
+  let _v94DigestBound = false;
+  function bindAmplDigestTimeupdateOnceV94() {
+    if (_v94DigestBound) return;
+    const audio = document.getElementById('amplAudioEl');
+    if (!audio) return;
+    _v94DigestBound = true;
+    audio.addEventListener('timeupdate', function () {
+      const st = getSt();
+      if (!st || !st.v94AmplDigest15s) return;
+      if (typeof amplIsContinuousPlaying === 'undefined' || !amplIsContinuousPlaying) return;
+      if (audio.currentTime >= 15.0) {
+        if (typeof window.findNextPlayableAmplRow === 'function' && typeof amplPlayingIdx !== 'undefined') {
+          const nextIdx = window.findNextPlayableAmplRow(amplPlayingIdx + 1);
+          if (nextIdx >= 0 && typeof window.playAmplTrackAt === 'function') {
+            window.playAmplTrackAt(nextIdx, true);
+          } else if (typeof window.stopAmplContinuousPlay === 'function') {
+            window.stopAmplContinuousPlay(true);
+            if (typeof window.showFloatingToast === 'function') {
+              window.showFloatingToast('🎉 セットリスト全曲の15秒ダイジェスト通し確認が完了しました！');
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // Tab 6（➕ 曲追加）一番上の赤いプレイリストバナーの隣にも「🍎 セトリ順プレイリスト＆通し練習」ショートカットを追加
+  function injectQuickPlaylistEntryButtonsV94() {
+    const tab6Left = document.getElementById('tab6LeftPane');
+    if (tab6Left && !document.getElementById('v94Tab6SetlistPlBtn')) {
+      const firstBtn = tab6Left.querySelector('button[onclick*="playlistModal"]');
+      if (firstBtn) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'v94Tab6SetlistPlBtn';
+        btn.onclick = function () {
+          if (typeof window.openAppleSetlistPlaylistModal === 'function') window.openAppleSetlistPlaylistModal();
+        };
+        btn.className = 'w-full py-3 px-4 rounded-2xl text-white font-extrabold flex items-center justify-between shadow-lg transition active:scale-[0.99] border border-emerald-400/50 bg-gradient-to-r from-emerald-900/90 via-teal-900/90 to-cyan-900/90';
+        btn.innerHTML =
+          '<div class="flex items-center gap-2.5">' +
+            '<span class="text-lg">📋</span>' +
+            '<div class="text-left">' +
+              '<div class="text-xs font-black tracking-tight text-white">セトリ順プレイリスト ＆ 曲順通し練習</div>' +
+              '<p class="text-[10px] text-emerald-200/90 font-normal">登録曲名・BPM連動で曲順通し試聴 ＆ カウント/メトロ練習</p>' +
+            '</div>' +
+          '</div>' +
+          '<span class="bg-emerald-400 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-full shrink-0">v9.4連動</span>';
+        firstBtn.insertAdjacentElement('afterend', btn);
+      }
+    }
+  }
+
+  /* ==========================================================================
+     6. タブ切替・セットリスト更新・BPM更新との自動同期フック ＆ 起動
+     ========================================================================== */
+  if (typeof window.switchTab === 'function') {
+    const prevSwitch = window.switchTab;
+    window.switchTab = function (tabNum) {
+      cancelPendingAutoAdvanceV94();
+      stopDeckPreviewAudioV94();
+      const r = prevSwitch.apply(this, arguments);
+      // 練習・メトロ画面に入った際、ロック中でなければ現在のセットリスト選択曲のBPM・拍子を確実に同期
+      const st = getSt();
+      if (st && [1, 2, 7, 9].includes(tabNum) && !st.targetBpmLocked) {
+        const slInfo = getActiveSetlistObjV94();
+        const curSong = slInfo.songs[st.currentLiveSongIdx || 0];
+        if (curSong) {
+          if (typeof window.setTargetBPM === 'function') window.setTargetBPM(curSong.bpm || 120);
+          if (curSong.beat && typeof window.setBeatType === 'function') window.setBeatType(curSong.beat);
+        }
+      }
+      renderPracticePlaylistDeckV94();
+      return r;
+    };
+  }
+
+  ['renderSetlist', 'updateBannerSong', 'refreshTokkunUI', 'setTargetBPM', 'setMetroAutoStopBars'].forEach(function (fnName) {
+    if (typeof window[fnName] === 'function') {
+      const orig = window[fnName];
+      window[fnName] = function () {
+        const r = orig.apply(this, arguments);
+        renderPracticePlaylistDeckV94();
+        return r;
+      };
+    }
+  });
+
+  function bootV94() {
+    upgradeVersionLabelsToV94();
+    injectQuickPlaylistEntryButtonsV94();
+    injectAmplRehearsalToolbarV94();
+    renderPracticePlaylistDeckV94();
+  }
+
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', function () { setTimeout(bootV94, 45); });
+  } else {
+    setTimeout(bootV94, 45);
   }
 })();
 </script>
