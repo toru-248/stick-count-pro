@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Stick Count Pro v9.4</title>
+  <title>Stick Count Pro v9.5</title>
   <meta id="appThemeColorMeta" name="theme-color" content="#060b16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1671,7 +1671,7 @@
           <div id="headerTitleBlock" class="min-w-0 flex-1 flex flex-col items-start gap-1">
             <h1 class="text-[15px] sm:text-base font-extrabold tracking-tight text-white flex items-center gap-1.5 leading-none whitespace-nowrap">
               <span class="header-app-name-text">Stick Count Pro</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v9.4</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v9.5</span>
             </h1>
             <button type="button" id="headerStudioNameBadge" onclick="openMyStudioSetupModal(true)" class="text-[10px] px-2.5 py-0.5 rounded-full bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/45 font-extrabold transition active:scale-95 max-w-[165px] truncate" title="マイスタジオ登録・好きな曲やアルバムの一括追加">✨ マイスタジオ登録</button>
             <p id="headerSubTagline" class="header-app-sub-text text-[10px] text-slate-400 font-medium leading-tight truncate max-w-full">Precision Drum Tempo &amp; Live System</p>
@@ -3561,7 +3561,7 @@
         <div class="navy-card-alt p-3 rounded-2xl space-y-2.5 border border-indigo-500/35">
           <div class="flex items-center justify-between">
             <span class="font-extrabold text-indigo-300">🧪 モニター検証・診断＆データ初期化</span>
-            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v9.4 製品版</span>
+            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v9.5 製品版</span>
           </div>
           <p class="text-[10px] text-slate-300 leading-relaxed">
             モニターの方からの動作確認レポート作成や、テスト・出荷用の初期データ切替が行えます。
@@ -23927,6 +23927,2052 @@
     window.addEventListener('DOMContentLoaded', function () { setTimeout(bootV94, 45); });
   } else {
     setTimeout(bootV94, 45);
+  }
+})();
+</script>
+
+<!-- ================= v9.5 ADDON: CORS-FREE MULTI-SOURCE AUTO-BPM ENGINE & SMART SETLIST RESOLVER ================= -->
+<style id="v95AddonCss">
+  #v95ImportBpmStatusBanner {
+    border-radius: 11px;
+    padding: 6px 10px;
+    font-size: 10.5px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    transition: all 0.18s ease;
+  }
+  #v95ImportBpmStatusBanner.is-loading {
+    background: rgba(14, 116, 144, 0.25);
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    color: #bae6fd;
+  }
+  #v95ImportBpmStatusBanner.is-done {
+    background: rgba(6, 95, 70, 0.30);
+    border: 1px solid rgba(52, 211, 153, 0.60);
+    color: #a7f3d0;
+  }
+  #v95SetlistRepairBanner,
+  .v95-deck-repair-bar {
+    background: linear-gradient(90deg, rgba(120, 53, 15, 0.55), rgba(15, 23, 42, 0.95));
+    border: 1.5px solid rgba(251, 191, 36, 0.65);
+    border-radius: 13px;
+    padding: 7px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  }
+</style>
+
+<script id="v95AddonJs">
+(function () {
+  if (window.__v95AddonApplied) return;
+  window.__v95AddonApplied = true;
+
+  function getSt() {
+    return (typeof appState !== 'undefined' && appState) ? appState : window.appState;
+  }
+
+  function escHtml(s) {
+    if (typeof window.escapeHtmlSafe === 'function') return window.escapeHtmlSafe(s);
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function normKeyV95(str) {
+    return String(str || '')
+      .toLowerCase()
+      .normalize('NFKC')
+      .replace(/['’`´"“”.,!?\-_\s　()（）\[\]「」『』/／&＆:：;；~〜・☆★]/g, '');
+  }
+
+  function stripSongSuffixV95(title) {
+    return String(title || '')
+      .replace(/\s*[\(\[（【](?:live|acoustic|remaster(?:ed)?|\d{4}\s*remaster(?:ed)?|mono|stereo|single|album|ver\.?|version|mix|edit|inst(?:rumental)?|ライブ|アコースティック|リマスター)[^)\]}）】]*[\)\]）】]/gi, '')
+      .replace(/\s*-\s*(?:\d{4}\s*)?(?:remaster(?:ed)?|single|mono|stereo|live|mix|version|ver\.?.*)\s*$/gi, '')
+      .trim();
+  }
+
+  function editSimV95(a, b) {
+    if (!a || !b) return 0;
+    if (a === b) return 1.0;
+    const maxLen = Math.max(a.length, b.length);
+    if (maxLen === 0) return 1.0;
+    let dist = maxLen;
+    if (typeof window.editDistanceNorm === 'function') {
+      dist = window.editDistanceNorm(a, b);
+    } else {
+      const dp = Array.from({ length: a.length + 1 }, function (_, i) { return i; });
+      for (let j = 1; j <= b.length; j++) {
+        let prev = dp[0];
+        dp[0] = j;
+        for (let i = 1; i <= a.length; i++) {
+          const tmp = dp[i];
+          dp[i] = a[i - 1] === b[j - 1] ? prev : 1 + Math.min(prev, dp[i], dp[i - 1]);
+          prev = tmp;
+        }
+      }
+      dist = dp[a.length];
+    }
+    return Math.max(0, 1 - dist / maxLen);
+  }
+
+  const GENERIC_ARTISTS_V95 = ['tempo anchor', 'original / band', 'my studio', 'stick count studio', 'unknown', ''];
+  function isGenericArtistV95(name) {
+    const raw = String(name || '').trim();
+    if (!raw) return true;
+    if (raw.endsWith("'s Band")) return true;
+    return GENERIC_ARTISTS_V95.indexOf(raw.toLowerCase()) !== -1;
+  }
+
+  /* ==========================================================================
+     0. バージョン表記を v9.5 へ統一 ＆ キャッシュ初期化
+     ========================================================================== */
+  function upgradeVersionLabelsToV95() {
+    document.title = 'Stick Count Pro v9.5';
+    document.querySelectorAll('span, p, h1, h3').forEach(function (el) {
+      if (el.children.length === 0 && el.textContent && /v9\.[234]/.test(el.textContent)) {
+        el.textContent = el.textContent.replace(/v9\.[234]/g, 'v9.5');
+      }
+    });
+    if (typeof window.downloadSelfHtml === 'function') {
+      const prevDl = window.downloadSelfHtml;
+      window.downloadSelfHtml = function (customFilename) {
+        return prevDl.call(this, customFilename || 'StickCountPro_v9.5.html');
+      };
+    }
+    const st = getSt();
+    if (st) {
+      if (!st.v95BpmCache || typeof st.v95BpmCache !== 'object') st.v95BpmCache = {};
+      // 既に120以外のBPMが入っている既存DB曲は取得済み(bpmVerified=true)としてマーク
+      if (st.masterCatalog && typeof st.masterCatalog === 'object') {
+        Object.values(st.masterCatalog).forEach(function (m) {
+          if (m && (m.bpm !== 120 || m.artist === 'Tempo Anchor')) {
+            m.bpmVerified = true;
+          }
+        });
+      }
+    }
+  }
+
+  /* ==========================================================================
+     1. 日英アーティスト表記ゆれ・略称辞書（例: ビートルズ ⇄ The Beatles）
+     ========================================================================== */
+  const ARTIST_ALIAS_GROUPS_V95 = [
+    ['The Beatles', 'Beatles', 'ビートルズ', 'ザ・ビートルズ'],
+    ['Queen', 'クイーン'],
+    ['The Rolling Stones', 'Rolling Stones', 'ローリング・ストーンズ', 'ローリングストーンズ', 'ストーンズ'],
+    ['Deep Purple', 'ディープ・パープル', 'ディープパープル'],
+    ['Led Zeppelin', 'レッド・ツェッペリン', 'レッドツェッペリン', 'ツェッペリン'],
+    ['Eric Clapton', 'エリック・クラプトン', 'エリッククラプトン', 'クラプトン'],
+    ['Cream', 'クリーム'],
+    ['Derek and the Dominos', 'Derek & The Dominos', 'デレク・アンド・ザ・ドミノス'],
+    ['Eagles', 'The Eagles', 'イーグルス'],
+    ['Creedence Clearwater Revival', 'CCR', 'クリーデンス・クリアウォーター・リバイバル'],
+    ['Oasis', 'オアシス'],
+    ['Bon Jovi', 'ボン・ジョヴィ', 'ボンジョヴィ', 'ボンジョビ'],
+    ['Aerosmith', 'エアロスミス'],
+    ["Guns N' Roses", 'Guns N Roses', 'ガンズ・アンド・ローゼズ', 'ガンズ'],
+    ['Nirvana', 'ニルヴァーナ', 'ニルバーナ'],
+    ['Green Day', 'グリーン・デイ', 'グリーンデイ'],
+    ['Red Hot Chili Peppers', 'RHCP', 'レッド・ホット・チリ・ペッパーズ', 'レッチリ'],
+    ['AC/DC', 'ACDC', 'エーシー・ディーシー'],
+    ['Metallica', 'メタリカ'],
+    ['Van Halen', 'ヴァン・ヘイレン', 'バンヘイレン'],
+    ['Journey', 'ジャーニー'],
+    ['Toto', 'TOTO', 'トト'],
+    ['Chicago', 'シカゴ'],
+    ['Santana', 'サンタナ'],
+    ['The Police', 'Police', 'ポリス'],
+    ['U2', 'ユーツー'],
+    ['Coldplay', 'コールドプレイ'],
+    ['Bruno Mars', 'ブルーノ・マーズ', 'ブルーノマーズ'],
+    ['Maroon 5', 'マルーン5', 'マルーンファイブ'],
+    ['Michael Jackson', 'マイケル・ジャクソン', 'マイケルジャクソン'],
+    ['Stevie Wonder', 'スティーヴィー・ワンダー', 'スティービーワンダー'],
+    ['Earth, Wind & Fire', 'Earth Wind and Fire', 'アース・ウィンド・アンド・ファイアー', 'アースウィンドアンドファイアー'],
+    ['Carpenters', 'The Carpenters', 'カーペンターズ'],
+    ['ABBA', 'アバ'],
+    ['Billy Joel', 'ビリー・ジョエル', 'ビリージョエル'],
+    ['Elton John', 'エルトン・ジョン', 'エルトンジョン'],
+    ["B'z", 'Bz', 'ビーズ'],
+    ['サザンオールスターズ', 'Southern All Stars', 'サザン'],
+    ['Mr.Children', 'ミスターチルドレン', 'ミスチル'],
+    ['スピッツ', 'Spitz'],
+    ['BOØWY', 'BOOWY', 'ボウイ'],
+    ['GLAY', 'グレイ'],
+    ["L'Arc~en~Ciel", "L'Arc-en-Ciel", 'ラルクアンシエル', 'ラルク'],
+    ['X JAPAN', 'X', 'エックスジャパン'],
+    ['ONE OK ROCK', 'ワンオクロック', 'ワンオク'],
+    ['RADWIMPS', 'ラッドウィンプス', 'ラッド'],
+    ['BUMP OF CHICKEN', 'バンプオブチキン', 'バンプ'],
+    ['ASIAN KUNG-FU GENERATION', 'アジアンカンフージェネレーション', 'アジカン'],
+    ['ELLEGARDEN', 'エルレガーデン', 'エルレ'],
+    ['Official髭男dism', 'オフィシャルヒゲダンディズム', 'ヒゲダン', '髭男'],
+    ['Mrs. GREEN APPLE', 'ミセスグリーンアップル', 'ミセス'],
+    ['King Gnu', 'キングヌー'],
+    ['back number', 'バックナンバー'],
+    ['JUDY AND MARY', 'ジュディアンドマリー', 'ジュディマリ'],
+    ['プリンセス プリンセス', 'Princess Princess', 'プリプリ'],
+    ['DREAMS COME TRUE', 'ドリームズカムトゥルー', 'ドリカム'],
+    ['松任谷由実', '荒井由実', 'ユーミン', 'Yumi Matsutoya'],
+    ['東京事変', 'Tokyo Incidents'],
+    ['椎名林檎', 'Sheena Ringo']
+  ];
+
+  const _artistAliasLookupV95 = {};
+  const _artistCanonicalSearchNameV95 = {};
+  ARTIST_ALIAS_GROUPS_V95.forEach(function (grp, gIdx) {
+    const canonical = grp[0];
+    const groupId = 'ag_' + gIdx;
+    grp.forEach(function (alias) {
+      const k = normKeyV95(alias);
+      if (k) {
+        _artistAliasLookupV95[k] = groupId;
+        _artistCanonicalSearchNameV95[k] = canonical;
+      }
+    });
+  });
+
+  function toSearchableArtistNameV95(artistName) {
+    const raw = String(artistName || '').trim();
+    if (!raw) return '';
+    const k = normKeyV95(raw);
+    return _artistCanonicalSearchNameV95[k] || raw;
+  }
+
+  function areArtistsEquivalentV95(a, b) {
+    const ka = normKeyV95(a);
+    const kb = normKeyV95(b);
+    if (!ka || !kb) return false;
+    if (ka === kb) return true;
+    // Strip leading "the"
+    const kaNoThe = ka.replace(/^the/, '');
+    const kbNoThe = kb.replace(/^the/, '');
+    if (kaNoThe && kaNoThe === kbNoThe) return true;
+    if (_artistAliasLookupV95[ka] && _artistAliasLookupV95[ka] === _artistAliasLookupV95[kb]) return true;
+    if (ka.length >= 3 && kb.length >= 3 && (ka.indexOf(kb) !== -1 || kb.indexOf(ka) !== -1)) return true;
+    return false;
+  }
+
+  function getFavoriteArtistsV95() {
+    const st = getSt();
+    if (!st || !Array.isArray(st.favoriteArtists)) return [];
+    return st.favoriteArtists.map(function (x) { return String(x || '').trim(); }).filter(Boolean);
+  }
+
+  function getPriorityArtistRankV95(artistName, specificTarget) {
+    if (!artistName || isGenericArtistV95(artistName)) return -1;
+    if (specificTarget && specificTarget !== '__ALL_FAV__' && specificTarget !== '__NONE__') {
+      return areArtistsEquivalentV95(artistName, specificTarget) ? 0 : -1;
+    }
+    if (specificTarget === '__NONE__') return -1;
+    const favs = getFavoriteArtistsV95();
+    for (let i = 0; i < favs.length; i++) {
+      if (areArtistsEquivalentV95(artistName, favs[i])) return i;
+    }
+    return -1;
+  }
+
+  /* ==========================================================================
+     2. 内蔵リファレンスBPM辞書（オフライン0秒応答・スペル揺れ補正対応・初期DBは汚さない参照専用）
+     ========================================================================== */
+  const V95_RAW_REF_SONGS = [
+    // The Beatles (17 Setlist Tracks + Major Band Repertoire)
+    ["A Hard Day's Night", "The Beatles", 139, "4拍"],
+    ["All My Loving", "The Beatles", 155, "4拍"],
+    ["Come Together", "The Beatles", 82, "4拍"],
+    ["Something", "The Beatles", 66, "4拍"],
+    ["I Feel Fine", "The Beatles", 180, "4拍"],
+    ["Nowhere Man", "The Beatles", 120, "4拍"],
+    ["Help!", "The Beatles", 95, "4拍"],
+    ["While My Guitar Gently Weeps", "The Beatles", 115, "4拍"],
+    ["Don't Let Me Down", "The Beatles", 76, "4拍"],
+    ["I've Got a Feeling", "The Beatles", 122, "4拍"],
+    ["One After 909", "The Beatles", 178, "4拍"],
+    ["Get Back", "The Beatles", 124, "4拍"],
+    ["Let It Be", "The Beatles", 72, "4拍"],
+    ["The Long and Winding Road", "The Beatles", 66, "4拍"],
+    ["Please Please Me", "The Beatles", 138, "4拍"],
+    ["You Can't Do That", "The Beatles", 127, "4拍"],
+    ["I Want to Hold Your Hand", "The Beatles", 131, "4拍"],
+    ["I Saw Her Standing There", "The Beatles", 160, "4拍"],
+    ["Twist and Shout", "The Beatles", 125, "4拍"],
+    ["She Loves You", "The Beatles", 151, "4拍"],
+    ["Can't Buy Me Love", "The Beatles", 176, "4拍"],
+    ["Eight Days a Week", "The Beatles", 138, "4拍"],
+    ["Ticket to Ride", "The Beatles", 123, "4拍"],
+    ["Yesterday", "The Beatles", 97, "4拍"],
+    ["Drive My Car", "The Beatles", 123, "4拍"],
+    ["Norwegian Wood", "The Beatles", 177, "3拍"],
+    ["In My Life", "The Beatles", 103, "4拍"],
+    ["Michelle", "The Beatles", 117, "4拍"],
+    ["Girl", "The Beatles", 111, "4拍"],
+    ["Day Tripper", "The Beatles", 137, "4拍"],
+    ["We Can Work It Out", "The Beatles", 107, "4拍"],
+    ["Paperback Writer", "The Beatles", 158, "4拍"],
+    ["Taxman", "The Beatles", 133, "4拍"],
+    ["Eleanor Rigby", "The Beatles", 138, "4拍"],
+    ["Yellow Submarine", "The Beatles", 111, "4拍"],
+    ["Here, There and Everywhere", "The Beatles", 83, "4拍"],
+    ["Good Day Sunshine", "The Beatles", 117, "4拍"],
+    ["Got to Get You into My Life", "The Beatles", 133, "4拍"],
+    ["Penny Lane", "The Beatles", 114, "4拍"],
+    ["Strawberry Fields Forever", "The Beatles", 96, "4拍"],
+    ["Sgt. Pepper's Lonely Hearts Club Band", "The Beatles", 96, "4拍"],
+    ["With a Little Help from My Friends", "The Beatles", 112, "4拍"],
+    ["Lucy in the Sky with Diamonds", "The Beatles", 132, "3拍"],
+    ["A Day in the Life", "The Beatles", 78, "4拍"],
+    ["All You Need Is Love", "The Beatles", 103, "4拍"],
+    ["Hello, Goodbye", "The Beatles", 127, "4拍"],
+    ["Magical Mystery Tour", "The Beatles", 154, "4拍"],
+    ["I Am the Walrus", "The Beatles", 86, "4拍"],
+    ["Lady Madonna", "The Beatles", 109, "4拍"],
+    ["Hey Jude", "The Beatles", 74, "4拍"],
+    ["Revolution", "The Beatles", 122, "4拍"],
+    ["Back in the U.S.S.R.", "The Beatles", 142, "4拍"],
+    ["Dear Prudence", "The Beatles", 114, "4拍"],
+    ["Ob-La-Di, Ob-La-Da", "The Beatles", 113, "4拍"],
+    ["Blackbird", "The Beatles", 94, "4拍"],
+    ["Birthday", "The Beatles", 140, "4拍"],
+    ["Helter Skelter", "The Beatles", 85, "4拍"],
+    ["Oh! Darling", "The Beatles", 88, "6/8拍子"],
+    ["Octopus's Garden", "The Beatles", 131, "4拍"],
+    ["I Want You (She's So Heavy)", "The Beatles", 118, "6/8拍子"],
+    ["Here Comes the Sun", "The Beatles", 129, "4拍"],
+    ["Because", "The Beatles", 82, "4拍"],
+    ["Golden Slumbers", "The Beatles", 79, "4拍"],
+    ["Carry That Weight", "The Beatles", 103, "4拍"],
+    ["The End", "The Beatles", 125, "4拍"],
+    ["Across the Universe", "The Beatles", 76, "4拍"],
+    ["Two of Us", "The Beatles", 122, "4拍"],
+    ["Dig a Pony", "The Beatles", 97, "3拍"],
+    ["The Ballad of John and Yoko", "The Beatles", 132, "4拍"],
+    ["Old Brown Shoe", "The Beatles", 144, "4拍"],
+    ["Love Me Do", "The Beatles", 148, "4拍"],
+    ["From Me to You", "The Beatles", 136, "4拍"],
+    ["Roll Over Beethoven", "The Beatles", 162, "4拍"],
+    ["Rock and Roll Music", "The Beatles", 166, "4拍"],
+    ["Dizzy Miss Lizzy", "The Beatles", 138, "4拍"],
+    ["Money (That's What I Want)", "The Beatles", 132, "4拍"],
+    ["Till There Was You", "The Beatles", 121, "4拍"],
+    ["And I Love Her", "The Beatles", 113, "4拍"],
+    ["If I Fell", "The Beatles", 98, "4拍"],
+    ["Things We Said Today", "The Beatles", 139, "4拍"],
+    ["No Reply", "The Beatles", 126, "4拍"],
+    ["I'm a Loser", "The Beatles", 153, "4拍"],
+    ["Kansas City", "The Beatles", 128, "シャッフル"],
+    ["I'll Follow the Sun", "The Beatles", 135, "4拍"],
+    ["You've Got to Hide Your Love Away", "The Beatles", 184, "6/8拍子"],
+    ["Act Naturally", "The Beatles", 183, "4拍"],
+    ["Rain", "The Beatles", 110, "4拍"],
+    ["Free as a Bird", "The Beatles", 69, "4拍"],
+    ["Real Love", "The Beatles", 88, "4拍"],
+    ["Now and Then", "The Beatles", 88, "4拍"],
+    // Classic Band Standards (Western)
+    ["Bohemian Rhapsody", "Queen", 72, "4拍"],
+    ["Don't Stop Me Now", "Queen", 156, "4拍"],
+    ["We Will Rock You", "Queen", 81, "4拍"],
+    ["We Are the Champions", "Queen", 64, "6/8拍子"],
+    ["Another One Bites the Dust", "Queen", 110, "4拍"],
+    ["Crazy Little Thing Called Love", "Queen", 154, "シャッフル"],
+    ["Somebody to Love", "Queen", 72, "6/8拍子"],
+    ["Killer Queen", "Queen", 117, "シャッフル"],
+    ["Radio Ga Ga", "Queen", 112, "4拍"],
+    ["I Was Born to Love You", "Queen", 138, "4拍"],
+    ["Hotel California", "Eagles", 74, "4拍"],
+    ["Take It Easy", "Eagles", 139, "4拍"],
+    ["Desperado", "Eagles", 60, "4拍"],
+    ["Smoke on the Water", "Deep Purple", 114, "4拍"],
+    ["Highway Star", "Deep Purple", 173, "4拍"],
+    ["Burn", "Deep Purple", 187, "4拍"],
+    ["Black Night", "Deep Purple", 136, "シャッフル"],
+    ["Immigrant Song", "Led Zeppelin", 113, "4拍"],
+    ["Rock and Roll", "Led Zeppelin", 170, "4拍"],
+    ["Whole Lotta Love", "Led Zeppelin", 89, "4拍"],
+    ["Stairway to Heaven", "Led Zeppelin", 72, "4拍"],
+    ["Black Dog", "Led Zeppelin", 96, "4拍"],
+    ["(I Can't Get No) Satisfaction", "The Rolling Stones", 136, "4拍"],
+    ["Satisfaction", "The Rolling Stones", 136, "4拍"],
+    ["Jumpin' Jack Flash", "The Rolling Stones", 138, "4拍"],
+    ["Start Me Up", "The Rolling Stones", 122, "4拍"],
+    ["Brown Sugar", "The Rolling Stones", 129, "4拍"],
+    ["Honky Tonk Women", "The Rolling Stones", 120, "4拍"],
+    ["Paint It, Black", "The Rolling Stones", 159, "4拍"],
+    ["Layla", "Derek and the Dominos", 116, "4拍"],
+    ["Sunshine of Your Love", "Cream", 113, "4拍"],
+    ["Tears in Heaven", "Eric Clapton", 79, "4拍"],
+    ["Wonderful Tonight", "Eric Clapton", 95, "4拍"],
+    ["Change the World", "Eric Clapton", 97, "4拍"],
+    ["Have You Ever Seen the Rain", "Creedence Clearwater Revival", 116, "4拍"],
+    ["Proud Mary", "Creedence Clearwater Revival", 121, "4拍"],
+    ["Don't Look Back in Anger", "Oasis", 82, "4拍"],
+    ["Wonderwall", "Oasis", 87, "4拍"],
+    ["Whatever", "Oasis", 88, "4拍"],
+    ["Livin' on a Prayer", "Bon Jovi", 123, "4拍"],
+    ["It's My Life", "Bon Jovi", 120, "4拍"],
+    ["You Give Love a Bad Name", "Bon Jovi", 123, "4拍"],
+    ["Back in Black", "AC/DC", 94, "4拍"],
+    ["Highway to Hell", "AC/DC", 116, "4拍"],
+    ["Smells Like Teen Spirit", "Nirvana", 117, "4拍"],
+    ["Basket Case", "Green Day", 170, "4拍"],
+    ["American Idiot", "Green Day", 186, "4拍"],
+    ["Dani California", "Red Hot Chili Peppers", 96, "4拍"],
+    ["Can't Stop", "Red Hot Chili Peppers", 91, "4拍"],
+    ["By the Way", "Red Hot Chili Peppers", 122, "4拍"],
+    ["24K Magic", "Bruno Mars", 107, "4拍"],
+    ["Treasure", "Bruno Mars", 116, "4拍"],
+    ["Runaway Baby", "Bruno Mars", 164, "4拍"],
+    ["Locked Out of Heaven", "Bruno Mars", 144, "4拍"],
+    ["Uptown Funk", "Bruno Mars", 115, "4拍"],
+    ["Sugar", "Maroon 5", 120, "4拍"],
+    ["Sunday Morning", "Maroon 5", 88, "4拍"],
+    ["This Love", "Maroon 5", 95, "4拍"],
+    ["September", "Earth, Wind & Fire", 126, "4拍"],
+    ["Superstition", "Stevie Wonder", 101, "4拍"],
+    ["Sir Duke", "Stevie Wonder", 107, "4拍"],
+    ["Isn't She Lovely", "Stevie Wonder", 120, "シャッフル"],
+    ["Billie Jean", "Michael Jackson", 117, "4拍"],
+    ["Beat It", "Michael Jackson", 139, "4拍"],
+    ["Africa", "Toto", 93, "4拍"],
+    ["Rosanna", "Toto", 86, "シャッフル"],
+    ["Don't Stop Believin'", "Journey", 119, "4拍"],
+    ["Separate Ways (Worlds Apart)", "Journey", 131, "4拍"],
+    // Popular J-Band Standards
+    ["ultra soul", "B'z", 135, "4拍"],
+    ["LOVE PHANTOM", "B'z", 138, "4拍"],
+    ["イチブトゼンブ", "B'z", 191, "4拍"],
+    ["ギリギリchop", "B'z", 195, "4拍"],
+    ["勝手にシンドバッド", "サザンオールスターズ", 139, "4拍"],
+    ["いとしのエリー", "サザンオールスターズ", 76, "4拍"],
+    ["真夏の果実", "サザンオールスターズ", 83, "4拍"],
+    ["TSUNAMI", "サザンオールスターズ", 74, "4拍"],
+    ["希望の轍", "サザンオールスターズ", 134, "4拍"],
+    ["MARIONETTE", "BOØWY", 162, "4拍"],
+    ["B・BLUE", "BOØWY", 160, "4拍"],
+    ["ONLY YOU", "BOØWY", 158, "4拍"],
+    ["チェリー", "スピッツ", 97, "4拍"],
+    ["ロビンソン", "スピッツ", 112, "4拍"],
+    ["空も飛べるはず", "スピッツ", 105, "4拍"],
+    ["innocent world", "Mr.Children", 122, "4拍"],
+    ["Tomorrow never knows", "Mr.Children", 84, "4拍"],
+    ["名もなき詩", "Mr.Children", 112, "4拍"],
+    ["HANABI", "Mr.Children", 90, "4拍"]
+  ];
+
+  const V95_REF_CATALOG = V95_RAW_REF_SONGS.map(function (r) {
+    return {
+      title: r[0],
+      normTitle: normKeyV95(stripSongSuffixV95(r[0])),
+      artist: r[1],
+      bpm: r[2],
+      beat: r[3] || '4拍'
+    };
+  });
+
+  function lookupReferenceCatalogV95(rawTitle, artistHint, priorityScope) {
+    const qNorm = normKeyV95(stripSongSuffixV95(rawTitle));
+    if (!qNorm || qNorm.length < 2) return null;
+
+    // もし特定の別アーティストが明示指定されている場合は、そのアーティストと一致する辞書曲のみ許可
+    const strictArtist = (!isGenericArtistV95(artistHint))
+      ? artistHint
+      : ((priorityScope && priorityScope !== '__ALL_FAV__' && priorityScope !== '__NONE__') ? priorityScope : '');
+
+    let best = null;
+    let bestScore = 0;
+
+    for (let i = 0; i < V95_REF_CATALOG.length; i++) {
+      const item = V95_REF_CATALOG[i];
+      if (strictArtist && !areArtistsEquivalentV95(item.artist, strictArtist)) {
+        continue;
+      }
+
+      let sim = 0;
+      if (item.normTitle === qNorm) {
+        sim = 1.0;
+      } else if (qNorm === 'oneafter' && item.normTitle === 'oneafter909') {
+        sim = 0.92;
+      } else if (Math.min(qNorm.length, item.normTitle.length) >= 6) {
+        sim = editSimV95(qNorm, item.normTitle);
+      }
+
+      if (sim >= 0.80) {
+        const pRank = getPriorityArtistRankV95(item.artist, priorityScope);
+        const favBonus = (pRank !== -1) ? (0.15 - Math.min(0.10, pRank * 0.01)) : 0;
+        if (sim + favBonus > bestScore) {
+          bestScore = sim + favBonus;
+          best = {
+            title: item.title,
+            artist: item.artist,
+            bpm: item.bpm,
+            beat: item.beat,
+            similarity: sim,
+            isPriority: (pRank !== -1),
+            source: 'ref_dict'
+          };
+        }
+      }
+    }
+
+    // 優先アーティストリストが登録されているのに、一致した辞書曲が優先リスト外のアーティストだった場合は、
+    // 先にDeezer等で優先アーティスト自身の同名曲がないか探せるよう保留フラグを添える
+    if (best && !strictArtist && priorityScope === '__ALL_FAV__' && getFavoriteArtistsV95().length > 0 && !best.isPriority) {
+      best.deferToFavCheck = true;
+    }
+
+    return best;
+  }
+
+  /* ==========================================================================
+     3. CORS完全回避の JSONP 通信エンジン（Deezer Track BPM API + iTunes Search API）
+     ========================================================================== */
+  let _v95JsonpSeq = 0;
+
+  function jsonpRequestV95(baseUrl, params, timeoutMs) {
+    return new Promise(function (resolve) {
+      const cbName = '_v95Jcb_' + Date.now() + '_' + (++_v95JsonpSeq);
+      const script = document.createElement('script');
+      let finished = false;
+
+      const timer = setTimeout(function () {
+        if (finished) return;
+        finished = true;
+        cleanup();
+        resolve(null);
+      }, timeoutMs || 4800);
+
+      function cleanup() {
+        clearTimeout(timer);
+        // 遅延レスポンスが到着しても ReferenceError にならないようダミー関数を置いてから消去
+        window[cbName] = function () {};
+        setTimeout(function () {
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+        }, 12000);
+        if (script.parentNode) script.parentNode.removeChild(script);
+      }
+
+      window[cbName] = function (data) {
+        if (finished) return;
+        finished = true;
+        cleanup();
+        resolve(data || null);
+      };
+
+      script.onerror = function () {
+        if (finished) return;
+        finished = true;
+        cleanup();
+        resolve(null);
+      };
+
+      const qs = Object.keys(params || {}).map(function (k) {
+        return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);
+      });
+      qs.push('callback=' + encodeURIComponent(cbName));
+
+      script.async = true;
+      script.referrerPolicy = 'no-referrer';
+      script.src = baseUrl + (baseUrl.indexOf('?') === -1 ? '?' : '&') + qs.join('&');
+      (document.head || document.body || document.documentElement).appendChild(script);
+    });
+  }
+
+  // カラオケ・オルゴール・カバー音源の除外ペナルティ判定
+  function calcCoverKaraokePenaltyV95(queryTitle, candTitle, candArtist, candAlbum) {
+    const qLower = String(queryTitle || '').toLowerCase();
+    const combined = (String(candTitle || '') + ' ' + String(candArtist || '') + ' ' + String(candAlbum || '')).toLowerCase();
+    let penalty = 0;
+    if (/karaoke|tribute|made famous|in the style of|8-bit|8 bit|lullaby|music box|backing track|ringtone|オルゴール|カラオケ|BGM|胎教|睡眠/.test(combined)) {
+      if (!/karaoke|オルゴール|カラオケ/.test(qLower)) penalty += 0.65;
+    }
+    if (/\bremix\b|sped up|slowed|nightcore|\bdj\b/.test(combined) && !/remix/.test(qLower)) {
+      penalty += 0.30;
+    }
+    if (/\blive\b|ライブ/.test(String(candTitle || '').toLowerCase()) && !/\blive\b|ライブ/.test(qLower)) {
+      penalty += 0.12;
+    }
+    return penalty;
+  }
+
+  function buildTypoFallbackQueryV95(cleanTitle) {
+    const words = String(cleanTitle || '').trim().split(/\s+/).filter(Boolean);
+    if (words.length < 3) return '';
+    // 先頭語と末尾語（例: "While My Guiter Gentry Weeps" -> "While My Weeps"）で検索範囲を広げる
+    return words[0] + ' ' + words[1] + ' ' + words[words.length - 1];
+  }
+
+  async function searchDeezerWithBpmJsonpV95(rawTitle, artistHint, priorityScope) {
+    const cleanTitle = stripSongSuffixV95(rawTitle) || String(rawTitle || '').trim();
+    const qNorm = normKeyV95(cleanTitle);
+    if (!qNorm) return null;
+
+    const targetArtists = [];
+    if (!isGenericArtistV95(artistHint)) {
+      targetArtists.push(artistHint);
+    } else if (priorityScope && priorityScope !== '__ALL_FAV__' && priorityScope !== '__NONE__') {
+      targetArtists.push(priorityScope);
+    } else if (priorityScope !== '__NONE__') {
+      getFavoriteArtistsV95().slice(0, 4).forEach(function (f) { targetArtists.push(f); });
+    }
+
+    const candidatesMap = {};
+    function collectDeezerList(resObj) {
+      const arr = (resObj && Array.isArray(resObj.data)) ? resObj.data : [];
+      arr.forEach(function (tr) {
+        if (!tr || !tr.id || !tr.title) return;
+        if (!candidatesMap[tr.id]) candidatesMap[tr.id] = tr;
+      });
+    }
+
+    // 1. 優先アーティスト指定検索
+    for (let i = 0; i < targetArtists.length; i++) {
+      const searchArt = toSearchableArtistNameV95(targetArtists[i]);
+      const q1 = cleanTitle + ' ' + searchArt;
+      const r1 = await jsonpRequestV95('https://api.deezer.com/search', { q: q1, limit: 8, output: 'jsonp' }, 4200);
+      collectDeezerList(r1);
+
+      if (Object.keys(candidatesMap).length === 0) {
+        const typoQ = buildTypoFallbackQueryV95(cleanTitle);
+        if (typoQ) {
+          const rTypo = await jsonpRequestV95('https://api.deezer.com/search', { q: typoQ + ' ' + searchArt, limit: 8, output: 'jsonp' }, 4000);
+          collectDeezerList(rTypo);
+        }
+      }
+      if (Object.keys(candidatesMap).length > 0 && priorityScope && priorityScope !== '__ALL_FAV__') break;
+    }
+
+    // 2. 一般検索（優先アーティスト未設定時、または優先アーティストでヒットしなかった場合の補完）
+    if (Object.keys(candidatesMap).length === 0 || targetArtists.length === 0) {
+      const rGen = await jsonpRequestV95('https://api.deezer.com/search', { q: cleanTitle, limit: 10, output: 'jsonp' }, 4200);
+      collectDeezerList(rGen);
+
+      if (Object.keys(candidatesMap).length === 0) {
+        const typoGen = buildTypoFallbackQueryV95(cleanTitle);
+        if (typoGen) {
+          const rTypoGen = await jsonpRequestV95('https://api.deezer.com/search', { q: typoGen, limit: 8, output: 'jsonp' }, 4000);
+          collectDeezerList(rTypoGen);
+        }
+      }
+    }
+
+    const allCands = Object.values(candidatesMap);
+    if (!allCands.length) return null;
+
+    // タイトル類似度・優先アーティスト・非カラオケ度でスコアリング
+    const scored = [];
+    allCands.forEach(function (tr) {
+      const trBase = stripSongSuffixV95(tr.title_short || tr.title || '');
+      const trNorm = normKeyV95(trBase);
+      if (!trNorm) return;
+
+      let titleSim = 0;
+      if (trNorm === qNorm) {
+        titleSim = 1.0;
+      } else if (qNorm.length >= 3 && trNorm.length >= 3 && (trNorm.indexOf(qNorm) !== -1 || qNorm.indexOf(trNorm) !== -1)) {
+        titleSim = 0.88;
+      } else {
+        titleSim = editSimV95(qNorm, trNorm);
+      }
+
+      if (titleSim < 0.65) return;
+
+      const artName = (tr.artist && tr.artist.name) ? tr.artist.name : '';
+      const albName = (tr.album && tr.album.title) ? tr.album.title : '';
+      const pRank = getPriorityArtistRankV95(artName, !isGenericArtistV95(artistHint) ? artistHint : priorityScope);
+      const favBoost = (pRank !== -1) ? (0.55 - Math.min(0.25, pRank * 0.05)) : 0;
+      const penalty = calcCoverKaraokePenaltyV95(cleanTitle, tr.title, artName, albName);
+
+      scored.push({
+        tr: tr,
+        titleSim: titleSim,
+        pRank: pRank,
+        totalScore: titleSim + favBoost - penalty
+      });
+    });
+
+    if (!scored.length) return null;
+    scored.sort(function (a, b) { return b.totalScore - a.totalScore; });
+
+    // 上位最大3トラックに対して /track/{id}?output=jsonp を叩き、非ゼロBPMを取得する（リマスター盤でbpm:0の場合も別盤から取得可能！）
+    const topPick = scored[0];
+    let resolvedBpm = null;
+    let bpmTrack = topPick.tr;
+
+    const checkLimit = Math.min(3, scored.length);
+    for (let k = 0; k < checkLimit; k++) {
+      const candItem = scored[k];
+      // 1位が優先アーティストなのに2位以下が別アーティストの場合は混入させない
+      if (k > 0 && topPick.pRank !== -1 && candItem.pRank === -1) continue;
+      if (k > 0 && candItem.titleSim < 0.76) continue;
+
+      const detail = await jsonpRequestV95('https://api.deezer.com/track/' + encodeURIComponent(candItem.tr.id), { output: 'jsonp' }, 3800);
+      const rawBpm = detail && Number(detail.bpm);
+      if (rawBpm && rawBpm >= 38 && rawBpm <= 245) {
+        resolvedBpm = Math.max(40, Math.min(240, Math.round(rawBpm)));
+        bpmTrack = detail.title ? detail : candItem.tr;
+        break;
+      }
+    }
+
+    const bestTr = topPick.tr;
+    return {
+      title: stripSongSuffixV95(bestTr.title_short || bestTr.title || cleanTitle) || cleanTitle,
+      artist: (bestTr.artist && bestTr.artist.name) || '',
+      album: (bestTr.album && bestTr.album.title) || '',
+      artworkUrl: (bestTr.album && (bestTr.album.cover_medium || bestTr.album.cover_small)) || '',
+      previewUrl: bestTr.preview || (bpmTrack && bpmTrack.preview) || '',
+      bpm: resolvedBpm,
+      isPriority: (topPick.pRank !== -1),
+      source: resolvedBpm ? 'deezer_jsonp' : 'deezer_meta_only',
+      altCandidates: scored.slice(0, 6).map(function (s) {
+        return {
+          trackId: s.tr.id,
+          trackName: stripSongSuffixV95(s.tr.title_short || s.tr.title) || s.tr.title,
+          artistName: (s.tr.artist && s.tr.artist.name) || '',
+          collectionName: (s.tr.album && s.tr.album.title) || '',
+          artworkUrl: (s.tr.album && s.tr.album.cover_small) || '',
+          previewUrl: s.tr.preview || '',
+          trackViewUrl: ''
+        };
+      })
+    };
+  }
+
+  // iTunes Search API（fetch失敗時は自動でJSONPへフォールバック）
+  async function searchItunesCorsFreeV95(term, limit) {
+    const lim = limit || 8;
+    const base = 'https://itunes.apple.com/search';
+    try {
+      const ctrl = new AbortController();
+      const tid = setTimeout(function () { ctrl.abort(); }, 3200);
+      const res = await fetch(base + '?term=' + encodeURIComponent(term) + '&country=JP&entity=song&limit=' + lim, { signal: ctrl.signal });
+      clearTimeout(tid);
+      if (res.ok) {
+        const data = await res.json();
+        if (data && Array.isArray(data.results)) return data.results;
+      }
+    } catch (_) {}
+    const jData = await jsonpRequestV95(base, { term: term, country: 'JP', entity: 'song', limit: lim }, 4500);
+    return (jData && Array.isArray(jData.results)) ? jData.results : [];
+  }
+
+  /* ==========================================================================
+     4. CORS耐性付きオーディオ波形BPM解析フォールバック（OfflineAudioContext使用でiOS上限クラッシュ防止）
+     ========================================================================== */
+  const _v95PreviewUrlMetaMap = {};
+  function registerPreviewMetaV95(url, title, artist) {
+    if (url && title) {
+      _v95PreviewUrlMetaMap[url] = { title: title, artist: artist || '' };
+    }
+  }
+
+  async function fetchAudioBufferCorsSafeV95(url) {
+    if (!url) return null;
+    const endpoints = [
+      { u: url, t: 2400 },
+      { u: 'https://corsproxy.io/?url=' + encodeURIComponent(url), t: 4800 },
+      { u: 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url), t: 4800 }
+    ];
+    for (let i = 0; i < endpoints.length; i++) {
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(function () { ctrl.abort(); }, endpoints[i].t);
+        const res = await fetch(endpoints[i].u, { signal: ctrl.signal });
+        clearTimeout(tid);
+        if (res.ok) {
+          const buf = await res.arrayBuffer();
+          if (buf && buf.byteLength > 8000) return buf;
+        }
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  async function computeWaveformBpmSafeV95(arrayBuffer) {
+    try {
+      const OffCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      if (!OffCtx) return null;
+      // OfflineAudioContext を使うことで iOS Safari のハードウェア AudioContext 上限(4個)を消費しない
+      const decoderCtx = new OffCtx(1, 44100, 44100);
+      const audioBuf = await new Promise(function (resolve, reject) {
+        const p = decoderCtx.decodeAudioData(arrayBuffer.slice(0), resolve, reject);
+        if (p && typeof p.catch === 'function') p.catch(reject);
+      });
+      if (!audioBuf) return null;
+
+      const sr = audioBuf.sampleRate;
+      const maxDur = Math.min(22, audioBuf.duration);
+      const startSec = audioBuf.duration > 24 ? 3.0 : 0;
+      const frameLen = Math.floor(maxDur * sr);
+      if (frameLen < sr * 2.5) return null;
+
+      const off = new OffCtx(1, frameLen, sr);
+      const src = off.createBufferSource();
+      src.buffer = audioBuf;
+      const lp = off.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 240;
+      const hp = off.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 55;
+      src.connect(hp);
+      hp.connect(lp);
+      lp.connect(off.destination);
+      src.start(0, startSec, maxDur);
+      const rendered = await off.startRendering();
+      const channelData = rendered.getChannelData(0);
+
+      const envRate = 100;
+      const hop = Math.max(1, Math.floor(sr / envRate));
+      const envLen = Math.floor(channelData.length / hop);
+      const env = new Float32Array(envLen);
+      for (let i = 0; i < envLen; i++) {
+        let sum = 0;
+        const base = i * hop;
+        for (let j = 0; j < hop; j++) {
+          const v = channelData[base + j];
+          sum += v * v;
+        }
+        env[i] = Math.sqrt(sum / hop);
+      }
+
+      const onset = new Float32Array(envLen);
+      for (let i = 1; i < envLen; i++) {
+        const d = env[i] - env[i - 1];
+        onset[i] = d > 0 ? d : 0;
+      }
+
+      let bestBpm = 120;
+      let bestScore = -1;
+      for (let bpm = 68; bpm <= 188; bpm += 0.5) {
+        const lagInt = Math.round((60 / bpm) * envRate);
+        if (lagInt < 1 || lagInt >= envLen / 2) continue;
+        let corr = 0;
+        for (let i = 0; i < envLen - lagInt; i++) {
+          corr += onset[i] * onset[i + lagInt];
+        }
+        const weight = (bpm >= 85 && bpm <= 162) ? 1.08 : 1.0;
+        const score = (corr / (envLen - lagInt)) * weight;
+        if (score > bestScore) {
+          bestScore = score;
+          bestBpm = bpm;
+        }
+      }
+      let rounded = Math.round(bestBpm);
+      if (rounded < 72 && rounded * 2 <= 175) rounded *= 2;
+      if (rounded > 184) rounded = Math.round(rounded / 2);
+      return Math.max(45, Math.min(235, rounded));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /* ==========================================================================
+     5. 統合 BPM & 楽曲メタデータ解決エンジン（v95ResolveSongBpmAndMeta）
+     ========================================================================== */
+  function makeBpmCacheKeyV95(title, artistHint, scope) {
+    const t = normKeyV95(stripSongSuffixV95(title));
+    const a = !isGenericArtistV95(artistHint)
+      ? normKeyV95(toSearchableArtistNameV95(artistHint))
+      : ((scope && scope !== '__ALL_FAV__' && scope !== '__NONE__')
+          ? normKeyV95(toSearchableArtistNameV95(scope))
+          : normKeyV95(getFavoriteArtistsV95().slice(0, 2).join('|')));
+    return t + '__' + a;
+  }
+
+  async function v95ResolveSongBpmAndMeta(rawTitle, artistHint, priorityScope, options) {
+    const opts = options || {};
+    const st = getSt();
+    const cleanTitle = String(rawTitle || '').trim();
+    if (!cleanTitle) return null;
+
+    const scope = priorityScope || (st && st.importPriorityArtist) || '__ALL_FAV__';
+    const cKey = makeBpmCacheKeyV95(cleanTitle, artistHint, scope);
+
+    if (!opts.forceRefresh && st && st.v95BpmCache && st.v95BpmCache[cKey] && st.v95BpmCache[cKey].bpm) {
+      return st.v95BpmCache[cKey];
+    }
+
+    // Step 1: 内蔵リファレンスBPM辞書チェック
+    const dictHit = lookupReferenceCatalogV95(cleanTitle, artistHint, scope);
+    if (dictHit && !dictHit.deferToFavCheck) {
+      const resolved = {
+        title: dictHit.title,
+        artist: dictHit.artist,
+        album: '',
+        bpm: dictHit.bpm,
+        beat: dictHit.beat || '4拍',
+        isPriority: dictHit.isPriority,
+        bpmVerified: true,
+        source: 'ref_dict',
+        altTracks: []
+      };
+      if (st && st.v95BpmCache) st.v95BpmCache[cKey] = resolved;
+      return resolved;
+    }
+
+    // Step 2: Deezer JSONP (CORSフリー！曲名＋優先アーティストで検索 ➔ /track/{id} から正確なBPM数値を取得)
+    const dzHit = await searchDeezerWithBpmJsonpV95(cleanTitle, artistHint, scope);
+    if (dzHit && dzHit.bpm) {
+      const resolved = {
+        title: dzHit.title || cleanTitle,
+        artist: dzHit.artist || artistHint || '',
+        album: dzHit.album || '',
+        previewUrl: dzHit.previewUrl || '',
+        refUrl: '',
+        bpm: dzHit.bpm,
+        beat: (dictHit && dictHit.beat) || '4拍',
+        isPriority: dzHit.isPriority,
+        bpmVerified: true,
+        source: 'deezer_jsonp',
+        altTracks: dzHit.altCandidates || []
+      };
+      if (st && st.v95BpmCache) st.v95BpmCache[cKey] = resolved;
+      return resolved;
+    }
+
+    // もし優先アーティストに同名曲が無く、保留していた内蔵リファレンス辞書ヒットがあれば採用
+    if (dictHit) {
+      const resolved = {
+        title: dictHit.title,
+        artist: dictHit.artist,
+        album: (dzHit && dzHit.album) || '',
+        previewUrl: (dzHit && dzHit.previewUrl) || '',
+        bpm: dictHit.bpm,
+        beat: dictHit.beat || '4拍',
+        isPriority: dictHit.isPriority,
+        bpmVerified: true,
+        source: 'ref_dict',
+        altTracks: (dzHit && dzHit.altCandidates) || []
+      };
+      if (st && st.v95BpmCache) st.v95BpmCache[cKey] = resolved;
+      return resolved;
+    }
+
+    // Step 3: iTunes JSONP + CORSセーフ波形BPM解析（Deezerでbpm:0だった邦楽曲などの救済）
+    let previewToAnalyze = opts.previewUrlHint || (dzHit && dzHit.previewUrl) || '';
+    let bestTitle = (dzHit && dzHit.title) || cleanTitle;
+    let bestArtist = (dzHit && dzHit.artist) || artistHint || '';
+    let bestAlbum = (dzHit && dzHit.album) || '';
+    let bestRefUrl = '';
+    let isPrio = !!(dzHit && dzHit.isPriority);
+    let altTracks = (dzHit && dzHit.altCandidates) || [];
+
+    if (!previewToAnalyze || !bestArtist) {
+      const fav0 = (!isGenericArtistV95(artistHint))
+        ? toSearchableArtistNameV95(artistHint)
+        : ((scope && scope !== '__ALL_FAV__' && scope !== '__NONE__')
+            ? toSearchableArtistNameV95(scope)
+            : (getFavoriteArtistsV95()[0] ? toSearchableArtistNameV95(getFavoriteArtistsV95()[0]) : ''));
+      const itTerm = fav0 ? (cleanTitle + ' ' + fav0) : cleanTitle;
+      let itRows = await searchItunesCorsFreeV95(itTerm, 6);
+      if (!itRows.length && fav0) {
+        itRows = await searchItunesCorsFreeV95(cleanTitle, 6);
+      }
+      if (itRows.length > 0) {
+        const qNorm = normKeyV95(stripSongSuffixV95(cleanTitle));
+        itRows.sort(function (a, b) {
+          const rA = getPriorityArtistRankV95(a.artistName, scope);
+          const rB = getPriorityArtistRankV95(b.artistName, scope);
+          if (rA !== -1 && rB === -1) return -1;
+          if (rA === -1 && rB !== -1) return 1;
+          const sA = editSimV95(qNorm, normKeyV95(stripSongSuffixV95(a.trackName))) - calcCoverKaraokePenaltyV95(cleanTitle, a.trackName, a.artistName, a.collectionName);
+          const sB = editSimV95(qNorm, normKeyV95(stripSongSuffixV95(b.trackName))) - calcCoverKaraokePenaltyV95(cleanTitle, b.trackName, b.artistName, b.collectionName);
+          return sB - sA;
+        });
+        const topIt = itRows[0];
+        topIt && registerPreviewMetaV95(topIt.previewUrl, topIt.trackName, topIt.artistName);
+        previewToAnalyze = previewToAnalyze || topIt.previewUrl || '';
+        bestTitle = stripSongSuffixV95(topIt.trackName) || bestTitle;
+        bestArtist = topIt.artistName || bestArtist;
+        bestAlbum = topIt.collectionName || bestAlbum;
+        bestRefUrl = topIt.trackViewUrl || '';
+        isPrio = getPriorityArtistRankV95(bestArtist, scope) !== -1;
+        if (!altTracks.length) altTracks = itRows.slice(0, 6);
+      }
+    }
+
+    let waveBpm = null;
+    if (previewToAnalyze) {
+      const audioBuf = await fetchAudioBufferCorsSafeV95(previewToAnalyze);
+      if (audioBuf) {
+        waveBpm = await computeWaveformBpmSafeV95(audioBuf);
+      }
+    }
+
+    if (waveBpm) {
+      const resolved = {
+        title: bestTitle,
+        artist: bestArtist,
+        album: bestAlbum,
+        previewUrl: previewToAnalyze,
+        refUrl: bestRefUrl,
+        bpm: waveBpm,
+        beat: '4拍',
+        isPriority: isPrio,
+        bpmVerified: true,
+        source: 'waveform_cors_safe',
+        altTracks: altTracks
+      };
+      if (st && st.v95BpmCache) st.v95BpmCache[cKey] = resolved;
+      return resolved;
+    }
+
+    return dzHit ? {
+      title: bestTitle,
+      artist: bestArtist,
+      album: bestAlbum,
+      previewUrl: previewToAnalyze,
+      refUrl: bestRefUrl,
+      bpm: null,
+      beat: '4拍',
+      isPriority: isPrio,
+      bpmVerified: false,
+      source: 'meta_only',
+      altTracks: altTracks
+    } : null;
+  }
+  window.v95ResolveSongBpmAndMeta = v95ResolveSongBpmAndMeta;
+
+  // アプリ全体の detectBpmFromAudioUrl / computeAudioBufferBpm を CORS回避版へ全面アップグレード！
+  window.computeAudioBufferBpm = computeWaveformBpmSafeV95;
+  window.detectBpmFromAudioUrl = async function (url, titleHint, artistHint) {
+    const meta = (url && _v95PreviewUrlMetaMap[url]) || null;
+    const t = titleHint || (meta && meta.title) || '';
+    const a = artistHint || (meta && meta.artist) || '';
+    if (t) {
+      const res = await v95ResolveSongBpmAndMeta(t, a, '__ALL_FAV__', { previewUrlHint: url });
+      if (res && res.bpm) return res.bpm;
+    }
+    if (!url) return null;
+    const buf = await fetchAudioBufferCorsSafeV95(url);
+    if (!buf) return null;
+    return await computeWaveformBpmSafeV95(buf);
+  };
+
+  /* ==========================================================================
+     6. 「📋 セトリ貼付」完全刷新：曲名だけでも即座にBPM自動取得 ＆ 保存時待機保証
+     ========================================================================== */
+  let v95ImportRows = [];
+  let v95AutoTimer = null;
+  let v95ActiveResolvePromise = null;
+  let v95ResolveJobToken = 0;
+
+  const DATE_HEADER_RE_V95 = /^(?:(20\d{2})[\s/\.\-年]+)?(\d{1,2})[/\.\-月](\d{1,2})日?(?:\s*(?:live|set\s*list|セットリスト|ライブ|本番).*)?$/i;
+  const TITLE_NUM_WORD_RE_V95 = /(?:^|\s)(?:after|route|highway|no\.?|part|pt\.?|vol\.?|op\.?|blink|sum|maroon|apollo|mambo|psalm)$|['’]$/i;
+  const NON_TRACK_NUM_UNIT_RE_V95 = /^(?:days|rings|miles|seconds|minutes|hours|years|ways|steps|words|tears|colors|little)\b/i;
+
+  function setImportBpmBannerV95(state, text) {
+    const sec = document.getElementById('importPreviewSection');
+    if (!sec) return;
+    let bar = document.getElementById('v95ImportBpmStatusBanner');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'v95ImportBpmStatusBanner';
+      const listEl = document.getElementById('importPreviewCardsList');
+      if (listEl && listEl.parentNode === sec) {
+        sec.insertBefore(bar, listEl);
+      } else {
+        sec.appendChild(bar);
+      }
+    }
+    if (!state) {
+      bar.classList.add('hidden');
+      return;
+    }
+    bar.classList.remove('hidden', 'is-loading', 'is-done');
+    bar.classList.add(state === 'loading' ? 'is-loading' : 'is-done');
+    bar.innerHTML = '<span>' + escHtml(text) + '</span>';
+  }
+
+  window.clearImportAll = function () {
+    const ta = document.getElementById('importRawText');
+    if (ta) ta.value = '';
+    v95ImportRows = [];
+    if (typeof parsedImportSongsCache !== 'undefined') parsedImportSongsCache = [];
+    v95ResolveJobToken++;
+    setImportBpmBannerV95('', '');
+    window.renderImportPreviewCards();
+  };
+
+  window.parseImportText = function () {
+    const raw = (document.getElementById('importRawText') ? document.getElementById('importRawText').value : '').trim();
+    if (!raw) {
+      v95ImportRows = [];
+      if (typeof parsedImportSongsCache !== 'undefined') parsedImportSongsCache = [];
+      setImportBpmBannerV95('', '');
+      window.renderImportPreviewCards();
+      return [];
+    }
+
+    const st = getSt();
+    const scope = (st && st.importPriorityArtist) || '__ALL_FAV__';
+    const rawLines = raw.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+
+    // 複数行が「1 Song」「2 Song」（ドット無しの連番）形式かどうかを判定
+    let bareNumberedCount = 0;
+    rawLines.forEach(function (l) {
+      if (/^\d{1,2}\s+[A-Za-zぁ-んァ-ヶ一-龠]/.test(l)) bareNumberedCount++;
+    });
+    const allowBareTrackNum = (bareNumberedCount >= 2);
+
+    const result = [];
+
+    rawLines.forEach(function (rawLn) {
+      const line = rawLn.replace(/^```.*$/, '').replace(/\*\*/g, '').trim();
+      if (!line) return;
+      if (/^(total\s+\d+|set\s*list|セットリスト|曲順|アンコール|encore|stick\s*count\s*pro|page\s*\d+)[:：]?$/i.test(line)) return;
+
+      // 日付ヘッダー行（例: "2027 12/26"）は曲として誤登録せず、新しいセットリスト名に自動反映！
+      const dm = line.match(DATE_HEADER_RE_V95);
+      if (dm) {
+        const nameInp = document.getElementById('importNewSetlistNameInput');
+        if (nameInp) {
+          const curVal = nameInp.value.trim();
+          const yr = dm[1] || String(new Date().getFullYear());
+          const mo = String(dm[2]).padStart(2, '0');
+          const da = String(dm[3]).padStart(2, '0');
+          const suggestedName = yr + '/' + mo + '/' + da + ' LIVEセット';
+          if (!curVal || /^\d{4}\/\d{2}\/\d{2}\s+LIVEセット$/.test(curVal)) {
+            nameInp.value = suggestedName;
+          }
+        }
+        return;
+      }
+
+      let explicitCode = '';
+      const codeBracket = line.match(/\[\s*(\d{3})\s*\]/);
+      if (codeBracket) explicitCode = codeBracket[1];
+
+      let work = line.replace(/\[\s*\d{3}\s*\]/g, '').trim();
+      // 先頭の曲番除去（"8 Days A Week" や "7 Rings" のような曲頭数字を壊さない安全設計）
+      const dotNumMatch = work.match(/^\s*(?:[\-\*•・▶▷]+\s*)?(?:#\d{1,3}\s+|\d{1,3}[\.\):：\-、]+\s*|M-?\d{1,2}[\.\)\s:：\-]+|[①-⑳]\s*|\(\d{1,2}\)\s*)/i);
+      if (dotNumMatch) {
+        work = work.slice(dotNumMatch[0].length).trim();
+      } else if (allowBareTrackNum) {
+        const bareM = work.match(/^(\d{1,2})\s+(.+)$/);
+        if (bareM && !NON_TRACK_NUM_UNIT_RE_V95.test(bareM[2])) {
+          work = bareM[2].trim();
+        }
+      } else {
+        work = work.replace(/^\s*[\-\*•・▶▷]+\s*/, '').trim();
+      }
+
+      if (!work) return;
+      if ((work.match(/[A-Za-z0-9ぁ-んァ-ヶ一-龠]/g) || []).length < 2) return;
+
+      let beat = '4拍';
+      let hasExplicitBeat = false;
+      if (/シャッフル|shuffle/i.test(work)) { beat = 'シャッフル'; hasExplicitBeat = true; }
+      else if (/6\s*\/\s*8/.test(work)) { beat = '6/8拍子'; hasExplicitBeat = true; }
+      else if (/7拍|7\s*\/\s*4/.test(work)) { beat = '7拍'; hasExplicitBeat = true; }
+      else if (/5拍|5\s*\/\s*4/.test(work)) { beat = '5拍'; hasExplicitBeat = true; }
+      else if (/3拍|ワルツ|waltz|3\s*\/\s*4/i.test(work)) { beat = '3拍'; hasExplicitBeat = true; }
+      else if (/2拍|2\s*\/\s*4/i.test(work)) { beat = '2拍'; hasExplicitBeat = true; }
+
+      // スラッシュは前後に空白がある「 / 」の時のみメモ区切りとして扱う（"AC/DC" や "12/26" を保護！）
+      const parts = work.split(/\s+\/\s+|\s*(?:｜|\||📝)\s*/);
+      let head = parts[0]
+        .replace(/\(\s*(?:4拍|3拍|2拍|5拍|7拍|6\/8拍子|シャッフル)\s*\)/g, '')
+        .trim();
+      const memoText = parts.slice(1).join(' / ').trim();
+
+      // 明示BPM抽出（"One After 909" や "Route 66" の末尾数字を決して削らない！）
+      let explicitBpm = null;
+      const mExp = head.match(/(?:BPM\s*[:=：]?\s*(\d{2,3})|(\d{2,3})\s*BPM|\[\s*(\d{2,3})\s*(?:BPM)?\s*\]|\(\s*(\d{2,3})\s*(?:BPM)?\s*\))/i);
+      if (mExp) {
+        const cand = parseInt(mExp[1] || mExp[2] || mExp[3] || mExp[4], 10);
+        if (cand >= 40 && cand <= 240) {
+          explicitBpm = cand;
+          head = (head.slice(0, mExp.index) + ' ' + head.slice(mExp.index + mExp[0].length)).trim();
+        }
+      } else {
+        const mTail = head.match(/^(.*?)[\s\-ー:：]+(\d{2,3})$/);
+        if (mTail) {
+          const prefix = mTail[1].trim();
+          const cand = parseInt(mTail[2], 10);
+          if (cand >= 45 && cand <= 240 && prefix && !TITLE_NUM_WORD_RE_V95.test(prefix)) {
+            explicitBpm = cand;
+            head = prefix;
+          }
+        }
+      }
+
+      let titlePart = head || work;
+      let explicitArtist = '';
+      const artistSplit = titlePart.match(/^(.+?)\s+(?:-\s+|\s*／\s*)(.+)$/);
+      if (artistSplit && artistSplit[1] && artistSplit[2] && !/^\d+$/.test(artistSplit[2])) {
+        titlePart = artistSplit[1].trim();
+        explicitArtist = artistSplit[2].trim();
+      }
+
+      // 1. 既存曲DBチェック（ただし以前CORS失敗で未検証120BPMのまま保存された曲は再取得対象にする！）
+      const masterHit = (explicitCode && st && st.masterCatalog && st.masterCatalog[explicitCode])
+        ? st.masterCatalog[explicitCode]
+        : (explicitArtist
+            ? window.findMasterByFuzzyTitle(titlePart, explicitArtist, scope)
+            : window.findBestFuzzyMasterMatch(titlePart, scope));
+
+      let masterIsVerified = false;
+      let isPriorityHit = false;
+      if (masterHit) {
+        const pRank = getPriorityArtistRankV95(masterHit.artist, scope);
+        isPriorityHit = (pRank !== -1);
+        masterIsVerified = !!(masterHit.bpmVerified || masterHit.bpm !== 120 || masterHit.artist === 'Tempo Anchor');
+      }
+
+      // 2. 同期キャッシュ＆内蔵リファレンス辞書での即時0秒解決チェック
+      const cKey = makeBpmCacheKeyV95(titlePart, explicitArtist, scope);
+      const cachedHit = (st && st.v95BpmCache && st.v95BpmCache[cKey] && st.v95BpmCache[cKey].bpm) ? st.v95BpmCache[cKey] : null;
+      const syncDictHit = (!cachedHit && !explicitBpm) ? lookupReferenceCatalogV95(titlePart, explicitArtist, scope) : null;
+      const instantHit = cachedHit || ((syncDictHit && !syncDictHit.deferToFavCheck) ? syncDictHit : null);
+
+      let finalTitle = titlePart;
+      let finalBpm = 120;
+      let finalBeat = beat;
+      let finalArtist = explicitArtist;
+      let finalAlbum = '';
+      let finalRefUrl = '';
+      let bpmResolved = false;
+      let needsAsyncLookup = false;
+      let statusTag = '';
+
+      if (explicitBpm) {
+        finalBpm = explicitBpm;
+        if (masterHit) {
+          finalTitle = masterHit.title || titlePart;
+          finalArtist = explicitArtist || masterHit.artist || '';
+          finalAlbum = masterHit.album || '';
+        } else if (instantHit) {
+          finalTitle = instantHit.title || titlePart;
+          finalArtist = explicitArtist || instantHit.artist || '';
+        }
+        bpmResolved = true;
+        statusTag = 'explicit';
+      } else if (masterHit && masterIsVerified) {
+        finalTitle = masterHit.title;
+        finalBpm = masterHit.bpm;
+        finalBeat = hasExplicitBeat ? beat : (masterHit.beat || '4拍');
+        finalArtist = explicitArtist || masterHit.artist || '';
+        finalAlbum = masterHit.album || '';
+        finalRefUrl = masterHit.refUrl || '';
+        bpmResolved = true;
+        statusTag = 'db_verified';
+      } else if (instantHit) {
+        finalTitle = instantHit.title || titlePart;
+        finalBpm = instantHit.bpm;
+        finalBeat = hasExplicitBeat ? beat : (instantHit.beat || '4拍');
+        finalArtist = explicitArtist || instantHit.artist || '';
+        finalAlbum = instantHit.album || '';
+        finalRefUrl = instantHit.refUrl || '';
+        isPriorityHit = !!instantHit.isPriority;
+        bpmResolved = true;
+        statusTag = 'instant_resolved';
+      } else {
+        // 優先アーティスト未登録でも必ず非同期CORSフリー検索を起動する！
+        needsAsyncLookup = true;
+        statusTag = 'pending';
+        if (masterHit) {
+          finalArtist = explicitArtist || (!isGenericArtistV95(masterHit.artist) ? masterHit.artist : '');
+        }
+      }
+
+      result.push({
+        id: 'imp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        rawQueryTitle: titlePart,
+        code: masterHit ? masterHit.code : '',
+        isDbMatched: !!(masterHit && masterIsVerified),
+        isPriorityMatched: isPriorityHit,
+        explicitBpm: explicitBpm,
+        hasExplicitBeat: hasExplicitBeat,
+        title: finalTitle,
+        bpm: finalBpm,
+        beat: finalBeat,
+        artist: finalArtist,
+        album: finalAlbum,
+        refUrl: finalRefUrl,
+        memo: memoText || (masterHit ? (masterHit.memo || '') : ''),
+        bpmResolvedV95: bpmResolved,
+        needsBpmLookupV95: needsAsyncLookup,
+        appleStatus: needsAsyncLookup ? 'searching' : (bpmResolved ? 'fav_hit' : ''),
+        altTracks: []
+      });
+    });
+
+    v95ImportRows = result;
+    if (typeof parsedImportSongsCache !== 'undefined') parsedImportSongsCache = result;
+    window.renderImportPreviewCards();
+
+    const pendingCnt = result.filter(function (r) { return r.needsBpmLookupV95; }).length;
+    if (v95AutoTimer) clearTimeout(v95AutoTimer);
+    if (pendingCnt > 0) {
+      setImportBpmBannerV95('loading', '⏳ 原曲BPMを自動取得中... (残り ' + pendingCnt + ' / 全' + result.length + '曲)');
+      v95AutoTimer = setTimeout(function () {
+        window.v93ResolveImportBpmsByPriority(false);
+      }, 240);
+    } else if (result.length > 0) {
+      setImportBpmBannerV95('done', '✅ 全' + result.length + '曲の原曲BPMを自動反映しました！（そのまま保存できます）');
+    }
+
+    return result;
+  };
+
+  // 非同期並列ワーカー（3並列）で全行のBPMをCORSフリー取得
+  window.v93ResolveImportBpmsByPriority = async function (manualTrigger) {
+    if (!v95ImportRows.length) {
+      window.parseImportText();
+    }
+    if (!v95ImportRows.length) {
+      if (manualTrigger && typeof window.showFloatingToast === 'function') {
+        window.showFloatingToast('ℹ️ 先に①の欄へ曲リストを貼り付けるか入力してください');
+      }
+      return;
+    }
+
+    const st = getSt();
+    const scope = (st && st.importPriorityArtist) || '__ALL_FAV__';
+    const myTok = ++v95ResolveJobToken;
+
+    const targets = v95ImportRows.filter(function (r) {
+      if (r.explicitBpm) return false;
+      if (manualTrigger) return true;
+      return !r.bpmResolvedV95 || r.needsBpmLookupV95;
+    });
+
+    if (!targets.length) {
+      setImportBpmBannerV95('done', '✅ 全' + v95ImportRows.length + '曲の原曲BPMが反映済みです！');
+      if (manualTrigger && typeof window.showFloatingToast === 'function') {
+        window.showFloatingToast('✅ 全曲の原曲BPMが反映済みです！');
+      }
+      return;
+    }
+
+    targets.forEach(function (r) { r.appleStatus = 'searching'; });
+    window.renderImportPreviewCards();
+
+    let completed = 0;
+    let successCnt = 0;
+
+    const runPromise = (async function () {
+      let cursor = 0;
+      const concurrency = Math.min(3, targets.length);
+
+      async function worker() {
+        while (cursor < targets.length) {
+          if (myTok !== v95ResolveJobToken) return;
+          const row = targets[cursor++];
+          if (!row) continue;
+
+          setImportBpmBannerV95('loading', '⏳ CORS回避エンジンで原曲BPMを取得中... (' + completed + ' / ' + targets.length + '曲)');
+
+          const resolved = await v95ResolveSongBpmAndMeta(
+            row.rawQueryTitle || row.title,
+            row.artist,
+            scope,
+            { forceRefresh: !!manualTrigger }
+          );
+          if (myTok !== v95ResolveJobToken) return;
+
+          completed++;
+          if (resolved && resolved.bpm) {
+            row.bpm = resolved.bpm;
+            row.title = resolved.title || row.title;
+            if (resolved.artist) row.artist = resolved.artist;
+            if (resolved.album) row.album = resolved.album;
+            if (resolved.refUrl) row.refUrl = resolved.refUrl;
+            if (!row.hasExplicitBeat && resolved.beat) row.beat = resolved.beat;
+            row.isPriorityMatched = !!resolved.isPriority;
+            row.bpmResolvedV95 = true;
+            row.needsBpmLookupV95 = false;
+            row.appleStatus = (getFavoriteArtistsV95().length > 0 && scope !== '__NONE__' && !resolved.isPriority)
+              ? 'other_applied'
+              : 'fav_hit';
+            if (Array.isArray(resolved.altTracks) && resolved.altTracks.length) {
+              row.altTracks = resolved.altTracks;
+            }
+            successCnt++;
+          } else {
+            row.needsBpmLookupV95 = false;
+            row.appleStatus = 'unresolved';
+            if (resolved && Array.isArray(resolved.altTracks)) row.altTracks = resolved.altTracks;
+          }
+
+          setImportBpmBannerV95('loading', '⏳ 原曲BPMを取得中... (' + completed + ' / ' + targets.length + '曲)');
+          window.renderImportPreviewCards();
+        }
+      }
+
+      const workers = [];
+      for (let w = 0; w < concurrency; w++) workers.push(worker());
+      await Promise.all(workers);
+
+      if (myTok !== v95ResolveJobToken) return;
+      if (st && typeof window.saveState === 'function') window.saveState();
+
+      const totalResolved = v95ImportRows.filter(function (r) { return r.bpmResolvedV95 || r.explicitBpm; }).length;
+      setImportBpmBannerV95(
+        'done',
+        '✅ 全' + v95ImportRows.length + '曲中 ' + totalResolved + '曲 の原曲BPMを自動反映しました！'
+      );
+      window.renderImportPreviewCards();
+
+      if (manualTrigger && typeof window.showFloatingToast === 'function') {
+        window.showFloatingToast('🎉 ' + totalResolved + ' / ' + v95ImportRows.length + '曲の原曲BPMを自動取得しました！');
+      }
+    })();
+
+    v95ActiveResolvePromise = runPromise;
+    try {
+      await runPromise;
+    } finally {
+      if (v95ActiveResolvePromise === runPromise) v95ActiveResolvePromise = null;
+    }
+  };
+
+  window.renderImportPreviewCards = function () {
+    const sec = document.getElementById('importPreviewSection');
+    const listEl = document.getElementById('importPreviewCardsList');
+    const cntEl = document.getElementById('parsedCountDisplay');
+    if (cntEl) cntEl.textContent = String(v95ImportRows.length);
+    if (!sec || !listEl) return;
+
+    if (!v95ImportRows.length) {
+      sec.classList.add('hidden');
+      listEl.innerHTML = '';
+      return;
+    }
+    sec.classList.remove('hidden');
+
+    listEl.innerHTML = v95ImportRows.map(function (s, idx) {
+      let badgeCls = 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+      let badgeTxt = '新規';
+      if (s.appleStatus === 'searching') {
+        badgeCls = 'bg-sky-500/25 text-sky-200 border-sky-400/60 animate-pulse';
+        badgeTxt = '⏳BPM取得';
+      } else if (s.explicitBpm) {
+        badgeCls = 'bg-cyan-500/25 text-cyan-200 border-cyan-400/60';
+        badgeTxt = '✍️指定BPM';
+      } else if (s.isDbMatched) {
+        badgeCls = 'bg-emerald-500/25 text-emerald-200 border-emerald-400/60';
+        badgeTxt = 'DB[' + (s.code || '済') + ']';
+      } else if (s.appleStatus === 'fav_hit' || s.bpmResolvedV95) {
+        badgeCls = s.appleStatus === 'other_applied'
+          ? 'bg-amber-500/25 text-amber-200 border-amber-400/65'
+          : 'bg-emerald-500/25 text-emerald-200 border-emerald-400/65';
+        badgeTxt = s.appleStatus === 'other_applied' ? '🎵候補BPM' : '👑原曲BPM';
+      } else if (s.appleStatus === 'unresolved') {
+        badgeCls = 'bg-slate-800 text-slate-300 border-slate-600';
+        badgeTxt = '手動120';
+      }
+
+      const subLine = s.artist
+        ? ((s.isPriorityMatched ? '👑 ' : '💿 ') + escHtml(s.artist) + (s.album ? ' • ' + escHtml(s.album) : '') + ' (' + (s.bpm || 120) + ' BPM • ' + escHtml(s.beat || '4拍') + ')')
+        : (s.appleStatus === 'searching' ? '🔍 データベースから原曲BPMを検索しています...' : '');
+
+      return '<div class="bg-slate-900 px-2 py-1.5 rounded-xl border ' + (s.bpmResolvedV95 ? 'border-emerald-500/45' : 'border-cyan-500/35') + ' space-y-1">' +
+        '<div class="flex items-center gap-1.5">' +
+          '<span class="text-[10px] font-mono font-black text-slate-400 w-5 shrink-0">#' + String(idx + 1).padStart(2, '0') + '</span>' +
+          '<span class="px-1.5 py-0.5 rounded text-[9.5px] font-mono font-black border shrink-0 ' + badgeCls + '">' + badgeTxt + '</span>' +
+          '<input type="text" value="' + escHtml(s.title) + '" onchange="updateImportPreviewRow(' + idx + ', \'title\', this.value)" class="flex-1 min-w-0 bg-slate-950 text-white font-bold text-xs px-2 py-1 rounded-lg border border-slate-700 focus:outline-none focus:border-cyan-400">' +
+          '<input type="number" min="40" max="240" value="' + (s.bpm || 120) + '" oninput="updateImportPreviewRow(' + idx + ', \'bpm\', this.value)" class="w-14 bg-slate-950 text-cyan-300 font-mono font-black text-xs text-center py-1 rounded-lg border border-slate-700 focus:outline-none focus:border-cyan-400 shrink-0">' +
+          '<button type="button" onclick="removeImportPreviewRow(' + idx + ')" class="text-slate-400 hover:text-rose-400 px-1 font-bold text-xs shrink-0">✕</button>' +
+        '</div>' +
+        (subLine ? '<div class="text-[9.5px] text-slate-300 pl-6 truncate">' + subLine + '</div>' : '') +
+      '</div>';
+    }).join('');
+  };
+
+  window.updateImportPreviewRow = async function (idx, field, val) {
+    const item = v95ImportRows[idx];
+    if (!item) return;
+    const st = getSt();
+    const scope = (st && st.importPriorityArtist) || '__ALL_FAV__';
+    if (field === 'title') {
+      item.title = String(val || '').trim();
+      item.rawQueryTitle = item.title;
+      if (!item.title) return;
+      item.appleStatus = 'searching';
+      window.renderImportPreviewCards();
+      const res = await v95ResolveSongBpmAndMeta(item.title, '', scope, { forceRefresh: false });
+      if (res && res.bpm) {
+        item.bpm = res.bpm;
+        item.artist = res.artist || item.artist;
+        item.album = res.album || '';
+        item.beat = res.beat || item.beat;
+        item.bpmResolvedV95 = true;
+        item.needsBpmLookupV95 = false;
+        item.appleStatus = 'fav_hit';
+      } else {
+        item.appleStatus = 'unresolved';
+      }
+      window.renderImportPreviewCards();
+    } else if (field === 'bpm') {
+      item.bpm = Math.max(40, Math.min(240, Math.round(Number(val) || 120)));
+      item.explicitBpm = item.bpm;
+      item.bpmResolvedV95 = true;
+      item.needsBpmLookupV95 = false;
+    }
+  };
+
+  window.removeImportPreviewRow = function (idx) {
+    v95ImportRows.splice(idx, 1);
+    if (typeof parsedImportSongsCache !== 'undefined') parsedImportSongsCache = v95ImportRows;
+    window.renderImportPreviewCards();
+  };
+
+  window.addBlankRowToImportPreview = function () {
+    v95ImportRows.push({
+      id: 'imp_' + Date.now(),
+      rawQueryTitle: '',
+      code: '',
+      isDbMatched: false,
+      isPriorityMatched: false,
+      title: '',
+      bpm: 120,
+      beat: '4拍',
+      artist: '',
+      album: '',
+      refUrl: '',
+      memo: '',
+      bpmResolvedV95: false,
+      needsBpmLookupV95: false,
+      appleStatus: ''
+    });
+    if (typeof parsedImportSongsCache !== 'undefined') parsedImportSongsCache = v95ImportRows;
+    window.renderImportPreviewCards();
+  };
+
+  // 保存ボタン押下時：まだBPM自動取得中の曲があれば完了まで待ってからDB＆セトリへ保存（120BPMのまま保存される事故を防止！）
+  let _v95SavingImport = false;
+  window.executeImport = async function (mode) {
+    if (_v95SavingImport) return;
+    const st = getSt();
+    if (!st) return;
+
+    if (!v95ImportRows.length) {
+      window.parseImportText();
+    }
+    const validPreview = v95ImportRows.filter(function (s) { return String(s.title || '').trim().length > 0; });
+    if (!validPreview.length) {
+      if (typeof window.showFloatingToast === 'function') {
+        window.showFloatingToast('⚠️ 取り込む曲がありません。曲リストを貼り付けるか入力してください');
+      }
+      return;
+    }
+
+    _v95SavingImport = true;
+    const saveBtns = document.querySelectorAll('#importModal button[onclick^="executeImport"]');
+    const origBtnLabels = [];
+    saveBtns.forEach(function (b, i) {
+      origBtnLabels[i] = b.innerHTML;
+      b.disabled = true;
+    });
+
+    try {
+      const stillPending = v95ImportRows.some(function (r) {
+        return String(r.title || '').trim().length > 0 && r.needsBpmLookupV95 && !r.explicitBpm;
+      });
+      if (v95ActiveResolvePromise || stillPending) {
+        if (saveBtns[0]) saveBtns[0].textContent = '⏳ 原曲BPMを自動取得して保存中...';
+        if (v95AutoTimer) {
+          clearTimeout(v95AutoTimer);
+          v95AutoTimer = null;
+        }
+        if (v95ActiveResolvePromise) {
+          await v95ActiveResolvePromise;
+        } else {
+          await window.v93ResolveImportBpmsByPriority(false);
+        }
+      }
+
+      const songs = v95ImportRows
+        .map(function (s) { return Object.assign({}, s, { title: String(s.title || '').trim() }); })
+        .filter(function (s) { return s.title.length > 0; });
+
+      const scope = st.importPriorityArtist || '__ALL_FAV__';
+      const defaultBandName = (scope && scope !== '__ALL_FAV__' && scope !== '__NONE__') ? scope : 'Original / Band';
+      let newlyRegisteredCount = 0;
+      let updatedDbCount = 0;
+
+      const finalizedSongs = songs.map(function (s, idx) {
+        const safeBpm = Math.max(40, Math.min(240, Math.round(Number(s.bpm) || 120)));
+        const verified = !!(s.bpmResolvedV95 || s.explicitBpm || safeBpm !== 120);
+
+        let master = (s.code && st.masterCatalog && st.masterCatalog[s.code])
+          ? st.masterCatalog[s.code]
+          : window.findMasterByFuzzyTitle(s.title, s.artist, scope);
+
+        if (master) {
+          updatedDbCount++;
+          // 重要修正：以前120BPMで仮登録されていた既存DB曲も、今回取得した原曲BPMで確実に上書き更新する！
+          if (s.explicitBpm || (verified && (!master.bpmVerified || master.bpm === 120))) {
+            master.bpm = safeBpm;
+            master.bpmVerified = true;
+          }
+          if (s.title && normKeyV95(master.title) !== normKeyV95(s.title) && s.bpmResolvedV95) {
+            master.title = s.title;
+          }
+          if (s.artist && isGenericArtistV95(master.artist)) {
+            master.artist = s.artist;
+          }
+          if (s.beat && s.beat !== '4拍' && (!master.beat || master.beat === '4拍')) {
+            master.beat = s.beat;
+          }
+          if (s.memo && !master.memo) master.memo = s.memo;
+        } else {
+          const newCode = getNextAvailableCode();
+          const normLinks = normalizeRefLinksArray([], s.refUrl || '');
+          master = {
+            code: newCode,
+            title: s.title,
+            artist: s.artist || defaultBandName,
+            album: s.album || '',
+            bpm: safeBpm,
+            bpmVerified: verified,
+            beat: s.beat || '4拍',
+            memo: s.memo || '',
+            analysis: '',
+            refUrl: s.refUrl || '',
+            refLinks: normLinks
+          };
+          st.masterCatalog[newCode] = master;
+          newlyRegisteredCount++;
+        }
+
+        return {
+          id: 'imp_' + Date.now() + '_' + idx,
+          code: master.code,
+          title: master.title,
+          bpm: master.bpm,
+          bpmVerified: !!master.bpmVerified,
+          beat: master.beat || '4拍',
+          artist: master.artist || '',
+          album: master.album || '',
+          memo: s.memo || master.memo || '',
+          analysis: master.analysis || '',
+          refUrl: master.refUrl || '',
+          refLinks: master.refLinks || []
+        };
+      });
+
+      const prevId = st.activeSetlistId;
+      let targetLabel = '';
+      if (mode === 'new') {
+        const newId = 'sl_' + Date.now();
+        const customName = (document.getElementById('importNewSetlistNameInput') ? document.getElementById('importNewSetlistNameInput').value : '').trim();
+        targetLabel = customName || ('読込LIVEセット (' + new Date().toLocaleDateString('ja-JP') + ')');
+        st.setlists[newId] = { name: targetLabel, songs: finalizedSongs };
+        st.activeSetlistId = newId;
+        st.currentLiveSongIdx = 0;
+      } else if (mode === 'replace') {
+        st.setlists[st.activeSetlistId].songs = finalizedSongs;
+        st.currentLiveSongIdx = 0;
+        targetLabel = st.setlists[st.activeSetlistId].name;
+      } else {
+        st.setlists[st.activeSetlistId].songs.push.apply(st.setlists[st.activeSetlistId].songs, finalizedSongs);
+        targetLabel = st.setlists[st.activeSetlistId].name;
+      }
+
+      syncAllSetlistsWithMaster();
+      syncSetlistSelector();
+      saveState();
+      renderSetlist();
+      if (typeof window.renderQuickSetlistChips === 'function') window.renderQuickSetlistChips();
+      if (typeof window.renderQuickAddDbList === 'function') window.renderQuickAddDbList();
+      updateBannerSong();
+      closeModal('importModal');
+
+      if (mode === 'new' && st.activeSetlistId !== prevId && st.activeTab !== 4 && st.activeTab !== 5) {
+        switchTab(5);
+      }
+      if (typeof window.showFloatingToast === 'function') {
+        window.showFloatingToast('🎉「' + targetLabel + '」全' + finalizedSongs.length + '曲を原曲BPM付きで登録しました！');
+      }
+    } finally {
+      _v95SavingImport = false;
+      saveBtns.forEach(function (b, i) {
+        b.disabled = false;
+        if (origBtnLabels[i]) b.innerHTML = origBtnLabels[i];
+      });
+    }
+  };
+
+  /* ==========================================================================
+     7. 既に120BPMで保存されてしまった既存セットリストを1タップで一括自動補正する機能
+     ========================================================================== */
+  function countUnverified120SongsInActiveSetlistV95() {
+    const st = getSt();
+    const sl = st && st.setlists && st.setlists[st.activeSetlistId];
+    const songs = (sl && Array.isArray(sl.songs)) ? sl.songs : [];
+    let cnt = 0;
+    songs.forEach(function (s) {
+      if (!s || s.artist === 'Tempo Anchor') return;
+      const master = (s.code && st.masterCatalog && st.masterCatalog[s.code]) || null;
+      const verified = !!(s.bpmVerified || (master && master.bpmVerified) || (Number(s.bpm) && Number(s.bpm) !== 120));
+      if (!verified && Number(s.bpm || 120) === 120) cnt++;
+    });
+    return cnt;
+  }
+
+  let _v95Repairing = false;
+  window.v95AutoRepairActiveSetlistBpms = async function (forceAll) {
+    if (_v95Repairing) return;
+    const st = getSt();
+    const sl = st && st.setlists && st.setlists[st.activeSetlistId];
+    if (!sl || !Array.isArray(sl.songs) || !sl.songs.length) return;
+
+    _v95Repairing = true;
+    const pill = document.getElementById('v95QuickRepairBpmPill');
+    const bannerBtn = document.getElementById('v95RepairBannerActionBtn');
+    if (pill) pill.textContent = '⏳BPM取得中...';
+    if (bannerBtn) bannerBtn.textContent = '⏳ 取得中...';
+
+    try {
+      // まず日付誤認行（例: "2027 12" memo "26"）が先頭にあれば除去しセトリ名へ反映
+      if (sl.songs.length > 1 && /^20\d{2}\s+\d{1,2}$/.test(String(sl.songs[0].title || '').trim()) && /^\d{1,2}$/.test(String(sl.songs[0].memo || '').trim())) {
+        const parts = sl.songs[0].title.trim().split(/\s+/);
+        const fixedDateName = parts[0] + '/' + parts[1].padStart(2, '0') + '/' + sl.songs[0].memo.trim().padStart(2, '0') + ' LIVEセット';
+        if (/LIVEセット/.test(sl.name)) sl.name = fixedDateName;
+        sl.songs.shift();
+        if (st.currentLiveSongIdx >= sl.songs.length) st.currentLiveSongIdx = 0;
+      }
+
+      let updatedCnt = 0;
+      const total = sl.songs.length;
+
+      for (let i = 0; i < sl.songs.length; i++) {
+        const s = sl.songs[i];
+        if (!s || s.artist === 'Tempo Anchor') continue;
+        const master = (s.code && st.masterCatalog && st.masterCatalog[s.code]) || null;
+        const alreadyVerified = !!(s.bpmVerified || (master && master.bpmVerified) || (Number(s.bpm) && Number(s.bpm) !== 120));
+        if (alreadyVerified && !forceAll) continue;
+
+        if (pill) pill.textContent = '⏳ ' + (i + 1) + '/' + total;
+        if (bannerBtn) bannerBtn.textContent = '⏳ ' + (i + 1) + '/' + total + '曲...';
+
+        const res = await v95ResolveSongBpmAndMeta(s.title, s.artist, '__ALL_FAV__', { forceRefresh: !!forceAll });
+        if (res && res.bpm) {
+          s.bpm = res.bpm;
+          s.bpmVerified = true;
+          if (res.title && (s.title === 'One After' || editSimV95(normKeyV95(s.title), normKeyV95(res.title)) >= 0.80)) {
+            s.title = res.title;
+          }
+          if (res.artist && isGenericArtistV95(s.artist)) s.artist = res.artist;
+          if (res.beat && (!s.beat || s.beat === '4拍')) s.beat = res.beat;
+
+          if (master) {
+            master.bpm = s.bpm;
+            master.bpmVerified = true;
+            master.title = s.title;
+            if (s.artist && isGenericArtistV95(master.artist)) master.artist = s.artist;
+            if (s.beat) master.beat = s.beat;
+          }
+          updatedCnt++;
+        }
+      }
+
+      syncAllSetlistsWithMaster();
+      const curSong = sl.songs[st.currentLiveSongIdx || 0];
+      if (curSong && typeof window.setTargetBPM === 'function' && !st.targetBpmLocked) {
+        window.setTargetBPM(curSong.bpm || 120);
+        if (curSong.beat && typeof window.setBeatType === 'function') window.setBeatType(curSong.beat);
+      }
+      saveState();
+      renderSetlist();
+      updateBannerSong();
+      if (typeof window.showFloatingToast === 'function') {
+        window.showFloatingToast(
+          updatedCnt > 0
+            ? ('🎉 セットリスト内の ' + updatedCnt + '曲 に原曲BPMを自動反映しました！')
+            : '✅ このセットリストのBPMはすべて反映済みです'
+        );
+      }
+    } finally {
+      _v95Repairing = false;
+      if (pill) pill.textContent = '⚡ BPM取得';
+      syncSetlistRepairUIV95();
+    }
+  };
+
+  function syncSetlistRepairUIV95() {
+    // 1. セットリストヘッダーに「⚡ BPM取得」ピルを常設
+    const appleHdrBtn = document.getElementById('quickApplePlaylistHeaderBtn');
+    if (appleHdrBtn && !document.getElementById('v95QuickRepairBpmPill')) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'v95QuickRepairBpmPill';
+      btn.onclick = function () { window.v95AutoRepairActiveSetlistBpms(true); };
+      btn.className = 'px-2 py-1 rounded-full bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 border border-cyan-400/55 text-[10.5px] font-black whitespace-nowrap shrink-0 active:scale-95 transition';
+      btn.title = '現在のセットリスト全曲の原曲BPMをCORS回避エンジンで一括自動取得します';
+      btn.textContent = '⚡ BPM取得';
+      appleHdrBtn.insertAdjacentElement('beforebegin', btn);
+    }
+
+    const unverifiedCnt = countUnverified120SongsInActiveSetlistV95();
+
+    // 2. もし現在のセトリに未検証120BPMの曲が2曲以上ある場合、曲リスト上部にワンタップ補正バナーを表示
+    const songsContainer = document.getElementById('setlistSongsContainer');
+    let banner = document.getElementById('v95SetlistRepairBanner');
+    if (unverifiedCnt >= 2 && songsContainer && songsContainer.parentNode) {
+      if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'v95SetlistRepairBanner';
+        songsContainer.parentNode.insertBefore(banner, songsContainer);
+      }
+      banner.classList.remove('hidden');
+      banner.innerHTML =
+        '<div class="text-[11px] font-bold text-amber-200 min-w-0">' +
+          '💡 仮BPM(120)のままの曲が <strong class="text-white">' + unverifiedCnt + '曲</strong> あります' +
+        '</div>' +
+        '<button type="button" id="v95RepairBannerActionBtn" onclick="v95AutoRepairActiveSetlistBpms(false)" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-black text-[11px] shrink-0 shadow active:scale-95 transition">' +
+          '⚡ 原曲BPMを自動反映' +
+        '</button>';
+    } else if (banner) {
+      banner.classList.add('hidden');
+    }
+
+    // 3. v9.4 練習プレイリストデッキ内にも未検証120BPMがあればワンタップ補正バーを表示
+    const deck = document.getElementById('v94PracticePlaylistDeck');
+    if (deck && !deck.classList.contains('hidden')) {
+      let deckBar = deck.querySelector('.v95-deck-repair-bar');
+      if (unverifiedCnt >= 2) {
+        if (!deckBar) {
+          deckBar = document.createElement('div');
+          deckBar.className = 'v95-deck-repair-bar mt-2';
+          deck.appendChild(deckBar);
+        }
+        deckBar.innerHTML =
+          '<span class="text-[10.5px] font-bold text-amber-200 truncate">💡 ' + unverifiedCnt + '曲が仮120BPMです</span>' +
+          '<button type="button" onclick="v95AutoRepairActiveSetlistBpms(false)" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-black text-[10.5px] shrink-0 shadow active:scale-95 transition">⚡ 原曲BPMを一括反映</button>';
+      } else if (deckBar) {
+        deckBar.remove();
+      }
+    }
+  }
+
+  /* ==========================================================================
+     8. マイスタジオ・曲追加・セトリ順AppleプレイリストもすべてCORSフリーBPMへ接続
+     ========================================================================== */
+  // A. マイスタジオ一括登録時：保存前にバスケット内全曲のBPMをCORSフリーエンジンで解決！
+  if (typeof window.completeMyStudioOnboarding === 'function') {
+    const prevCompleteStudioV94 = window.completeMyStudioOnboarding;
+    window.completeMyStudioOnboarding = async function () {
+      if (typeof msSelectedBasket !== 'undefined' && Array.isArray(msSelectedBasket) && msSelectedBasket.length > 0) {
+        const progBox = document.getElementById('msCommitProgressBox');
+        const progTxt = document.getElementById('msCommitProgressText');
+        if (progBox) progBox.classList.remove('hidden');
+        let idx = 0;
+        const total = msSelectedBasket.length;
+        const workers = Array.from({ length: Math.min(3, total) }, async function () {
+          while (idx < total) {
+            const cur = msSelectedBasket[idx++];
+            if (!cur || cur.bpm) continue;
+            if (progTxt) progTxt.textContent = '🎵 CORS回避エンジンで原曲BPMを自動取得中 (' + idx + '/' + total + '曲)...';
+            const res = await v95ResolveSongBpmAndMeta(cur.title, cur.artist, '__ALL_FAV__', { previewUrlHint: cur.previewUrl });
+            if (res && res.bpm) {
+              cur.bpm = res.bpm;
+              if (res.beat) cur.beat = res.beat;
+            }
+          }
+        });
+        await Promise.all(workers);
+      }
+      const r = await prevCompleteStudioV94.apply(this, arguments);
+      const st = getSt();
+      if (st && st.masterCatalog) {
+        Object.values(st.masterCatalog).forEach(function (m) {
+          if (m && m.artist !== 'Tempo Anchor') m.bpmVerified = true;
+        });
+        if (typeof window.saveState === 'function') window.saveState();
+      }
+      syncSetlistRepairUIV95();
+      return r;
+    };
+  }
+
+  // B. 曲追加タブ（Tab 6）のApple検索：検索結果表示と同時にCORSフリーで原曲BPMバッジを自動表示！
+  let _v95QuickLookupCache = [];
+  window.searchAppleMusicWithAutoBpm = async function () {
+    const inp = document.getElementById('appleQuickLookupInput');
+    const box = document.getElementById('appleQuickLookupResults');
+    const q = (inp ? inp.value : '').trim();
+    if (!q || !box) {
+      if (typeof window.showFloatingToast === 'function') window.showFloatingToast('🔍 検索する曲名やアーティスト名を入力してください');
+      if (inp) inp.focus();
+      return;
+    }
+    box.classList.remove('hidden');
+    box.innerHTML = '<div class="text-center py-3 text-sky-300 font-bold animate-pulse text-xs">🍎 原曲検索 ＆ CORS回避BPM自動取得中...</div>';
+
+    const itRows = await searchItunesCorsFreeV95(q, 6);
+    _v95QuickLookupCache = itRows;
+    if (!_v95QuickLookupCache.length) {
+      box.innerHTML = '<div class="text-center py-2.5 text-slate-400 text-xs">一致する曲が見つかりませんでした</div>';
+      return;
+    }
+
+    box.innerHTML = _v95QuickLookupCache.map(function (tr, i) {
+      registerPreviewMetaV95(tr.previewUrl, tr.trackName, tr.artistName);
+      const isFav = getPriorityArtistRankV95(tr.artistName, '__ALL_FAV__') !== -1;
+      return '<div class="bg-slate-900/95 border ' + (isFav ? 'border-amber-400/60' : 'border-slate-800') + ' rounded-xl p-2 flex items-center justify-between gap-2 text-xs">' +
+        '<div class="flex items-center gap-2 min-w-0 flex-1">' +
+          '<img src="' + escHtml(tr.artworkUrl60 || '') + '" alt="" class="w-9 h-9 rounded-lg object-cover shrink-0 bg-slate-800">' +
+          '<div class="min-w-0 flex-1">' +
+            '<div class="font-extrabold text-white truncate">' + (isFav ? '<span class="text-amber-300 mr-1">👑</span>' : '') + escHtml(tr.trackName) + '</div>' +
+            '<div class="text-[10px] text-slate-400 truncate">' + escHtml(tr.artistName) + ' • ' + escHtml(tr.collectionName || '') + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="flex items-center gap-1.5 shrink-0">' +
+          '<span id="qaWaveBadge-' + i + '" class="text-[10px] font-mono font-black text-sky-300 bg-slate-950 px-1.5 py-0.5 rounded border border-sky-700">⏳BPM...</span>' +
+          '<button type="button" onclick="selectAppleQuickResult(' + i + ')" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-black text-[11px] shadow">同時セット</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    // 各候補のBPMをバックグラウンドで即座に表示
+    _v95QuickLookupCache.forEach(async function (tr, i) {
+      const res = await v95ResolveSongBpmAndMeta(tr.trackName, tr.artistName, '__NONE__', { previewUrlHint: tr.previewUrl });
+      if (res && res.bpm) {
+        tr._v95Bpm = res.bpm;
+        const b = document.getElementById('qaWaveBadge-' + i);
+        if (b) {
+          b.textContent = res.bpm + ' BPM';
+          b.className = 'text-[10px] font-mono font-black text-emerald-300 bg-emerald-950 px-1.5 py-0.5 rounded border border-emerald-600';
+        }
+      }
+    });
+  };
+
+  window.selectAppleQuickResult = async function (idx) {
+    if (typeof window.initAudioOnInteraction === 'function') window.initAudioOnInteraction();
+    const tr = _v95QuickLookupCache[idx];
+    if (!tr) return;
+    const badge = document.getElementById('qaWaveBadge-' + idx);
+    let bpm = tr._v95Bpm || null;
+    if (!bpm) {
+      if (badge) badge.textContent = '⏳計測中...';
+      const res = await v95ResolveSongBpmAndMeta(tr.trackName, tr.artistName, '__NONE__', { previewUrlHint: tr.previewUrl });
+      bpm = (res && res.bpm) || 120;
+    }
+    if (badge) badge.textContent = bpm + ' BPM';
+    if (typeof window.fillQuickAddWithSongAndBpm === 'function') {
+      window.fillQuickAddWithSongAndBpm(stripSongSuffixV95(tr.trackName) || tr.trackName, tr.artistName, bpm, tr.collectionName || '', tr.trackViewUrl || '');
+    }
+  };
+
+  // C. セトリ順プレイリストモーダル内の「⚡ 原曲BPM同期 / 一括同期」もCORSフリーエンジンへ直結
+  window.v94SyncSingleRowWaveBpm = async function (rowIdx) {
+    if (typeof amplCurrentRows === 'undefined' || !amplCurrentRows[rowIdx]) return;
+    const row = amplCurrentRows[rowIdx];
+    const cand = (typeof window.getPickedCandidateForRow === 'function') ? window.getPickedCandidateForRow(row) : (row.candidates && row.candidates[0]);
+    const btn = document.getElementById('v94WaveSyncBtn-' + rowIdx);
+    if (btn) btn.textContent = '⏳取得中...';
+
+    const res = await v95ResolveSongBpmAndMeta(
+      (cand && cand.trackName) || row.song.title,
+      (cand && cand.artistName) || row.song.artist,
+      '__ALL_FAV__',
+      { previewUrlHint: cand && cand.previewUrl, forceRefresh: true }
+    );
+    if (!res || !res.bpm) {
+      if (btn) btn.textContent = '⚡原曲BPM同期';
+      if (typeof window.showFloatingToast === 'function') window.showFloatingToast('⚠️ 原曲BPMを特定できませんでした');
+      return;
+    }
+
+    const st = getSt();
+    row.song.bpm = res.bpm;
+    row.song.bpmVerified = true;
+    if (row.song.code && st && st.masterCatalog && st.masterCatalog[row.song.code]) {
+      st.masterCatalog[row.song.code].bpm = res.bpm;
+      st.masterCatalog[row.song.code].bpmVerified = true;
+    }
+    if (typeof window.syncAllSetlistsWithMaster === 'function') window.syncAllSetlistsWithMaster();
+    if (typeof window.saveState === 'function') window.saveState();
+    if (typeof window.renderAmplTracksList === 'function') window.renderAmplTracksList();
+    if (typeof window.renderSetlist === 'function') window.renderSetlist();
+    if (typeof window.showFloatingToast === 'function') {
+      window.showFloatingToast('🥁「' + row.song.title + '」を原曲 ' + res.bpm + ' BPM に同期しました！');
+    }
+  };
+
+  window.v94BatchSyncWaveBpmForSetlist = async function () {
+    if (typeof amplCurrentRows === 'undefined' || !amplCurrentRows.length) return;
+    const btn = document.getElementById('v94AmplBatchBpmBtn');
+    const st = getSt();
+    let updated = 0;
+    for (let i = 0; i < amplCurrentRows.length; i++) {
+      const row = amplCurrentRows[i];
+      const cand = (typeof window.getPickedCandidateForRow === 'function') ? window.getPickedCandidateForRow(row) : (row.candidates && row.candidates[0]);
+      if (btn) btn.textContent = '⏳取得 ' + (i + 1) + '/' + amplCurrentRows.length;
+      const res = await v95ResolveSongBpmAndMeta(
+        (cand && cand.trackName) || row.song.title,
+        (cand && cand.artistName) || row.song.artist,
+        '__ALL_FAV__',
+        { previewUrlHint: cand && cand.previewUrl }
+      );
+      if (res && res.bpm) {
+        row.song.bpm = res.bpm;
+        row.song.bpmVerified = true;
+        if (row.song.code && st && st.masterCatalog && st.masterCatalog[row.song.code]) {
+          st.masterCatalog[row.song.code].bpm = res.bpm;
+          st.masterCatalog[row.song.code].bpmVerified = true;
+        }
+        updated++;
+      }
+    }
+    if (btn) btn.textContent = '⚡ 原曲BPM一括同期';
+    if (typeof window.syncAllSetlistsWithMaster === 'function') window.syncAllSetlistsWithMaster();
+    if (typeof window.saveState === 'function') window.saveState();
+    if (typeof window.renderAmplTracksList === 'function') window.renderAmplTracksList();
+    if (typeof window.renderSetlist === 'function') window.renderSetlist();
+    if (typeof window.showFloatingToast === 'function') {
+      window.showFloatingToast('🎉 セットリスト内の ' + updated + '曲 を原曲BPMへ一括同期しました！');
+    }
+  };
+
+  // 画面描画フックで「⚡ BPM取得」ピルと未検証120BPM修復バナーを自動同期
+  ['renderSetlist', 'updateBannerSong', 'switchTab'].forEach(function (fnName) {
+    if (typeof window[fnName] === 'function') {
+      const orig = window[fnName];
+      window[fnName] = function () {
+        const r = orig.apply(this, arguments);
+        syncSetlistRepairUIV95();
+        return r;
+      };
+    }
+  });
+
+  if (typeof window.openPasteSetlistModal === 'function') {
+    const prevOpenPaste = window.openPasteSetlistModal;
+    window.openPasteSetlistModal = function () {
+      const r = prevOpenPaste.apply(this, arguments);
+      const trigBtn = document.querySelector('#v93ImportPriorityCard button[onclick*="v93ResolveImportBpmsByPriority"]');
+      if (trigBtn) {
+        trigBtn.textContent = '⚡ 原曲BPMを再取得';
+      }
+      return r;
+    };
+  }
+
+  function bootV95() {
+    upgradeVersionLabelsToV95();
+    syncSetlistRepairUIV95();
+  }
+
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', function () { setTimeout(bootV95, 75); });
+  } else {
+    setTimeout(bootV95, 75);
   }
 })();
 </script>
