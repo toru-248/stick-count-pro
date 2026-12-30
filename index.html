@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Stick Count Pro v9.5</title>
+  <title>Stick Count Pro v9.6</title>
   <meta id="appThemeColorMeta" name="theme-color" content="#060b16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1671,7 +1671,7 @@
           <div id="headerTitleBlock" class="min-w-0 flex-1 flex flex-col items-start gap-1">
             <h1 class="text-[15px] sm:text-base font-extrabold tracking-tight text-white flex items-center gap-1.5 leading-none whitespace-nowrap">
               <span class="header-app-name-text">Stick Count Pro</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v9.5</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v9.6</span>
             </h1>
             <button type="button" id="headerStudioNameBadge" onclick="openMyStudioSetupModal(true)" class="text-[10px] px-2.5 py-0.5 rounded-full bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/45 font-extrabold transition active:scale-95 max-w-[165px] truncate" title="マイスタジオ登録・好きな曲やアルバムの一括追加">✨ マイスタジオ登録</button>
             <p id="headerSubTagline" class="header-app-sub-text text-[10px] text-slate-400 font-medium leading-tight truncate max-w-full">Precision Drum Tempo &amp; Live System</p>
@@ -2829,7 +2829,7 @@
               <button type="button" id="livePendulumToggleBtn" onclick="toggleLiveStagePendulum()" class="px-1.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/55 font-extrabold whitespace-nowrap active:scale-95 transition" title="背後の光る振り子メトロノーム ON / OFF">🕰️ 振り子ON</button>
             </div>
             <div class="flex items-center gap-1 min-w-0">
-              <button type="button" id="stageTopOrMenuBtn" onclick="scrollStageTop()" class="px-1.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-600 font-extrabold whitespace-nowrap active:scale-95 transition" title="一番上のメニュー・セットリスト選択へ戻る">⬆️ 上へ</button>
+              <button type="button" id="stageTopOrMenuBtn" class="v96-stage-apple-btn px-1.5 py-1 rounded-lg bg-rose-600/30 hover:bg-rose-600/45 text-rose-100 border border-rose-400/60 font-extrabold whitespace-nowrap active:scale-95 transition select-none" title="ワンタップで曲を即再生・停止 ／ 長押しでApple Musicアプリを開く">🍎 曲再生</button>
               <button type="button" id="liveOpenKarteBtn" onclick="openCurrentSongKarteViewer()" class="px-1.5 py-1 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 border border-indigo-400/40 font-bold whitespace-nowrap active:scale-95 transition">📂 譜面・動画</button>
               <button type="button" onclick="openCurrentLiveSongInPractice()" class="edit-only-el hidden px-1.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-cyan-300 border border-slate-700 font-bold whitespace-nowrap active:scale-95 transition">🎯 練習</button>
             </div>
@@ -3561,7 +3561,7 @@
         <div class="navy-card-alt p-3 rounded-2xl space-y-2.5 border border-indigo-500/35">
           <div class="flex items-center justify-between">
             <span class="font-extrabold text-indigo-300">🧪 モニター検証・診断＆データ初期化</span>
-            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v9.5 製品版</span>
+            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v9.6 製品版</span>
           </div>
           <p class="text-[10px] text-slate-300 leading-relaxed">
             モニターの方からの動作確認レポート作成や、テスト・出荷用の初期データ切替が行えます。
@@ -25973,6 +25973,744 @@
     window.addEventListener('DOMContentLoaded', function () { setTimeout(bootV95, 75); });
   } else {
     setTimeout(bootV95, 75);
+  }
+})();
+</script>
+
+<!-- ================= v9.6 ADDON: 1-TAP APPLE SONG PLAY & LONG-PRESS APPLE MUSIC LAUNCHER ON LIVE DOCK ================= -->
+<style id="v96AddonCss">
+  .v96-stage-apple-btn {
+    -webkit-touch-callout: none !important;
+    -webkit-user-select: none !important;
+    user-select: none !important;
+    touch-action: manipulation;
+  }
+  .v96-stage-apple-armed {
+    background: linear-gradient(90deg, #e11d48, #db2777) !important;
+    border-color: #fde68a !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 14px rgba(244, 63, 94, 0.75) !important;
+    transform: scale(1.03);
+  }
+</style>
+
+<script id="v96AddonJs">
+(function () {
+  if (window.__v96AddonApplied) return;
+  window.__v96AddonApplied = true;
+
+  // iOS Safari 初回非同期再生ロック解除用の極小無音WAV
+  var V96_SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+  var v96Audio = null;
+  var v96IsPlaying = false;
+  var v96IsLoading = false;
+  var v96PlayToken = 0;
+  var v96CurrentPlayingKey = '';
+  var v96RetriedExpiredUrl = false;
+
+  // 長押し＆ワンタップ判定ステート
+  var v96HoldTimer = null;
+  var v96LongPressArmed = false;
+  var v96CanceledByMove = false;
+  var v96HandledLongPressAt = 0;
+  var v96PressStartX = 0;
+  var v96PressStartY = 0;
+  var v96JsonpSeq = 0;
+
+  function getSt() {
+    return (typeof appState !== 'undefined' && appState) ? appState : window.appState;
+  }
+
+  function isGenericArtistV96(name) {
+    var raw = String(name || '').trim();
+    if (!raw) return true;
+    if (raw.slice(-7) === "'s Band") return true;
+    return /^(tempo anchor|original \/ band|my studio|stick count studio|unknown)$/i.test(raw);
+  }
+
+  function stripSongSuffixV96(title) {
+    return String(title || '')
+      .replace(/\s*[\(\[（【](?:live|acoustic|remaster(?:ed)?|\d{4}\s*remaster(?:ed)?|mono|stereo|single|album|ver\.?|version|mix|edit|inst(?:rumental)?|ライブ|アコースティック|リマスター)[^)\]}）】]*[\)\]）】]/gi, '')
+      .replace(/\s*-\s*(?:\d{4}\s*)?(?:remaster(?:ed)?|single|mono|stereo|live|mix|version|ver\.?.*)\s*$/gi, '')
+      .trim();
+  }
+
+  function calcCoverPenaltyV96(queryTitle, candTitle, candArtist, candAlbum) {
+    var qLower = String(queryTitle || '').toLowerCase();
+    var combined = (String(candTitle || '') + ' ' + String(candArtist || '') + ' ' + String(candAlbum || '')).toLowerCase();
+    var pen = 0;
+    if (/karaoke|tribute|made famous|in the style of|8-bit|8 bit|lullaby|music box|backing track|ringtone|オルゴール|カラオケ|bgm|胎教|睡眠/.test(combined)) {
+      if (!/karaoke|オルゴール|カラオケ/.test(qLower)) pen += 60;
+    }
+    if (/\bremix\b|sped up|slowed|nightcore/.test(combined) && !/remix/.test(qLower)) {
+      pen += 25;
+    }
+    if (/\blive\b|ライブ/.test(String(candTitle || '').toLowerCase()) && !/\blive\b|ライブ/.test(qLower)) {
+      pen += 10;
+    }
+    return pen;
+  }
+
+  function toAppleUniversalUrlV96(rawUrl, trackName, artistName) {
+    if (typeof window.toDirectAppleMusicAppUrl === 'function') {
+      return window.toDirectAppleMusicAppUrl(rawUrl, trackName, artistName);
+    }
+    if (rawUrl && typeof rawUrl === 'string') {
+      return rawUrl.replace(/^https?:\/\/itunes\.apple\.com\//i, 'https://music.apple.com/');
+    }
+    var q = encodeURIComponent((String(trackName || '') + ' ' + String(artistName || '')).trim());
+    return 'https://music.apple.com/jp/search?term=' + q;
+  }
+
+  function getCurrentLiveSongV96() {
+    var st = getSt();
+    if (!st || !st.setlists || !st.setlists[st.activeSetlistId]) return null;
+    var songs = st.setlists[st.activeSetlistId].songs || [];
+    return songs[st.currentLiveSongIdx || 0] || null;
+  }
+
+  function makeCacheKeyV96(song) {
+    if (!song) return '';
+    if (typeof window.makeAmplCacheKey === 'function') {
+      return window.makeAmplCacheKey(song.title, song.artist);
+    }
+    var t = String(song.title || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    var a = isGenericArtistV96(song.artist) ? '' : String(song.artist || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    return t + '__' + a;
+  }
+
+  function getCachedCandidateV96(song) {
+    var st = getSt();
+    var key = makeCacheKeyV96(song);
+    if (!st || !key || !st.appleTrackCache) return null;
+    var arr = st.appleTrackCache[key];
+    return (Array.isArray(arr) && arr.length > 0) ? arr[0] : null;
+  }
+
+  function ensureStageAudioElV96() {
+    if (v96Audio) return v96Audio;
+    v96Audio = document.getElementById('v96StageQuickAudio');
+    if (!v96Audio) {
+      v96Audio = document.createElement('audio');
+      v96Audio.id = 'v96StageQuickAudio';
+      v96Audio.setAttribute('playsinline', '');
+      v96Audio.preload = 'auto';
+      v96Audio.className = 'hidden';
+      document.body.appendChild(v96Audio);
+    }
+    v96Audio.addEventListener('ended', function () {
+      v96IsPlaying = false;
+      v96IsLoading = false;
+      syncStageAppleBtnUIV96();
+    });
+    v96Audio.addEventListener('error', async function () {
+      if (!v96IsPlaying) return;
+      // 署名期限切れURL（Deezer一時URLなど）だった場合は1回だけ自動で再取得してシームレス再生！
+      var song = getCurrentLiveSongV96();
+      if (song && !v96RetriedExpiredUrl) {
+        v96RetriedExpiredUrl = true;
+        var myTok = v96PlayToken;
+        v96IsLoading = true;
+        syncStageAppleBtnUIV96();
+        var fresh = await resolveSongTrackV96(song, true);
+        if (myTok === v96PlayToken && fresh && fresh.previewUrl) {
+          v96IsLoading = false;
+          v96IsPlaying = true;
+          v96Audio.src = fresh.previewUrl;
+          v96Audio.play().catch(function () {
+            v96IsPlaying = false;
+            syncStageAppleBtnUIV96();
+          });
+          syncStageAppleBtnUIV96();
+          return;
+        }
+      }
+      v96IsPlaying = false;
+      v96IsLoading = false;
+      syncStageAppleBtnUIV96();
+    });
+    return v96Audio;
+  }
+
+  function jsonpFetchV96(url, timeoutMs) {
+    return new Promise(function (resolve) {
+      var cb = '_v96Jcb_' + Date.now() + '_' + (++v96JsonpSeq);
+      var sc = document.createElement('script');
+      var done = false;
+      var tid = setTimeout(function () {
+        if (done) return;
+        done = true;
+        cleanup();
+        resolve(null);
+      }, timeoutMs || 4200);
+
+      function cleanup() {
+        clearTimeout(tid);
+        window[cb] = function () {};
+        setTimeout(function () {
+          try { delete window[cb]; } catch (_) { window[cb] = undefined; }
+        }, 10000);
+        if (sc.parentNode) sc.parentNode.removeChild(sc);
+      }
+
+      window[cb] = function (data) {
+        if (done) return;
+        done = true;
+        cleanup();
+        resolve(data || null);
+      };
+      sc.onerror = function () {
+        if (done) return;
+        done = true;
+        cleanup();
+        resolve(null);
+      };
+      sc.async = true;
+      sc.referrerPolicy = 'no-referrer';
+      sc.src = url + (url.indexOf('?') === -1 ? '?' : '&') + 'callback=' + encodeURIComponent(cb);
+      (document.head || document.body || document.documentElement).appendChild(sc);
+    });
+  }
+
+  async function queryItunesJsonpOrFetchV96(term, country, limit) {
+    var lim = limit || 8;
+    var ctry = country || 'JP';
+    var base = 'https://itunes.apple.com/search?term=' + encodeURIComponent(term) + '&country=' + ctry + '&entity=song&limit=' + lim;
+    try {
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { ctrl.abort(); }, 2800);
+      var res = await fetch(base, { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (res.ok) {
+        var data = await res.json();
+        if (data && Array.isArray(data.results) && data.results.length) return data.results;
+      }
+    } catch (_) {}
+    var jData = await jsonpFetchV96(base, 4200);
+    return (jData && Array.isArray(jData.results)) ? jData.results : [];
+  }
+
+  async function resolveSongTrackV96(song, forceRefresh) {
+    if (!song || !song.title) return null;
+    var st = getSt();
+    var cKey = makeCacheKeyV96(song);
+
+    if (!forceRefresh) {
+      var cached = getCachedCandidateV96(song);
+      if (cached && cached.previewUrl) return cached;
+    }
+
+    // v9.5 のスペル補正・日英アーティスト辞書結果があれば検索キーワードに活用
+    var searchTitle = stripSongSuffixV96(song.title) || String(song.title || '').trim();
+    var searchArtist = !isGenericArtistV96(song.artist) ? String(song.artist || '').trim() : '';
+
+    if (typeof window.v95ResolveSongBpmAndMeta === 'function') {
+      try {
+        var metaHint = await window.v95ResolveSongBpmAndMeta(searchTitle, searchArtist, '__ALL_FAV__', { forceRefresh: false });
+        if (metaHint) {
+          if (metaHint.title) searchTitle = stripSongSuffixV96(metaHint.title) || searchTitle;
+          if (!searchArtist && metaHint.artist && !isGenericArtistV96(metaHint.artist)) {
+            searchArtist = metaHint.artist;
+          }
+        }
+      } catch (_) {}
+    }
+
+    if (!searchArtist && st && Array.isArray(st.favoriteArtists) && st.favoriteArtists.length > 0) {
+      searchArtist = String(st.favoriteArtists[0] || '').trim();
+    }
+
+    // マスターDBに保存済みのApple Music URLがあるか確認
+    var masterRefUrl = '';
+    if (st && st.masterCatalog) {
+      var m = (song.code && st.masterCatalog[song.code]) || null;
+      if (m && m.refUrl && /apple\.com/i.test(m.refUrl)) {
+        masterRefUrl = m.refUrl;
+      }
+    }
+
+    var primaryTerm = searchArtist ? (searchTitle + ' ' + searchArtist) : searchTitle;
+    var itResults = await queryItunesJsonpOrFetchV96(primaryTerm, 'JP', 8);
+    if (!itResults.length && searchArtist) {
+      itResults = await queryItunesJsonpOrFetchV96(searchTitle, 'JP', 8);
+    }
+    if (!itResults.length) {
+      itResults = await queryItunesJsonpOrFetchV96(primaryTerm, 'US', 6);
+    }
+
+    var cands = [];
+    if (itResults.length > 0) {
+      var scored = itResults.map(function (tr) {
+        var score = 100 - calcCoverPenaltyV96(searchTitle, tr.trackName, tr.artistName, tr.collectionName);
+        if (searchArtist && tr.artistName && tr.artistName.toLowerCase().indexOf(searchArtist.toLowerCase()) !== -1) {
+          score += 35;
+        }
+        if (tr.previewUrl) score += 20;
+        return { tr: tr, score: score };
+      });
+      scored.sort(function (a, b) { return b.score - a.score; });
+
+      cands = scored.slice(0, 5).map(function (item) {
+        var tr = item.tr;
+        return {
+          trackId: tr.trackId || 0,
+          trackName: tr.trackName || searchTitle,
+          artistName: tr.artistName || searchArtist || '',
+          collectionName: tr.collectionName || '',
+          artworkUrl: tr.artworkUrl100 || tr.artworkUrl60 || '',
+          previewUrl: tr.previewUrl || '',
+          appleUrl: toAppleUniversalUrlV96(tr.trackViewUrl || masterRefUrl, tr.trackName || searchTitle, tr.artistName || searchArtist)
+        };
+      });
+    }
+
+    // Apple試聴URLが見つからない場合の Deezer JSONP プレビュー補完
+    if (!cands.length || !cands[0].previewUrl) {
+      var dzTerm = encodeURIComponent(primaryTerm);
+      var dzData = await jsonpFetchV96('https://api.deezer.com/search?q=' + dzTerm + '&limit=5&output=jsonp', 4000);
+      if (dzData && Array.isArray(dzData.data) && dzData.data.length > 0) {
+        var bestDz = dzData.data[0];
+        for (var i = 0; i < dzData.data.length; i++) {
+          var dItem = dzData.data[i];
+          if (dItem && dItem.preview && calcCoverPenaltyV96(searchTitle, dItem.title, dItem.artist && dItem.artist.name, dItem.album && dItem.album.title) === 0) {
+            bestDz = dItem;
+            break;
+          }
+        }
+        if (bestDz && bestDz.preview) {
+          var dzArt = (bestDz.artist && bestDz.artist.name) || searchArtist || '';
+          var dzTitle = bestDz.title_short || bestDz.title || searchTitle;
+          cands = [{
+            trackId: bestDz.id || 0,
+            trackName: dzTitle,
+            artistName: dzArt,
+            collectionName: (bestDz.album && bestDz.album.title) || '',
+            artworkUrl: (bestDz.album && (bestDz.album.cover_medium || bestDz.album.cover_small)) || '',
+            previewUrl: bestDz.preview,
+            appleUrl: toAppleUniversalUrlV96(masterRefUrl, dzTitle, dzArt)
+          }];
+        }
+      }
+    }
+
+    if (cands.length > 0 && st && cKey) {
+      if (!st.appleTrackCache || typeof st.appleTrackCache !== 'object') st.appleTrackCache = {};
+      st.appleTrackCache[cKey] = cands;
+      if (typeof window.saveState === 'function') window.saveState();
+      return cands[0];
+    }
+
+    return null;
+  }
+
+  // 現在曲と次曲のプレビューURLを裏で事前キャッシュし、ワンタップ0秒再生を実現
+  function prewarmActiveAndNextSongV96() {
+    var st = getSt();
+    var sl = st && st.setlists && st.setlists[st.activeSetlistId];
+    var songs = (sl && Array.isArray(sl.songs)) ? sl.songs : [];
+    if (!songs.length) return;
+    var idx = Math.max(0, Math.min(songs.length - 1, Number(st.currentLiveSongIdx) || 0));
+    var cur = songs[idx];
+    var nxt = songs[(idx + 1) % songs.length];
+    setTimeout(function () {
+      if (cur && cur.artist !== 'Tempo Anchor' && !getCachedCandidateV96(cur)) {
+        resolveSongTrackV96(cur, false);
+      }
+      if (nxt && nxt !== cur && nxt.artist !== 'Tempo Anchor' && !getCachedCandidateV96(nxt)) {
+        resolveSongTrackV96(nxt, false);
+      }
+    }, 180);
+  }
+
+  function stopOtherPreviewPlayersV96() {
+    if (typeof window.stopAmplContinuousPlay === 'function' && typeof amplIsContinuousPlaying !== 'undefined' && amplIsContinuousPlaying) {
+      window.stopAmplContinuousPlay(false);
+    }
+    var plAudio = document.getElementById('playlistAudioPlayer');
+    if (plAudio && !plAudio.paused) {
+      try { plAudio.pause(); } catch (_) {}
+    }
+  }
+
+  function stopStageSongV96() {
+    v96PlayToken++;
+    v96IsPlaying = false;
+    v96IsLoading = false;
+    v96CurrentPlayingKey = '';
+    if (v96Audio) {
+      try {
+        v96Audio.pause();
+        v96Audio.currentTime = 0;
+      } catch (_) {}
+    }
+    syncStageAppleBtnUIV96();
+  }
+  window.v96StopStageSong = stopStageSongV96;
+
+  async function toggleStageSongPlayV96() {
+    if (typeof window.initAudioOnInteraction === 'function') window.initAudioOnInteraction();
+
+    if (v96IsPlaying || v96IsLoading) {
+      stopStageSongV96();
+      return;
+    }
+
+    var song = getCurrentLiveSongV96();
+    var st = getSt();
+    var isEn = (st && st.language === 'en');
+    if (!song) {
+      if (typeof window.showFloatingToast === 'function') {
+        window.showFloatingToast(isEn ? '⚠️ No song selected' : '⚠️ 現在のセットリストに曲がありません');
+      }
+      return;
+    }
+
+    stopOtherPreviewPlayersV96();
+
+    // 「🔊 音＋光」でクリック音が鳴っている時は曲が聴きやすいようクリックを停止（「🔇 光のみ」点滅中は光らせたまま再生！）
+    if (typeof isMetronomeRunning !== 'undefined' && isMetronomeRunning && st && !st.liveVisualOnly) {
+      if (typeof window.stopMetronome === 'function') window.stopMetronome();
+      if (typeof window.resetDots === 'function') window.resetDots();
+      if (typeof window.syncLiveBlinkButtonUI === 'function') window.syncLiveBlinkButtonUI();
+    }
+
+    var audio = ensureStageAudioElV96();
+    var myTok = ++v96PlayToken;
+    v96RetriedExpiredUrl = false;
+    var cached = getCachedCandidateV96(song);
+
+    if (cached && cached.previewUrl) {
+      v96IsPlaying = true;
+      v96IsLoading = false;
+      v96CurrentPlayingKey = makeCacheKeyV96(song);
+      if (audio.src !== cached.previewUrl) {
+        audio.src = cached.previewUrl;
+      }
+      audio.currentTime = 0;
+      audio.play().catch(function () {
+        v96IsPlaying = false;
+        syncStageAppleBtnUIV96();
+      });
+      syncStageAppleBtnUIV96();
+      if (typeof window.showFloatingToast === 'function') {
+        window.showFloatingToast('🍎 再生中：「' + (cached.trackName || song.title) + '」（もう一度タップで停止／長押しでApple Music）');
+      }
+      return;
+    }
+
+    // 未キャッシュ時はタップの同期処理内で <audio> をアンロックしてから非同期検索を実行（iOS Safari自動再生制限を完全回避）
+    audio.src = V96_SILENT_WAV;
+    var unlockPromise = audio.play();
+    if (unlockPromise && typeof unlockPromise.catch === 'function') unlockPromise.catch(function () {});
+
+    v96IsLoading = true;
+    syncStageAppleBtnUIV96();
+
+    var resolved = await resolveSongTrackV96(song, false);
+    if (myTok !== v96PlayToken) return;
+    v96IsLoading = false;
+
+    if (!resolved || !resolved.previewUrl) {
+      v96IsPlaying = false;
+      syncStageAppleBtnUIV96();
+      if (typeof window.showFloatingToast === 'function') {
+        window.showFloatingToast(
+          song.artist === 'Tempo Anchor'
+            ? 'ℹ️ 基準テンポ曲のため試聴音源はありません（好きな曲を登録するとワンタップ再生できます）'
+            : '⚠️ 試聴音源が見つかりません（ボタン長押しでApple Musicアプリを直接開けます）'
+        );
+      }
+      return;
+    }
+
+    v96IsPlaying = true;
+    v96CurrentPlayingKey = makeCacheKeyV96(song);
+    audio.src = resolved.previewUrl;
+    audio.currentTime = 0;
+    audio.play().catch(function () {
+      v96IsPlaying = false;
+      syncStageAppleBtnUIV96();
+    });
+    syncStageAppleBtnUIV96();
+    if (typeof window.showFloatingToast === 'function') {
+      window.showFloatingToast('🍎 再生中：「' + (resolved.trackName || song.title) + '」（もう一度タップで停止）');
+    }
+  }
+  window.v96ToggleStageSongPlay = toggleStageSongPlayV96;
+
+  // 長押しリリース時：Apple Music アプリ（Universal Link）を直接起動
+  function openCurrentSongInAppleMusicAppV96() {
+    var song = getCurrentLiveSongV96();
+    if (!song) return;
+    stopStageSongV96();
+
+    var st = getSt();
+    var cached = getCachedCandidateV96(song);
+    var fallbackArt = !isGenericArtistV96(song.artist)
+      ? song.artist
+      : ((st && Array.isArray(st.favoriteArtists) && st.favoriteArtists[0]) ? st.favoriteArtists[0] : '');
+
+    var targetUrl = (cached && cached.appleUrl)
+      ? cached.appleUrl
+      : toAppleUniversalUrlV96(song.refUrl || '', stripSongSuffixV96(song.title) || song.title, fallbackArt);
+
+    if (typeof window.showFloatingToast === 'function') {
+      window.showFloatingToast('🍎 Apple Music で「' + song.title + '」を開きます');
+    }
+
+    // iOS Safari / PWA のユーザー操作イベント内で Universal Link アンカーを発火して Apple Music アプリへ直接遷移
+    var a = document.createElement('a');
+    a.href = targetUrl;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      if (a.parentNode) a.parentNode.removeChild(a);
+    }, 200);
+  }
+
+  function clearHoldTimerV96() {
+    if (v96HoldTimer) {
+      clearTimeout(v96HoldTimer);
+      v96HoldTimer = null;
+    }
+  }
+
+  function bindStageAppleButtonEventsOnceV96(btn) {
+    if (!btn || btn.dataset.v96Bound === '1') return;
+    btn.dataset.v96Bound = '1';
+    btn.removeAttribute('onclick');
+
+    btn.addEventListener('contextmenu', function (e) {
+      e.preventDefault();
+    });
+
+    function startHold(x, y) {
+      clearHoldTimerV96();
+      v96LongPressArmed = false;
+      v96CanceledByMove = false;
+      v96PressStartX = x;
+      v96PressStartY = y;
+      v96HoldTimer = setTimeout(function () {
+        v96HoldTimer = null;
+        if (v96CanceledByMove) return;
+        v96LongPressArmed = true;
+        if (navigator.vibrate) {
+          try { navigator.vibrate(15); } catch (_) {}
+        }
+        syncStageAppleBtnUIV96();
+        if (typeof window.showFloatingToast === 'function') {
+          window.showFloatingToast('🍎 指を離すと Apple Music アプリでこの曲を開きます');
+        }
+      }, 520);
+    }
+
+    function checkMoveCancel(x, y) {
+      if (v96CanceledByMove) return;
+      var dx = x - v96PressStartX;
+      var dy = y - v96PressStartY;
+      if (Math.sqrt(dx * dx + dy * dy) > 22) {
+        v96CanceledByMove = true;
+        v96LongPressArmed = false;
+        clearHoldTimerV96();
+        syncStageAppleBtnUIV96();
+      }
+    }
+
+    // Touch Events (iPhone / iPad 最優先：長押し解除 touchend 内で確実に Apple Music を起動)
+    btn.addEventListener('touchstart', function (e) {
+      if (!e.touches || e.touches.length !== 1) return;
+      startHold(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+
+    btn.addEventListener('touchmove', function (e) {
+      if (!e.touches || e.touches.length !== 1) return;
+      checkMoveCancel(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+
+    btn.addEventListener('touchend', function (e) {
+      clearHoldTimerV96();
+      if (v96LongPressArmed && !v96CanceledByMove) {
+        v96LongPressArmed = false;
+        v96HandledLongPressAt = performance.now();
+        syncStageAppleBtnUIV96();
+        if (e.cancelable) e.preventDefault();
+        openCurrentSongInAppleMusicAppV96();
+      }
+    }, { passive: false });
+
+    btn.addEventListener('touchcancel', function () {
+      clearHoldTimerV96();
+      v96LongPressArmed = false;
+      v96CanceledByMove = true;
+      syncStageAppleBtnUIV96();
+    }, { passive: true });
+
+    // Mouse Fallback (Mac / PC ブラウザでのクリック＆長押し対応)
+    btn.addEventListener('mousedown', function (e) {
+      if (e.button !== 0) return;
+      if (performance.now() - v96HandledLongPressAt < 800) return;
+      startHold(e.clientX, e.clientY);
+    });
+
+    btn.addEventListener('mousemove', function (e) {
+      if (!v96HoldTimer && !v96LongPressArmed) return;
+      checkMoveCancel(e.clientX, e.clientY);
+    });
+
+    btn.addEventListener('mouseleave', function () {
+      if (v96HoldTimer || v96LongPressArmed) {
+        clearHoldTimerV96();
+        v96LongPressArmed = false;
+        syncStageAppleBtnUIV96();
+      }
+    });
+
+    // Click Event (ワンタップ即再生・停止 ＆ PCマウス長押しフォールバック)
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      clearHoldTimerV96();
+
+      if (performance.now() - v96HandledLongPressAt < 700) {
+        return;
+      }
+      if (v96CanceledByMove) {
+        v96CanceledByMove = false;
+        return;
+      }
+      if (v96LongPressArmed) {
+        v96LongPressArmed = false;
+        syncStageAppleBtnUIV96();
+        openCurrentSongInAppleMusicAppV96();
+        return;
+      }
+      toggleStageSongPlayV96();
+    });
+  }
+
+  function syncStageAppleBtnUIV96() {
+    var btn = document.getElementById('stageTopOrMenuBtn');
+    if (!btn) return;
+    bindStageAppleButtonEventsOnceV96(btn);
+
+    var st = getSt();
+    var isEn = (st && st.language === 'en');
+    btn.title = isEn
+      ? 'Tap: Play/Stop song preview | Hold: Open in Apple Music'
+      : 'ワンタップで曲を即再生・停止 ／ 長押しでApple Musicアプリを開く';
+
+    if (v96LongPressArmed) {
+      btn.textContent = isEn ? '🍎 Open App' : '🍎 アプリ起動';
+      btn.className = 'v96-stage-apple-btn v96-stage-apple-armed px-1.5 py-1 rounded-lg font-black whitespace-nowrap transition select-none';
+    } else if (v96IsLoading) {
+      btn.textContent = isEn ? '⏳ Load...' : '⏳ 読込中';
+      btn.className = 'v96-stage-apple-btn px-1.5 py-1 rounded-lg bg-rose-950/90 text-rose-200 border border-rose-400/65 font-extrabold whitespace-nowrap animate-pulse transition select-none';
+    } else if (v96IsPlaying) {
+      btn.textContent = isEn ? '⏹ Stop' : '⏹ 曲停止';
+      btn.className = 'v96-stage-apple-btn px-1.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white border border-rose-200 font-black whitespace-nowrap v94-audio-playing shadow-md transition select-none';
+    } else {
+      btn.textContent = isEn ? '🍎 Play' : '🍎 曲再生';
+      btn.className = 'v96-stage-apple-btn px-1.5 py-1 rounded-lg bg-rose-600/30 hover:bg-rose-600/45 text-rose-100 border border-rose-400/60 font-extrabold whitespace-nowrap active:scale-95 transition select-none';
+    }
+  }
+
+  // 画面回転・メニュー収納時に旧「⬆️ 上へ / ▼ メニュー」へ書き換わらないよう完全に上書き
+  window.syncStageTopOrMenuBtnUI = syncStageAppleBtnUIV96;
+
+  // 曲送り・曲切替・タブ切替・セトリ変更・モーダル起動時に自動で曲再生を安全停止＆次曲を先読み
+  [
+    'stepLiveSongInPlace',
+    'selectLiveSongAndBlink',
+    'selectLiveSong',
+    'changeSetlist',
+    'switchTab',
+    'openAppleSetlistPlaylistModal'
+  ].forEach(function (fnName) {
+    if (typeof window[fnName] === 'function') {
+      var origFn = window[fnName];
+      window[fnName] = function () {
+        stopStageSongV96();
+        var r = origFn.apply(this, arguments);
+        prewarmActiveAndNextSongV96();
+        syncStageAppleBtnUIV96();
+        return r;
+      };
+    }
+  });
+
+  // 音ありクリック再生開始時・または点滅中に「光のみ ➔ 音＋光」へ切り替えた時は曲とクリックの衝突を防ぐため曲を自動停止
+  if (typeof window.startStandaloneMetronome === 'function') {
+    var origStartMetro = window.startStandaloneMetronome;
+    window.startStandaloneMetronome = function () {
+      var st = getSt();
+      var playsAudibleClick = !((st && (st.activeTab === 4 || st.activeTab === 5)) && st.liveVisualOnly);
+      if (v96IsPlaying && playsAudibleClick) {
+        stopStageSongV96();
+      }
+      return origStartMetro.apply(this, arguments);
+    };
+  }
+
+  if (typeof window.toggleLiveVisualOnly === 'function') {
+    var origToggleVis = window.toggleLiveVisualOnly;
+    window.toggleLiveVisualOnly = function () {
+      var r = origToggleVis.apply(this, arguments);
+      var st = getSt();
+      if (v96IsPlaying && typeof isMetronomeRunning !== 'undefined' && isMetronomeRunning && st && !st.liveVisualOnly) {
+        stopStageSongV96();
+      }
+      return r;
+    };
+  }
+
+  if (typeof window.changeLanguage === 'function') {
+    var origLang = window.changeLanguage;
+    window.changeLanguage = function () {
+      var r = origLang.apply(this, arguments);
+      syncStageAppleBtnUIV96();
+      return r;
+    };
+  }
+
+  if (typeof window.updateBannerSong === 'function') {
+    var origBanner = window.updateBannerSong;
+    window.updateBannerSong = function () {
+      var r = origBanner.apply(this, arguments);
+      syncStageAppleBtnUIV96();
+      prewarmActiveAndNextSongV96();
+      return r;
+    };
+  }
+
+  function upgradeVersionLabelsToV96() {
+    document.title = 'Stick Count Pro v9.6';
+    document.querySelectorAll('span, p, h1, h3').forEach(function (el) {
+      if (el.children.length === 0 && el.textContent && /v9\.[2345]/.test(el.textContent)) {
+        el.textContent = el.textContent.replace(/v9\.[2345]/g, 'v9.6');
+      }
+    });
+    if (typeof window.downloadSelfHtml === 'function') {
+      var prevDl = window.downloadSelfHtml;
+      window.downloadSelfHtml = function (customFilename) {
+        return prevDl.call(this, customFilename || 'StickCountPro_v9.6.html');
+      };
+    }
+  }
+
+  function bootV96() {
+    upgradeVersionLabelsToV96();
+    ensureStageAudioElV96();
+    syncStageAppleBtnUIV96();
+    prewarmActiveAndNextSongV96();
+  }
+
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', function () { setTimeout(bootV96, 95); });
+  } else {
+    setTimeout(bootV96, 95);
   }
 })();
 </script>
