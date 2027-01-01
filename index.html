@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Stick Count Pro v10.0</title>
+  <title>Stick Count Pro v10.1</title>
   <meta id="appThemeColorMeta" name="theme-color" content="#060b16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1671,7 +1671,7 @@
           <div id="headerTitleBlock" class="min-w-0 flex-1 flex flex-col items-start gap-1">
             <h1 class="text-[15px] sm:text-base font-extrabold tracking-tight text-white flex items-center gap-1.5 leading-none whitespace-nowrap">
               <span class="header-app-name-text">Stick Count Pro</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v10.0</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono border border-cyan-500/30">v10.1</span>
             </h1>
             <button type="button" id="headerStudioNameBadge" onclick="openMyStudioSetupModal(true)" class="text-[10px] px-2.5 py-0.5 rounded-full bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/45 font-extrabold transition active:scale-95 max-w-[165px] truncate" title="マイスタジオ登録・好きな曲やアルバムの一括追加">✨ マイスタジオ登録</button>
             <p id="headerSubTagline" class="header-app-sub-text text-[10px] text-slate-400 font-medium leading-tight truncate max-w-full">Precision Drum Tempo &amp; Live System</p>
@@ -2799,7 +2799,7 @@
       <!-- PANE 1 (LEFT FIXED IN LANDSCAPE / STICKY DOCK IN PORTRAIT) -->
       <div id="liveFixedPane" class="portrait-contents">
         <!-- 2. LIVE STAGE TEMPO BLINKER DOCK (v5.1 Pinned cleanly at the TOP of the screen when scrolling!) -->
-      <section id="liveBlinkerDock" class="live-pendulum-on relative overflow-hidden navy-card rounded-2xl p-3.5 space-y-2.5 stage-dock-sticky border-2 border-cyan-500/40 bg-navy-900/98 backdrop-blur-md shadow-2xl transition-colors">
+      <section id="liveBlinkerDock" class="live-pendulum-on relative overflow-hidden navy-card rounded-2xl p-3.5 space-y-2.5 stage-dock-sticky border-2 border-cyan-500/40 bg-navy-900 shadow-2xl transition-colors">
         <!-- Row 1: Fixed-Max Full-Width Song Title Row (Zero Jitter!) -->
         <div id="liveDockTitleRow" class="w-full flex items-center gap-2 py-0.5">
           <span id="liveDockNum" class="font-mono font-black px-2 py-0.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shrink-0" style="font-size: 13px; line-height: 1.2;">#01</span>
@@ -3568,7 +3568,7 @@
         <div class="navy-card-alt p-3 rounded-2xl space-y-2.5 border border-indigo-500/35">
           <div class="flex items-center justify-between">
             <span class="font-extrabold text-indigo-300">🧪 モニター検証・診断＆データ初期化</span>
-            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v10.0 製品版</span>
+            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">v10.1 製品版</span>
           </div>
           <p class="text-[10px] text-slate-300 leading-relaxed">
             モニターの方からの動作確認レポート作成や、テスト・出荷用の初期データ切替が行えます。
@@ -8070,7 +8070,7 @@
     <div class="safe-modal-card navy-card w-full max-w-md rounded-3xl flex flex-col overflow-hidden shadow-2xl border-2 border-cyan-500/40">
       <div class="p-3.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
         <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5 truncate">
-          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v10.0)
+          🛡️ プライバシーポリシー・利用規約 (Stick Count Pro v10.1)
         </h3>
         <button type="button" onclick="closeModal('privacyLegalModal')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow shrink-0">← 戻る</button>
       </div>
@@ -8098,7 +8098,7 @@
           <div class="font-extrabold text-indigo-300">4. 免責事項・製品情報</div>
           <p class="text-[11px] text-slate-300">
             重要な本番前には「☁️ バックアップ」機能よりデータの控えを保存することを推奨いたします。ステージ演奏時の音量および端末の固定・落下防止には十分ご注意ください。<br>
-            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v10.0 (Commercial Release Edition)</span>
+            <span class="text-slate-400 font-mono text-[10px] block mt-1">Version: Stick Count Pro v10.1 (Commercial Release Edition)</span>
           </p>
         </div>
       </div>
@@ -9420,7 +9420,7 @@
         <div class="border-b-2 border-black pb-2 mb-4 flex justify-between items-end">
           <div>
             <h1 class="text-xl font-black uppercase tracking-tight">${escapeHtmlSafe(setlistName)}</h1>
-            <p class="text-xs font-bold text-gray-600">Stick Count Pro v10.0 - Master Synced Live Sheet</p>
+            <p class="text-xs font-bold text-gray-600">Stick Count Pro v10.1 - Master Synced Live Sheet</p>
           </div>
           <span class="text-xs font-mono font-bold border border-black px-2 py-0.5">TOTAL ${songs.length} SONGS</span>
         </div>
@@ -11778,7 +11778,7 @@
         btn.title = '隠れている一番上のメニューバーを再表示する';
       } else {
         btn.textContent = '⬆️ 上へ';
-        btn.className = 'px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-extrabold transition';
+        btn.className = 'px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-extrabold whitespace-nowrap shrink-0 transition';
         btn.title = '一番上のメニュー・セットリスト選択へ戻る';
       }
     }
@@ -20551,16 +20551,16 @@
 </script>
 <!-- ================= v9.3 ADDON: PRIORITY ARTISTS, CODE LONG-PRESS PICKER & ALL-SCREEN SLIDE TOPBAR ================= -->
 <style id="v93AddonCss">
-  /* 1. 全画面共通：上部メニューバーの上スライド完全収納 ＆ 下スライド再表示 */
+  /* 1. v10.1 Pure-GPU 60/120fps Zero-Reflow Smooth Header Slide & Sticky Dock Engine */
   @media (orientation: portrait), (max-width: 559px) {
     #v93TopBarSpacer {
       display: block;
       width: 100%;
       flex-shrink: 0;
-      height: var(--v93-spacer-h, 118px);
-    }
-    html.v93-spacer-anim #v93TopBarSpacer {
-      transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      height: var(--v93-spacer-h, 138px);
+      /* ZERO height transition: prevents 60fps CPU full-DOM layout thrashing during iOS touch scroll! */
+      transition: none !important;
+      pointer-events: none;
     }
     #topFixedBar,
     html.ios-standalone #topFixedBar {
@@ -20572,31 +20572,80 @@
       padding-left: 0.75rem !important;
       padding-right: 0.75rem !important;
       z-index: 44 !important;
-      transform: translate3d(-50%, 0, 0);
+      transform: translate3d(-50%, 0px, 0);
       opacity: 1;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
       will-change: transform, opacity;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      contain: layout style;
       box-sizing: border-box;
+    }
+    #topFixedBar.v101-gpu-glide,
+    html.ios-standalone #topFixedBar.v101-gpu-glide {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease !important;
+    }
+    #topFixedBar:not(.v101-gpu-glide),
+    html.ios-standalone #topFixedBar:not(.v101-gpu-glide) {
+      transition: opacity 0.16s ease !important;
     }
     html.v93-topbar-hidden #topFixedBar,
     html.ios-standalone.v93-topbar-hidden #topFixedBar {
-      transform: translate3d(-50%, -115%, 0) !important;
-      opacity: 0 !important;
       pointer-events: none !important;
     }
-    /* LIVEステージ固定ドック：上部バー表示時はそのすぐ下、収納時は画面最上部へ追従 */
-    .stage-dock-sticky {
-      transition: top 0.24s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease, border-color 0.15s ease;
+
+    /* Smooth GPU Drawer Reveal & Close for [🏠 メインメニュー] (#mainControlPanel) without shifting page layout */
+    #mainControlPanel {
+      transform-origin: top center;
+      transition: opacity 0.18s ease, transform 0.20s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.20s;
+      will-change: transform, opacity;
     }
-    html:not(.v93-topbar-hidden) .stage-dock-sticky,
-    html.ios-standalone:not(.v93-topbar-hidden) .stage-dock-sticky {
-      top: calc(var(--v93-topbar-live-h, 118px) + 4px) !important;
+    #mainControlPanel.portrait-menu-closed {
+      display: block !important;
+      position: absolute !important;
+      left: 0.75rem !important;
+      right: 0.75rem !important;
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+      transform: translate3d(0, -8px, 0) scale(0.985) !important;
+    }
+    #mainControlPanel:not(.portrait-menu-closed) {
+      animation: none !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+      transform: translate3d(0, 0, 0) scale(1) !important;
+    }
+
+    /* LIVEステージ固定ドック：CSS topアニメーションを廃止し、100% GPU translate3d のみで滑らかに追従 */
+    .stage-dock-sticky {
+      will-change: transform;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transform: translate3d(0, 0px, 0);
+      transition: background-color 0.15s ease, border-color 0.15s ease !important;
+    }
+    .stage-dock-sticky.v101-gpu-glide {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease, border-color 0.15s ease !important;
+    }
+
+    /* Short non-scrolling tabs: GPU translate3d upward glide when header tucks away (zero height reflow!) */
+    .v101-short-tab-glide {
+      will-change: transform;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
   }
   @media (orientation: landscape) and (min-width: 560px) {
     #v93TopBarSpacer {
       display: none !important;
     }
+    /* Unify Landscape topbar hide curve & eliminate competing multi-element height jitter */
+    #liveBeatDot1, #liveBeatDot2, #liveBeatDot3, #liveBeatDot4, #liveBlinkToggleBtn {
+      transition: background-color 0.04s ease-out, box-shadow 0.04s ease-out !important;
+    }
+  }
+  #stageTopOrMenuBtn {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
   }
 
   /* 2. コードナンバー長押し＆スライド選択バッジ（touch-action: none でiOSスクロール横取りを防止） */
@@ -22389,10 +22438,21 @@
   }
 
   /* ==========================================================================
-     4. 全画面共通：上部メニューバーの上スライド完全収納 ＆ 下スライド再表示エンジン
+     4. v10.1 全画面共通：60/120fps GPU直結・ゼロリフロー上部ヘッダースライドエンジン
+        - スクロール連動 1:1 ピクセル追従 ＋ 指離し時の滑らかなGPUスナップ補完
+        - height / top 等のCPUレイアウト再計算アニメーションを完全廃止
+        - 上下ラバーバンド（バウンス）時の誤作動防止クランプ搭載
      ========================================================================== */
   let v93TopBarHidden = false;
-  let v93MeasuredBarH = 118;
+  let v93BaseBarH = 138;       // メインメニュー閉時の基準高さ（スペーサー固定値）
+  let v93ActiveBarH = 138;     // 現在の実高さ（メニュー開時含む）
+  let v93BarOffsetY = 0;       // -fullHidePx .. 0
+  let v93CachedMaxScroll = 0;
+  let v93CachedDockDocTop = 270;
+  let v93TouchActive = false;
+  let v93ProgrammaticScrollUntil = 0;
+  let v93SettleTimerId = null;
+  let v93DeferredMenuCloseTimer = null;
   let _syncingTopBarState = false;
 
   function ensureTopBarSpacerV93() {
@@ -22411,7 +22471,93 @@
   function getSafeTopMinPxV93() {
     const isStandalone = document.documentElement.classList.contains('ios-standalone') ||
       (window.navigator && window.navigator.standalone === true);
-    return isStandalone ? 52 : 12;
+    return isStandalone ? 54 : 10;
+  }
+
+  function getActiveShortPageElV101() {
+    const st = getSt();
+    const tab = st ? Number(st.activeTab) : 5;
+    if (tab === 4 || tab === 5) return document.getElementById('tab4Content');
+    if (tab === 6) return document.getElementById('tab6Content');
+    if (tab === 9) return document.getElementById('tab9Content');
+    return document.getElementById('practiceSplitWrapper');
+  }
+
+  function clearAllShortTabTransformsV101() {
+    ['tab4Content', 'tab6Content', 'tab9Content', 'practiceSplitWrapper'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.remove('v101-short-tab-glide');
+        el.style.removeProperty('transform');
+      }
+    });
+  }
+
+  function refreshScrollCachesV101() {
+    const docEl = document.documentElement;
+    v93CachedMaxScroll = Math.max(0, (docEl.scrollHeight || 0) - (window.innerHeight || 0));
+    const dock = document.getElementById('liveBlinkerDock');
+    const st = getSt();
+    if (dock && st && (st.activeTab === 4 || st.activeTab === 5)) {
+      // offsetTop relative to document without forcing reflow during scroll
+      const sp = document.getElementById('v93TopBarSpacer');
+      const hdrCard = document.getElementById('setlistHeaderCard');
+      const spH = sp ? sp.offsetHeight : v93BaseBarH;
+      const hdrH = (hdrCard && hdrCard.offsetHeight) ? (hdrCard.offsetHeight + 10) : 130;
+      v93CachedDockDocTop = spH + hdrH;
+    }
+  }
+
+  function applyGpuTransformsV101(withGlide) {
+    const isLand = (typeof window.isLandscapeCockpitActive === 'function') && window.isLandscapeCockpitActive();
+    const topBar = document.getElementById('topFixedBar');
+    if (!topBar || isLand) {
+      if (topBar && isLand) {
+        topBar.classList.remove('v101-gpu-glide');
+        topBar.style.removeProperty('transform');
+        topBar.style.removeProperty('opacity');
+      }
+      const dockL = document.getElementById('liveBlinkerDock');
+      if (dockL && isLand) {
+        dockL.classList.remove('v101-gpu-glide');
+        dockL.style.removeProperty('transform');
+      }
+      return;
+    }
+
+    const fullHide = v93ActiveBarH + 8;
+    const clampedOffset = Math.max(-fullHide, Math.min(0, v93BarOffsetY));
+    v93BarOffsetY = clampedOffset;
+
+    const isFullyHidden = (clampedOffset <= -fullHide + 2);
+    v93TopBarHidden = isFullyHidden;
+    document.documentElement.classList.toggle('v93-topbar-hidden', isFullyHidden);
+
+    topBar.classList.toggle('v101-gpu-glide', !!withGlide);
+    topBar.style.transform = 'translate3d(-50%, ' + clampedOffset.toFixed(1) + 'px, 0)';
+    // Fade out subtly only in the final 35% of upward travel so card looks solid & crisp
+    const ratioHidden = fullHide > 0 ? Math.min(1, Math.max(0, -clampedOffset / fullHide)) : 0;
+    const opacityVal = ratioHidden > 0.65 ? Math.max(0, 1 - ((ratioHidden - 0.65) / 0.35)) : 1;
+    topBar.style.opacity = opacityVal.toFixed(3);
+
+    // Sync LIVE/Edit Sticky Dock via 100% GPU translate3d (zero CSS `top` layout mutation!)
+    const st = getSt();
+    const dock = document.getElementById('liveBlinkerDock');
+    if (dock && st && (st.activeTab === 4 || st.activeTab === 5)) {
+      const rawY = window.pageYOffset || document.documentElement.scrollTop || 0;
+      const curY = rawY < 0 ? 0 : rawY;
+      const safeTop = getSafeTopMinPxV93();
+      const visibleBottom = Math.max(0, v93ActiveBarH + clampedOffset);
+      let dockShiftY = 0;
+      if (visibleBottom > safeTop) {
+        const naturalViewportTop = Math.max(safeTop, v93CachedDockDocTop - curY);
+        dockShiftY = Math.max(0, (visibleBottom + 4) - naturalViewportTop);
+      }
+      dock.classList.toggle('v101-gpu-glide', !!withGlide);
+      dock.style.transform = dockShiftY > 0.4
+        ? ('translate3d(0, ' + dockShiftY.toFixed(1) + 'px, 0)')
+        : 'translate3d(0, 0px, 0)';
+    }
   }
 
   function measureAndSyncTopBarGeometryV93() {
@@ -22420,17 +22566,29 @@
     if (!topBar) return;
 
     const isLand = (typeof window.isLandscapeCockpitActive === 'function') && window.isLandscapeCockpitActive();
-    if (!isLand) {
-      const h = topBar.offsetHeight;
-      if (h > 30) v93MeasuredBarH = h;
-      document.documentElement.style.setProperty('--v93-topbar-live-h', v93MeasuredBarH + 'px');
-
-      if (!v93TopBarHidden) {
-        document.documentElement.style.setProperty('--v93-spacer-h', v93MeasuredBarH + 'px');
-      } else if (window.scrollY <= 36) {
-        document.documentElement.style.setProperty('--v93-spacer-h', getSafeTopMinPxV93() + 'px');
-      }
+    if (isLand) {
+      clearAllShortTabTransformsV101();
+      applyGpuTransformsV101(false);
+      return;
     }
+
+    const panel = document.getElementById('mainControlPanel');
+    const menuIsClosed = !panel || panel.classList.contains('portrait-menu-closed');
+    const h = topBar.offsetHeight;
+    if (h > 30) {
+      v93ActiveBarH = h;
+      if (menuIsClosed) {
+        v93BaseBarH = h;
+        // Spacer stays locked to closed-header height: ZERO layout jump when menu toggles or user scrolls!
+        document.documentElement.style.setProperty('--v93-spacer-h', v93BaseBarH + 'px');
+      }
+      document.documentElement.style.setProperty('--v93-topbar-live-h', v93ActiveBarH + 'px');
+    }
+    refreshScrollCachesV101();
+    if (v93TopBarHidden) {
+      v93BarOffsetY = -(v93ActiveBarH + 8);
+    }
+    applyGpuTransformsV101(false);
   }
 
   function isAnyOverlayBlockingSwipeV93() {
@@ -22464,38 +22622,53 @@
     const nextHide = !!hide;
     const isLand = (typeof window.isLandscapeCockpitActive === 'function') && window.isLandscapeCockpitActive();
 
+    if (v93DeferredMenuCloseTimer) {
+      clearTimeout(v93DeferredMenuCloseTimer);
+      v93DeferredMenuCloseTimer = null;
+    }
+
+    if (isLand) {
+      v93TopBarHidden = nextHide;
+      document.documentElement.classList.toggle('v93-topbar-hidden', nextHide);
+      if (!_syncingTopBarState && _origSetLandscapeTopBarHiddenRef) {
+        _syncingTopBarState = true;
+        try { _origSetLandscapeTopBarHiddenRef(nextHide, false); } finally { _syncingTopBarState = false; }
+      } else {
+        document.documentElement.classList.toggle('landscape-topbar-hidden', nextHide);
+      }
+      return;
+    }
+
+    const fullHide = v93ActiveBarH + 8;
+    v93BarOffsetY = nextHide ? -fullHide : 0;
+    v93TopBarHidden = nextHide;
+    applyGpuTransformsV101(true);
+
+    // Defer closing #mainControlPanel until AFTER #topFixedBar glides off-screen so it never snaps mid-flight!
     if (nextHide && typeof window.setPortraitMainMenuOpen === 'function') {
       const panel = document.getElementById('mainControlPanel');
       if (panel && !panel.classList.contains('portrait-menu-closed')) {
-        window.setPortraitMainMenuOpen(false);
+        v93DeferredMenuCloseTimer = setTimeout(function () {
+          v93DeferredMenuCloseTimer = null;
+          if (v93TopBarHidden && typeof window.setPortraitMainMenuOpen === 'function') {
+            window.setPortraitMainMenuOpen(false);
+          }
+        }, 290);
       }
     }
 
-    v93TopBarHidden = nextHide;
-    document.documentElement.classList.toggle('v93-topbar-hidden', nextHide);
-
-    if (!_syncingTopBarState && _origSetLandscapeTopBarHiddenRef) {
-      _syncingTopBarState = true;
-      try {
-        _origSetLandscapeTopBarHiddenRef(nextHide, false);
-      } finally {
-        _syncingTopBarState = false;
+    // For short non-scrolling tabs (e.g. Game / Pro Metro fitting on 1 screen), glide active pane upward on GPU
+    refreshScrollCachesV101();
+    const isShortPage = (v93CachedMaxScroll < v93BaseBarH * 0.65);
+    if (isShortPage) {
+      const pane = getActiveShortPageElV101();
+      if (pane) {
+        pane.classList.add('v101-short-tab-glide');
+        const liftPx = nextHide ? Math.max(0, v93BaseBarH - getSafeTopMinPxV93() - 4) : 0;
+        pane.style.transform = liftPx > 0 ? ('translate3d(0, -' + liftPx + 'px, 0)') : 'translate3d(0, 0px, 0)';
       }
     } else {
-      document.documentElement.classList.toggle('landscape-topbar-hidden', nextHide);
-    }
-
-    if (!isLand) {
-      const nearTop = (window.scrollY <= 36);
-      document.documentElement.classList.toggle('v93-spacer-anim', nearTop || !nextHide);
-      if (!nextHide) {
-        const topBar = document.getElementById('topFixedBar');
-        if (topBar && topBar.offsetHeight > 30) v93MeasuredBarH = topBar.offsetHeight;
-        document.documentElement.style.setProperty('--v93-topbar-live-h', v93MeasuredBarH + 'px');
-        document.documentElement.style.setProperty('--v93-spacer-h', v93MeasuredBarH + 'px');
-      } else if (nearTop) {
-        document.documentElement.style.setProperty('--v93-spacer-h', getSafeTopMinPxV93() + 'px');
-      }
+      clearAllShortTabTransformsV101();
     }
   }
   window.setUnifiedTopBarHiddenV93 = setUnifiedTopBarHiddenV93;
@@ -22503,6 +22676,8 @@
   if (typeof window.scrollStageTop === 'function') {
     const origScrollTop = window.scrollStageTop;
     window.scrollStageTop = function () {
+      v93ProgrammaticScrollUntil = performance.now() + 700;
+      clearAllShortTabTransformsV101();
       setUnifiedTopBarHiddenV93(false);
       return origScrollTop.apply(this, arguments);
     };
@@ -22510,6 +22685,8 @@
   if (typeof window.scrollProMetroTop === 'function') {
     const origPmTop = window.scrollProMetroTop;
     window.scrollProMetroTop = function () {
+      v93ProgrammaticScrollUntil = performance.now() + 700;
+      clearAllShortTabTransformsV101();
       setUnifiedTopBarHiddenV93(false);
       return origPmTop.apply(this, arguments);
     };
@@ -22517,18 +22694,72 @@
   if (typeof window.switchTab === 'function') {
     const origSwitch = window.switchTab;
     window.switchTab = function () {
-      setUnifiedTopBarHiddenV93(false);
+      v93ProgrammaticScrollUntil = performance.now() + 450;
+      clearAllShortTabTransformsV101();
+      v93BarOffsetY = 0;
+      v93TopBarHidden = false;
       const r = origSwitch.apply(this, arguments);
-      requestAnimationFrame(measureAndSyncTopBarGeometryV93);
+      requestAnimationFrame(function () {
+        measureAndSyncTopBarGeometryV93();
+        setUnifiedTopBarHiddenV93(false);
+      });
       return r;
     };
   }
 
+  function scheduleSnapSettleV101() {
+    if (v93SettleTimerId) clearTimeout(v93SettleTimerId);
+    v93SettleTimerId = setTimeout(function () {
+      v93SettleTimerId = null;
+      if (v93TouchActive) return;
+      const isLand = (typeof window.isLandscapeCockpitActive === 'function') && window.isLandscapeCockpitActive();
+      if (isLand) return;
+
+      const fullHide = v93ActiveBarH + 8;
+      // Already cleanly open or cleanly closed -> nothing to snap
+      if (v93BarOffsetY >= -3) {
+        if (v93BarOffsetY !== 0) setUnifiedTopBarHiddenV93(false);
+        return;
+      }
+      if (v93BarOffsetY <= -fullHide + 3) {
+        if (v93BarOffsetY !== -fullHide) setUnifiedTopBarHiddenV93(true);
+        return;
+      }
+
+      const rawY = window.pageYOffset || document.documentElement.scrollTop || 0;
+      const curY = rawY < 0 ? 0 : rawY;
+
+      if (curY <= 14) {
+        setUnifiedTopBarHiddenV93(false);
+      } else if (curY < v93BaseBarH) {
+        if (curY < v93BaseBarH * 0.46) {
+          setUnifiedTopBarHiddenV93(false);
+        } else {
+          setUnifiedTopBarHiddenV93(true);
+          if (v93CachedMaxScroll >= v93BaseBarH) {
+            v93ProgrammaticScrollUntil = performance.now() + 360;
+            window.scrollTo({ top: v93BaseBarH, behavior: 'smooth' });
+          }
+        }
+      } else {
+        if (v93BarOffsetY < -fullHide * 0.42) {
+          setUnifiedTopBarHiddenV93(true);
+        } else {
+          setUnifiedTopBarHiddenV93(false);
+        }
+      }
+    }, 135);
+  }
+
   function initGlobalTopBarSlideGestureV93() {
     let tracking = false;
+    let blockedOnStart = false;
     let startedOnTopBar = false;
     let startX = 0;
     let anchorY = 0;
+    let startScrollY = 0;
+    let lastClampedY = Math.max(0, window.pageYOffset || 0);
+    let revealAccumPx = 0;
     let suppressTopBarClickUntil = 0;
 
     const topBarEl = document.getElementById('topFixedBar');
@@ -22542,32 +22773,126 @@
 
       if (window.ResizeObserver) {
         const ro = new ResizeObserver(function () {
-          measureAndSyncTopBarGeometryV93();
+          // Never trigger geometry re-measure while user finger is actively scrolling
+          if (!v93TouchActive) {
+            measureAndSyncTopBarGeometryV93();
+          }
         });
         ro.observe(topBarEl);
       }
     }
 
     document.addEventListener('touchstart', function (ev) {
-      if (!ev.touches || ev.touches.length !== 1 || isAnyOverlayBlockingSwipeV93()) {
+      if (!ev.touches || ev.touches.length !== 1) {
         tracking = false;
+        v93TouchActive = false;
+        return;
+      }
+      // Cache overlay check ONCE on touchstart (zero querySelectorAll inside 120Hz touchmove!)
+      blockedOnStart = isAnyOverlayBlockingSwipeV93();
+      if (blockedOnStart) {
+        tracking = false;
+        v93TouchActive = false;
         return;
       }
       const tgt = ev.target;
       if (tgt && tgt.closest) {
-        if (tgt.closest('#proMetroDialWrap, #tapPad, input[type="range"], textarea, select, .v93-code-badge')) {
+        if (tgt.closest('#proMetroDialWrap, #tapPad, #v100MyCountTapPad, #v99WaveContainer, input[type="range"], textarea, select, .v93-code-badge')) {
           tracking = false;
+          v93TouchActive = false;
           return;
         }
       }
+      v93TouchActive = true;
+      if (v93SettleTimerId) {
+        clearTimeout(v93SettleTimerId);
+        v93SettleTimerId = null;
+      }
+      refreshScrollCachesV101();
       startedOnTopBar = !!(tgt && tgt.closest && tgt.closest('#topFixedBar'));
       startX = ev.touches[0].clientX;
       anchorY = ev.touches[0].clientY;
+      startScrollY = Math.max(0, window.pageYOffset || 0);
+      lastClampedY = Math.min(v93CachedMaxScroll > 0 ? v93CachedMaxScroll : startScrollY, startScrollY);
+      revealAccumPx = 0;
       tracking = true;
     }, { passive: true });
 
+    // 1. Primary 120Hz Scroll-Coupled GPU Handler (Portrait scrollable pages)
+    window.addEventListener('scroll', function () {
+      const isLand = (typeof window.isLandscapeCockpitActive === 'function') && window.isLandscapeCockpitActive();
+      if (isLand || blockedOnStart) return;
+
+      const rawY = window.pageYOffset || document.documentElement.scrollTop || 0;
+      if (performance.now() < v93ProgrammaticScrollUntil) {
+        lastClampedY = Math.max(0, rawY);
+        return;
+      }
+
+      // Clamp iOS top (<0) and bottom (>maxScroll) rubber-band bounce so bounce never jitters the header!
+      let clampedY = rawY < 0 ? 0 : rawY;
+      if (v93CachedMaxScroll > 0 && clampedY > v93CachedMaxScroll) {
+        clampedY = v93CachedMaxScroll;
+      }
+
+      const delta = clampedY - lastClampedY;
+      lastClampedY = clampedY;
+      if (Math.abs(delta) < 0.15) return;
+
+      const fullHide = v93ActiveBarH + 8;
+
+      if (delta > 0) {
+        // Scrolling DOWN page (finger sliding bottom -> top): hide header 1:1 with finger!
+        revealAccumPx = 0;
+        v93BarOffsetY = Math.max(-fullHide, v93BarOffsetY - delta);
+      } else {
+        // Scrolling UP page (finger sliding top -> bottom):
+        // Small 10px deadzone when deep down page & fully hidden prevents accidental micro-peek on tap
+        if (v93BarOffsetY <= -fullHide + 2 && clampedY > fullHide) {
+          revealAccumPx += (-delta);
+          if (revealAccumPx < 10) return;
+        }
+        v93BarOffsetY = Math.min(0, v93BarOffsetY - delta);
+      }
+
+      // Near top of document, ensure header bottom never separates from spacer bottom (0px blank gap!)
+      if (clampedY < fullHide && v93BarOffsetY < -clampedY) {
+        v93BarOffsetY = -clampedY;
+      }
+      if (clampedY <= 2) {
+        v93BarOffsetY = 0;
+      }
+
+      // Close open main-menu drawer cleanly once header finishes tucking away
+      if (v93BarOffsetY <= -fullHide + 2 && typeof window.setPortraitMainMenuOpen === 'function') {
+        const panel = document.getElementById('mainControlPanel');
+        if (panel && !panel.classList.contains('portrait-menu-closed') && !v93DeferredMenuCloseTimer) {
+          v93DeferredMenuCloseTimer = setTimeout(function () {
+            v93DeferredMenuCloseTimer = null;
+            if (v93TopBarHidden) window.setPortraitMainMenuOpen(false);
+          }, 120);
+        }
+      }
+
+      applyGpuTransformsV101(false);
+      if (!v93TouchActive) {
+        scheduleSnapSettleV101();
+      }
+    }, { passive: true });
+
+    // 2. Fallback Touch Gesture Handler ONLY for Non-Scrolling Screens, Landscape, or Direct Swipe on Fixed Header
     document.addEventListener('touchmove', function (ev) {
-      if (!tracking || !ev.touches || ev.touches.length !== 1 || isAnyOverlayBlockingSwipeV93()) return;
+      if (!tracking || blockedOnStart || !ev.touches || ev.touches.length !== 1) return;
+      const isLand = (typeof window.isLandscapeCockpitActive === 'function') && window.isLandscapeCockpitActive();
+      const curScrollY = Math.max(0, window.pageYOffset || 0);
+
+      // If native scroll is actively moving in Portrait, let the 120Hz `scroll` handler drive 1:1 GPU motion!
+      if (!isLand && !startedOnTopBar && v93CachedMaxScroll >= v93BaseBarH * 0.65 && Math.abs(curScrollY - startScrollY) > 3) {
+        anchorY = ev.touches[0].clientY;
+        startX = ev.touches[0].clientX;
+        return;
+      }
+
       const curX = ev.touches[0].clientX;
       const curY = ev.touches[0].clientY;
       const dx = curX - startX;
@@ -22584,6 +22909,10 @@
         if (!v93TopBarHidden) {
           if (startedOnTopBar) suppressTopBarClickUntil = performance.now() + 360;
           setUnifiedTopBarHiddenV93(true);
+          if (!isLand && startedOnTopBar && v93CachedMaxScroll >= v93BaseBarH && curScrollY < v93BaseBarH) {
+            v93ProgrammaticScrollUntil = performance.now() + 380;
+            window.scrollTo({ top: v93BaseBarH, behavior: 'smooth' });
+          }
         }
         anchorY = curY;
       } else if (dy > 16) {
@@ -22594,24 +22923,25 @@
       }
     }, { passive: true });
 
-    document.addEventListener('touchend', function () {
+    function onTouchFinishV101() {
+      v93TouchActive = false;
       tracking = false;
       startedOnTopBar = false;
-    }, { passive: true });
+      scheduleSnapSettleV101();
+    }
+
+    document.addEventListener('touchend', onTouchFinishV101, { passive: true });
+    document.addEventListener('touchcancel', onTouchFinishV101, { passive: true });
 
     window.addEventListener('wheel', function (ev) {
+      const isLand = (typeof window.isLandscapeCockpitActive === 'function') && window.isLandscapeCockpitActive();
+      if (!isLand && v93CachedMaxScroll >= v93BaseBarH * 0.65) return; // handled smoothly by `scroll`
       if (isAnyOverlayBlockingSwipeV93()) return;
       if (ev.target && ev.target.closest && ev.target.closest('#proMetroDialWrap, input[type="range"], textarea')) return;
       if (ev.deltaY > 18 && !v93TopBarHidden) {
         setUnifiedTopBarHiddenV93(true);
       } else if (ev.deltaY < -18 && v93TopBarHidden) {
         setUnifiedTopBarHiddenV93(false);
-      }
-    }, { passive: true });
-
-    window.addEventListener('scroll', function () {
-      if (window.scrollY <= 4 && v93TopBarHidden) {
-        document.documentElement.style.setProperty('--v93-spacer-h', getSafeTopMinPxV93() + 'px');
       }
     }, { passive: true });
 
@@ -29415,7 +29745,7 @@
     card.innerHTML =
       '<div class="flex items-center justify-between gap-2">' +
         '<span class="font-extrabold text-cyan-300">🎵 フル尺曲再生 ＆ Apple Music (MusicKit) 設定</span>' +
-        '<span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">v10.0</span>' +
+        '<span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">v10.1</span>' +
       '</div>' +
       '<div id="v98SettingsMkStatusPill" class="text-[10.5px] font-bold text-slate-200 bg-slate-950/85 px-2.5 py-1.5 rounded-xl border border-slate-800"></div>' +
       '<p class="text-[10px] text-slate-300 leading-snug">手持ちの音楽ファイル（MP3/M4A）はサブスク不要・オフラインで1曲フル再生できます。Apple Music ご契約中の方は任意で連携を許可すると配信曲のアプリ内フル再生も可能です。</p>' +
@@ -30135,6 +30465,10 @@
     if (playerLayoutChip) {
       playerLayoutChip.textContent = mode === 'split' ? '📐 中央ボタン: 上下2段' : '📐 中央ボタン: 全面フル';
     }
+    var qb = document.getElementById('v99OpenPlayerQuickBtn');
+    if (qb) {
+      qb.classList.toggle('hidden', mode === 'split');
+    }
   }
 
   function injectStageLayoutSwitchersV100() {
@@ -30149,7 +30483,7 @@
         box.innerHTML =
           '<div class="flex items-center justify-between text-xs">' +
             '<span class="font-extrabold text-cyan-300">🎵 中央「曲再生」ボタンの大きさ・形</span>' +
-            '<span class="text-[10px] font-bold text-emerald-300">v10.0</span>' +
+            '<span class="text-[10px] font-bold text-emerald-300">v10.1</span>' +
           '</div>' +
           '<div class="grid grid-cols-2 gap-1.5">' +
             '<button type="button" id="v100LayoutBtnSplit_edit" onclick="v100SetStagePlayLayout(\'split\')" class="py-1.5 px-2 rounded-xl bg-cyan-600 text-white border border-cyan-300 font-black text-[10.5px] shadow">上半分:曲再生 ＋ 下:波形</button>' +
@@ -31373,24 +31707,28 @@
       b.type = 'button';
       b.id = 'v99OpenPlayerQuickBtn';
       b.onclick = function () { window.v99OpenPlayerModal(); };
-      b.className = 'px-1.5 py-1 rounded-lg bg-cyan-600/25 hover:bg-cyan-600/40 text-cyan-200 border border-cyan-400/50 font-extrabold whitespace-nowrap active:scale-95 transition';
+      b.className = 'px-1.5 py-1 rounded-lg bg-cyan-600/25 hover:bg-cyan-600/40 text-cyan-200 border border-cyan-400/50 font-extrabold whitespace-nowrap shrink-0 active:scale-95 transition';
       b.title = '波形・小節リピート・マイカウント再生プレイヤーを開く';
-      b.textContent = '🎛️ 波形再生';
+      b.textContent = '🎛️ 波形';
       row2.appendChild(b);
+    }
+    var qb = document.getElementById('v99OpenPlayerQuickBtn');
+    if (qb) {
+      qb.classList.toggle('hidden', getStagePlayBtnLayoutV100() === 'split');
     }
   }
 
   function bootV100() {
-    document.title = 'Stick Count Pro v10.0';
+    document.title = 'Stick Count Pro v10.1';
     document.querySelectorAll('span, p, h1, h3').forEach(function (el) {
-      if (el.children.length === 0 && el.textContent && /v9\.[23456789]/.test(el.textContent)) {
-        el.textContent = el.textContent.replace(/v9\.[23456789]/g, 'v10.0');
+      if (el.children.length === 0 && el.textContent && /v(?:9\.[23456789]|10\.0)/.test(el.textContent)) {
+        el.textContent = el.textContent.replace(/v(?:9\.[23456789]|10\.0)/g, 'v10.1');
       }
     });
     if (typeof window.downloadSelfHtml === 'function') {
       var prevDl = window.downloadSelfHtml;
       window.downloadSelfHtml = function (customFilename) {
-        return prevDl.call(this, customFilename || 'StickCountPro_v10.0.html');
+        return prevDl.call(this, customFilename || 'StickCountPro_v10.1.html');
       };
     }
 
